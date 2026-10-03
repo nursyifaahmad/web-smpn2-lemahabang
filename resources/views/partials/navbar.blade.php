@@ -27,12 +27,12 @@
 
                 <!-- Portal Akademik -->
                 <a href="{{ route('akademik.index') }}" class="nav-item nav-link {{ request()->is('akademik*') ? 'active' : '' }}">
-                    <i class="fas fa-book-reader me-1 text-primary"></i> Portal Akademik
+                    Portal Akademik
                 </a>
 
                 <!-- SPMB / PPDB -->
                 <a href="{{ route('spmb') }}" class="nav-item nav-link {{ request()->routeIs('spmb') ? 'active' : '' }}">
-                    <span class="badge bg-danger rounded-pill me-1" style="font-size: 10px;">Info</span> SPMB
+                    Pendaftaran
                 </a>
 
                 <!-- Berita & Pengumuman -->

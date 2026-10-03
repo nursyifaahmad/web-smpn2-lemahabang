@@ -39,7 +39,7 @@
         font-size: 0.9em;
     }
     .academic-content blockquote {
-        border-left: 4px solid #0d6efd;
+        border-left: 4px solid #0050fe;
         padding-left: 1rem;
         margin-left: 0;
         color: #495057;

@@ -32,8 +32,37 @@
     <style>
         /* Custom school styling enhancements */
         :root {
-            --primary-school: #0d6efd;
-            --secondary-school: #0a4ebd;
+            --bs-primary: #0050fe;
+            --bs-primary-rgb: 0, 80, 254;
+            --primary-school: #0050fe;
+            --secondary-school: #003ebd;
+        }
+        .bg-primary {
+            background-color: #0050fe !important;
+        }
+        .text-primary {
+            color: #0050fe !important;
+        }
+        .btn-primary {
+            background-color: #0050fe !important;
+            border-color: #0050fe !important;
+        }
+        .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+            background-color: #003ebd !important;
+            border-color: #003ebd !important;
+            color: #ffffff !important;
+        }
+        .btn-outline-primary {
+            color: #0050fe !important;
+            border-color: #0050fe !important;
+        }
+        .btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+            background-color: #0050fe !important;
+            border-color: #0050fe !important;
+            color: #ffffff !important;
+        }
+        .border-primary {
+            border-color: #0050fe !important;
         }
         html, body {
             overflow-x: hidden;
@@ -62,8 +91,8 @@
             filter: brightness(0.65);
         }
         .badge-academic {
-            background-color: #e7f1ff;
-            color: #0d6efd;
+            background-color: rgba(0, 80, 254, 0.1);
+            color: #0050fe;
             font-weight: 600;
         }
         .card-material {
@@ -75,13 +104,13 @@
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
         }
         .btn-download-pdf {
-            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            background: linear-gradient(135deg, #0050fe, #003ebd);
             color: #fff;
             font-weight: 500;
             border-radius: 50rem;
         }
         .btn-download-pdf:hover {
-            background: linear-gradient(135deg, #0b5ed7, #084298);
+            background: linear-gradient(135deg, #003ebd, #002e8c);
             color: #fff;
         }
         .team-img img {
@@ -122,8 +151,8 @@
             }
             .navbar-light .navbar-nav .nav-link:hover,
             .navbar-light .navbar-nav .nav-link.active {
-                background-color: #f0f7ff;
-                color: #0d6efd !important;
+                background-color: rgba(0, 80, 254, 0.08);
+                color: #0050fe !important;
             }
             .header-carousel .owl-nav {
                 display: none !important;
