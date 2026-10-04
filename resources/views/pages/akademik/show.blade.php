@@ -58,14 +58,17 @@
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
                     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        @if($material->is_new)
+                            <span class="badge-new-lg">NEW</span>
+                        @endif
                         <span class="badge-soft-primary px-3 py-2 rounded-pill fs-6 fw-semibold">
                             {{ $material->subject }}
                         </span>
                         <span class="badge {{ $material->grade_badge_class }} rounded-pill px-3 py-2 fs-6">
                             Tingkat: Kelas {{ $material->grade }}
                         </span>
-                        <span class="text-muted small ms-auto">
-                            <i class="far fa-calendar-alt me-1"></i> {{ $material->created_at->format('d M Y') }}
+                        <span class="text-muted small ms-md-auto">
+                            <i class="far fa-clock me-1 text-primary"></i> {{ $material->formatted_published_at }}
                         </span>
                     </div>
 

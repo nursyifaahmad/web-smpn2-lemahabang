@@ -48,4 +48,29 @@ class Post extends Model
     {
         return $query->where('is_published', true)->orderBy('published_at', 'desc');
     }
+
+    public function getExcerpt(int $limit = 120): string
+    {
+        return \App\Support\TextHelper::excerpt($this->content, $limit);
+    }
+
+    public function getExcerptAttribute(): string
+    {
+        return $this->getExcerpt(120);
+    }
+
+    public function getIsNewAttribute(): bool
+    {
+        $date = $this->published_at ?? $this->created_at;
+        return $date && $date->greaterThanOrEqualTo(now()->subDays(3));
+    }
+
+    public function getFormattedPublishedAtAttribute(): string
+    {
+        $date = $this->published_at ?? $this->created_at;
+        if (!$date) {
+            return '';
+        }
+        return 'Published on : ' . $date->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('H.i \W\I\B, l, d F Y');
+    }
 }

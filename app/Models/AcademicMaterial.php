@@ -56,4 +56,27 @@ class AcademicMaterial extends Model
             default => 'badge-grade-all',
         };
     }
+
+    public function getExcerpt(int $limit = 130): string
+    {
+        return \App\Support\TextHelper::excerpt($this->description, $limit);
+    }
+
+    public function getExcerptAttribute(): string
+    {
+        return $this->getExcerpt(130);
+    }
+
+    public function getIsNewAttribute(): bool
+    {
+        return $this->created_at && $this->created_at->greaterThanOrEqualTo(now()->subDays(3));
+    }
+
+    public function getFormattedPublishedAtAttribute(): string
+    {
+        if (!$this->created_at) {
+            return '';
+        }
+        return 'Published on : ' . $this->created_at->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('H.i \W\I\B, l, d F Y');
+    }
 }

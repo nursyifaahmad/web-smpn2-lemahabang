@@ -38,9 +38,14 @@
                             <img src="{{ $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/img/carousel-1.jpg') }}" class="card-img-top" alt="{{ $post->title }}" style="height: 200px; object-fit: cover;">
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge {{ $post->category === 'pengumuman' ? 'bg-danger' : 'bg-primary' }} text-capitalize">
-                                        {{ $post->category }}
-                                    </span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if($post->is_new)
+                                            <span class="badge-new">NEW</span>
+                                        @endif
+                                        <span class="badge {{ $post->category === 'pengumuman' ? 'bg-danger' : 'bg-primary' }} text-capitalize">
+                                            {{ $post->category }}
+                                        </span>
+                                    </div>
                                     <small class="text-muted"><i class="far fa-calendar-alt me-1"></i> {{ $post->published_at ? $post->published_at->format('d M Y') : $post->created_at->format('d M Y') }}</small>
                                 </div>
                                 <h5 class="fw-bold mb-2">
@@ -49,7 +54,7 @@
                                     </a>
                                 </h5>
                                 <p class="text-muted small text-justify mb-3 flex-grow-1">
-                                    {{ Str::limit(strip_tags($post->content), 120) }}
+                                    {{ $post->getExcerpt(120) }}
                                 </p>
                                 <a href="{{ route('berita.show', $post->slug) }}" class="btn btn-sm btn-outline-primary rounded-pill mt-auto">
                                     Baca Selengkapnya <i class="fas fa-arrow-right ms-1"></i>

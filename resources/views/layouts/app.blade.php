@@ -103,6 +103,37 @@
             font-weight: 700 !important;
             box-shadow: 0 2px 6px rgba(71, 85, 105, 0.25);
         }
+        /* Vibrant NEW Badge (for materials & posts <= 3 days) */
+        .badge-new {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            font-size: 0.68rem !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            padding: 0.28rem 0.65rem !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            line-height: 1;
+        }
+        .badge-new-lg {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            font-size: 0.8rem !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            padding: 0.45rem 0.9rem !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            line-height: 1;
+        }
 
         .btn {
             font-family: 'Plus Jakarta Sans', sans-serif;

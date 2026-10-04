@@ -279,7 +279,10 @@
             <div class="col-lg-4 col-md-6">
                 <div class="card-modern h-100 d-flex flex-column p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="d-flex gap-2 align-items-center">
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            @if($mat->is_new)
+                                <span class="badge-new">NEW</span>
+                            @endif
                             <span class="badge {{ $mat->grade_badge_class }} rounded-pill px-3 py-1">
                                 Kelas {{ $mat->grade }}
                             </span>
@@ -299,7 +302,7 @@
                     </h5>
 
                     <p class="text-muted small flex-grow-1 mb-4">
-                        {{ Str::limit(strip_tags($mat->description), 100) }}
+                        {{ $mat->getExcerpt(100) }}
                     </p>
 
                     <div class="pt-3 border-top d-flex justify-content-between align-items-center">
@@ -351,9 +354,14 @@
                     </div>
                     <div class="p-4 d-flex flex-column flex-grow-1">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge {{ $post->category === 'pengumuman' ? 'bg-danger' : 'bg-primary' }} text-capitalize rounded-pill px-2 py-1" style="font-size: 11px;">
-                                {{ $post->category }}
-                            </span>
+                            <div class="d-flex align-items-center gap-2">
+                                @if($post->is_new)
+                                    <span class="badge-new">NEW</span>
+                                @endif
+                                <span class="badge {{ $post->category === 'pengumuman' ? 'bg-danger' : 'bg-primary' }} text-capitalize rounded-pill px-2 py-1" style="font-size: 11px;">
+                                    {{ $post->category }}
+                                </span>
+                            </div>
                             <small class="text-muted">
                                 <i class="far fa-calendar-alt me-1"></i> {{ $post->published_at ? $post->published_at->format('d M Y') : $post->created_at->format('d M Y') }}
                             </small>
@@ -364,7 +372,7 @@
                             </a>
                         </h5>
                         <p class="text-muted small flex-grow-1 mb-3">
-                            {{ Str::limit(strip_tags($post->content), 105) }}
+                            {{ $post->getExcerpt(105) }}
                         </p>
                         <a href="{{ route('berita.show', $post->slug) }}" class="text-primary fw-semibold small text-decoration-none mt-auto">
                             Baca Selengkapnya <i class="fas fa-arrow-right ms-1"></i>

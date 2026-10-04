@@ -11,15 +11,18 @@
             <!-- Article Body -->
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
-                    <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                        @if($post->is_new)
+                            <span class="badge-new-lg">NEW</span>
+                        @endif
                         <span class="badge {{ $post->category === 'pengumuman' ? 'bg-danger' : 'bg-primary' }} text-capitalize px-3 py-2 rounded-pill fs-6">
                             {{ $post->category }}
                         </span>
                         <span class="text-muted small">
-                            <i class="far fa-calendar-alt me-1"></i> {{ $post->published_at ? $post->published_at->format('d M Y') : $post->created_at->format('d M Y') }}
-                        </span>
-                        <span class="text-muted small">
                             <i class="far fa-user me-1"></i> {{ $post->user->name ?? 'Admin Sekolah' }}
+                        </span>
+                        <span class="text-muted small ms-md-auto">
+                            <i class="far fa-clock me-1 text-primary"></i> {{ $post->formatted_published_at }}
                         </span>
                     </div>
 

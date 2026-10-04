@@ -57,9 +57,14 @@
                 <div class="card h-100 rounded-4 card-material bg-white">
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="badge-soft-primary px-3 py-1 rounded-pill fw-semibold">
-                                {{ $item->subject }}
-                            </span>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                @if($item->is_new)
+                                    <span class="badge-new">NEW</span>
+                                @endif
+                                <span class="badge-soft-primary px-3 py-1 rounded-pill fw-semibold">
+                                    {{ $item->subject }}
+                                </span>
+                            </div>
                             <span class="badge {{ $item->grade_badge_class }} rounded-pill px-3 py-1">
                                 Kelas {{ $item->grade }}
                             </span>
@@ -77,7 +82,7 @@
                         </div>
 
                         <p class="text-muted small text-justify my-2 flex-grow-1">
-                            {{ Str::limit(strip_tags($item->description), 130) }}
+                            {{ $item->getExcerpt(130) }}
                         </p>
 
                         <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">

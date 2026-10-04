@@ -126,10 +126,28 @@ class BackupRestore extends Page
         }
     }
 
+    public function resetUploadedFile(): void
+    {
+        $this->reset('uploadedFile');
+    }
+
     public function restoreFromUpload(): void
     {
+        if (!$this->uploadedFile) {
+            Notification::make()
+                ->title('Pilih Berkas Terlebih Dahulu')
+                ->body('Silakan pilih berkas backup (.sql atau .zip) dari komputer Anda terlebih dahulu.')
+                ->warning()
+                ->send();
+            return;
+        }
+
         $this->validate([
             'uploadedFile' => 'required|file|max:204800', // 200MB
+        ], [
+            'uploadedFile.required' => 'Silakan pilih berkas cadangan (.sql atau .zip) terlebih dahulu.',
+            'uploadedFile.file' => 'Berkas yang diunggah tidak valid.',
+            'uploadedFile.max' => 'Ukuran berkas maksimal 200 MB.',
         ]);
 
         try {
