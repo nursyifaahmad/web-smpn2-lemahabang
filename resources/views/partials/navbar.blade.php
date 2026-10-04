@@ -1,56 +1,100 @@
-<div class="container-fluid position-relative p-0">
-    <nav class="navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0">
-        <a href="{{ route('home') }}" class="navbar-brand p-0 d-flex align-items-center">
-            <img src="{{ asset('assets/img/logo-xpendala.png') }}" alt="Logo Xpendala" class="me-2" style="height: 42px;">
-            <div>
-                <h2 class="text-primary m-0 fw-bold fs-5 fs-sm-4 text-nowrap">SMPN 2 LEMAHABANG</h2>
-                <small class="text-muted d-none d-sm-block" style="font-size: 10px; letter-spacing: 1px;">KABUPATEN CIREBON</small>
-            </div>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-            <span class="fa fa-bars"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarCollapse">
-            <div class="navbar-nav ms-auto py-0 align-items-center">
-                <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
-                
-                <!-- Dropdown Profil -->
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle {{ request()->is('profil*') ? 'active' : '' }}" data-bs-toggle="dropdown">Profil</a>
-                    <div class="dropdown-menu m-0 rounded-3 shadow-sm border-0">
-                        <a href="{{ route('profil.kepala-sekolah') }}" class="dropdown-item py-2">Kepala Sekolah</a>
-                        <a href="{{ route('profil.visi-misi') }}" class="dropdown-item py-2">Visi & Misi</a>
-                        <a href="{{ route('profil.guru') }}" class="dropdown-item py-2">Tenaga Pendidik (Guru)</a>
-                        <a href="{{ route('profil.staf-tu') }}" class="dropdown-item py-2">Staf Tata Usaha</a>
+<header class="site-navbar-wrapper">
+    <div class="container-xl">
+        <nav class="navbar navbar-expand-lg site-navbar p-0">
+            <!-- Brand -->
+            <a href="{{ route('home') }}" class="navbar-brand d-flex align-items-center py-2">
+                <img src="{{ asset('assets/img/logo-xpendala.png') }}" alt="Logo Xpendala" class="me-2" style="height: 44px; width: auto; object-fit: contain;">
+                <div>
+                    <h2 class="text-primary m-0 fw-bold fs-5 text-nowrap" style="letter-spacing: -0.02em;">SMPN 2 LEMAHABANG</h2>
+                    <div class="d-flex align-items-center text-muted" style="font-size: 11px; font-weight: 500;">
+                        <span class="badge bg-success rounded-circle me-1" style="width: 6px; height: 6px; padding: 0;"></span>
+                        <span>Xpendala &bull; Kab. Cirebon</span>
                     </div>
                 </div>
+            </a>
 
-                <!-- Portal Akademik -->
-                <a href="{{ route('akademik.index') }}" class="nav-item nav-link {{ request()->is('akademik*') ? 'active' : '' }}">
-                    Portal Akademik
-                </a>
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 p-2 text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa fa-bars fs-4"></i>
+            </button>
 
-                <!-- SPMB / PPDB -->
-                <a href="{{ route('spmb') }}" class="nav-item nav-link {{ request()->routeIs('spmb') ? 'active' : '' }}">
-                    Pendaftaran
-                </a>
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-1 py-2 py-lg-0">
+                    <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                        Beranda
+                    </a>
+                    
+                    <!-- Dropdown Profil -->
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle {{ request()->is('profil*') ? 'active' : '' }}" data-bs-toggle="dropdown">
+                            Profil
+                        </a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{{ route('profil.kepala-sekolah') }}" class="dropdown-item">
+                                <i class="fas fa-user-tie me-2 text-primary small"></i>Kepala Sekolah
+                            </a>
+                            <a href="{{ route('profil.visi-misi') }}" class="dropdown-item">
+                                <i class="fas fa-bullseye me-2 text-primary small"></i>Visi & Misi
+                            </a>
+                            <a href="{{ route('profil.guru') }}" class="dropdown-item">
+                                <i class="fas fa-chalkboard-teacher me-2 text-primary small"></i>Dewan Guru
+                            </a>
+                            <a href="{{ route('profil.staf-tu') }}" class="dropdown-item">
+                                <i class="fas fa-users-cog me-2 text-primary small"></i>Staf Tata Usaha
+                            </a>
+                        </div>
+                    </div>
 
-                <!-- Berita & Pengumuman -->
-                <a href="{{ route('berita.index') }}" class="nav-item nav-link {{ request()->is('berita*') ? 'active' : '' }}">Berita</a>
+                    <!-- Portal Akademik -->
+                    <a href="{{ route('akademik.index') }}" class="nav-item nav-link {{ request()->is('akademik*') ? 'active' : '' }}">
+                        Materi Belajar
+                    </a>
 
-                <!-- Sarana & Kesiswaan -->
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle {{ request()->is('fasilitas', 'ekstrakurikuler', 'prestasi', 'galeri') ? 'active' : '' }}" data-bs-toggle="dropdown">Kesiswaan & Sarana</a>
-                    <div class="dropdown-menu m-0 rounded-3 shadow-sm border-0">
-                        <a href="{{ route('fasilitas') }}" class="dropdown-item py-2">Fasilitas Sekolah</a>
-                        <a href="{{ route('ekstrakurikuler') }}" class="dropdown-item py-2">Ekstrakurikuler</a>
-                        <a href="{{ route('prestasi') }}" class="dropdown-item py-2">Prestasi Sekolah & Siswa</a>
-                        <a href="{{ route('galeri') }}" class="dropdown-item py-2">Galeri Foto & Video</a>
+                    <!-- Berita & Pengumuman -->
+                    <a href="{{ route('berita.index') }}" class="nav-item nav-link {{ request()->is('berita*') ? 'active' : '' }}">
+                        Berita
+                    </a>
+
+                    <!-- Sarana & Kesiswaan -->
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle {{ request()->is('fasilitas', 'ekstrakurikuler', 'prestasi', 'galeri') ? 'active' : '' }}" data-bs-toggle="dropdown">
+                            Kesiswaan
+                        </a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{{ route('prestasi') }}" class="dropdown-item">
+                                <i class="fas fa-trophy me-2 text-warning small"></i>Prestasi Siswa
+                            </a>
+                            <a href="{{ route('ekstrakurikuler') }}" class="dropdown-item">
+                                <i class="fas fa-running me-2 text-primary small"></i>Ekstrakurikuler
+                            </a>
+                            <a href="{{ route('fasilitas') }}" class="dropdown-item">
+                                <i class="fas fa-school me-2 text-primary small"></i>Fasilitas Kampus
+                            </a>
+                            <a href="{{ route('galeri') }}" class="dropdown-item">
+                                <i class="fas fa-images me-2 text-primary small"></i>Galeri Kegiatan
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- SPMB / PPDB CTA -->
+                    <a href="{{ route('spmb') }}" class="nav-item nav-link {{ request()->routeIs('spmb') ? 'active' : '' }}">
+                        SPMB
+                    </a>
+
+                    <a href="{{ route('kontak') }}" class="nav-item nav-link {{ request()->routeIs('kontak') ? 'active' : '' }}">
+                        Kontak
+                    </a>
+
+                    <!-- Direct Action CTA Button on Desktop -->
+                    <div class="ms-lg-3 mt-3 mt-lg-0">
+                        <a href="{{ route('akademik.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 py-2 d-inline-flex align-items-center shadow-sm">
+                            <i class="fas fa-book-reader me-2"></i>
+                            <span>Modul Belajar</span>
+                        </a>
                     </div>
                 </div>
-
-                <a href="{{ route('kontak') }}" class="nav-item nav-link {{ request()->routeIs('kontak') ? 'active' : '' }}">Kontak</a>
             </div>
-        </div>
-    </nav>
-</div>
+        </nav>
+    </div>
+</header>

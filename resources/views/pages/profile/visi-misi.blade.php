@@ -20,7 +20,7 @@
 
         <!-- Misi Section -->
         <div class="text-center mx-auto mb-5" style="max-width: 700px;">
-            <div class="d-inline-block rounded-pill bg-secondary text-white py-1 px-3 mb-2 fw-bold">MISI SEKOLAH</div>
+            <span class="badge-soft-primary mb-2">MISI SEKOLAH</span>
             <h2 class="display-6 fw-bold">Langkah Strategis Pencapaian</h2>
             <p class="text-muted">Butir-butir misi yang diimplementasikan dalam seluruh program sekolah:</p>
         </div>

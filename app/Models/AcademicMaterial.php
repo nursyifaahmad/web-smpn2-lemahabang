@@ -46,4 +46,14 @@ class AcademicMaterial extends Model
     {
         return $query->where('is_published', true)->latest();
     }
+
+    public function getGradeBadgeClassAttribute(): string
+    {
+        return match ($this->grade) {
+            'VII' => 'badge-grade-vii',
+            'VIII' => 'badge-grade-viii',
+            'IX' => 'badge-grade-ix',
+            default => 'badge-grade-all',
+        };
+    }
 }

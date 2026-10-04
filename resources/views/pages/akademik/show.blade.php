@@ -39,7 +39,7 @@
         font-size: 0.9em;
     }
     .academic-content blockquote {
-        border-left: 4px solid #0050fe;
+        border-left: 4px solid #0e7490;
         padding-left: 1rem;
         margin-left: 0;
         color: #495057;
@@ -58,10 +58,10 @@
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
                     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-                        <span class="badge badge-academic px-3 py-2 rounded-pill fs-6">
+                        <span class="badge-soft-primary px-3 py-2 rounded-pill fs-6 fw-semibold">
                             {{ $material->subject }}
                         </span>
-                        <span class="badge bg-secondary rounded-pill px-3 py-2 fs-6">
+                        <span class="badge {{ $material->grade_badge_class }} rounded-pill px-3 py-2 fs-6">
                             Tingkat: Kelas {{ $material->grade }}
                         </span>
                         <span class="text-muted small ms-auto">
@@ -154,7 +154,7 @@
                     <h5 class="fw-bold mb-3 border-bottom pb-2">Materi Sejenis ({{ $material->subject }})</h5>
                     @forelse($relatedMaterials as $rel)
                     <div class="mb-3 pb-3 border-bottom">
-                        <span class="badge bg-light text-primary rounded-pill mb-1 small">Kelas {{ $rel->grade }}</span>
+                        <span class="badge {{ $rel->grade_badge_class }} rounded-pill mb-1 small" style="font-size: 10px;">Kelas {{ $rel->grade }}</span>
                         <h6 class="fw-bold mb-1">
                             <a href="{{ route('akademik.show', $rel->slug) }}" class="text-dark text-decoration-none hover-primary">
                                 {{ $rel->title }}

@@ -56,11 +56,11 @@
             <div class="col-md-6 col-lg-4 wow fadeInUp" data-wow-delay="0.1s">
                 <div class="card h-100 rounded-4 card-material bg-white">
                     <div class="card-body p-4 d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <span class="badge badge-academic px-3 py-2 rounded-pill">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge-soft-primary px-3 py-1 rounded-pill fw-semibold">
                                 {{ $item->subject }}
                             </span>
-                            <span class="badge bg-secondary rounded-pill px-3 py-1">
+                            <span class="badge {{ $item->grade_badge_class }} rounded-pill px-3 py-1">
                                 Kelas {{ $item->grade }}
                             </span>
                         </div>

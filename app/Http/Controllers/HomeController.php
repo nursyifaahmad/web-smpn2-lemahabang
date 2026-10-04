@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicMaterial;
 use App\Models\Achievement;
 use App\Models\Extracurricular;
 use App\Models\Facility;
@@ -29,6 +30,8 @@ class HomeController extends Controller
         $latestPosts = Post::published()->take(3)->get();
         $achievements = Achievement::latest()->take(3)->get();
         $galleries = Gallery::latest('event_date')->take(6)->get();
+        $latestMaterials = AcademicMaterial::published()->with('user')->latest()->take(3)->get();
+        $materialsCount = AcademicMaterial::published()->count();
 
         return view('pages.home', compact(
             'profile',
@@ -38,7 +41,9 @@ class HomeController extends Controller
             'facilities',
             'latestPosts',
             'achievements',
-            'galleries'
+            'galleries',
+            'latestMaterials',
+            'materialsCount'
         ));
     }
 

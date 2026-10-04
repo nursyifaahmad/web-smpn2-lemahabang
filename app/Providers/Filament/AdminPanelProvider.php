@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('assets/img/logo-xpendala.png'))
             ->colors([
-                'primary' => Color::hex('#0050fe'),
+                'primary' => Color::hex('#0e7490'),
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
