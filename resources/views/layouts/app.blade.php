@@ -135,6 +135,102 @@
             line-height: 1;
         }
 
+        /* Modern Responsive Public Content Tables */
+        .content-table-wrapper {
+            width: 100%;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+            margin: 1.5rem 0;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            background: #ffffff;
+            position: relative;
+        }
+
+        .academic-content,
+        .article-content {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .academic-content table,
+        .article-content table {
+            width: 100% !important;
+            min-width: 520px; /* Guarantees columns never get crushed into single vertical letters on mobile */
+            border-collapse: collapse !important;
+            margin: 0 !important;
+            font-size: 0.925rem;
+            color: #1e293b;
+            background-color: #ffffff;
+            display: table !important;
+        }
+
+        .academic-content th,
+        .academic-content td,
+        .article-content th,
+        .article-content td {
+            border: 1px solid #e2e8f0 !important;
+            padding: 0.85rem 1.15rem !important;
+            line-height: 1.6;
+            vertical-align: middle;
+            min-width: 80px !important;
+            word-break: normal;
+        }
+
+        .academic-content th,
+        .article-content th {
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap !important; /* Header text NEVER wraps character by character */
+            border-bottom: 2px solid #cbd5e1 !important;
+        }
+
+        .academic-content tr:nth-child(even) td,
+        .article-content tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .academic-content tr:hover td,
+        .article-content tr:hover td {
+            background-color: #f0fdfa; /* Soft cyan hover highlight */
+        }
+
+        .content-table-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+        .content-table-wrapper::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .content-table-wrapper::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .content-table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .table-scroll-hint {
+            display: none;
+            font-size: 0.75rem;
+            color: #64748b;
+            padding: 0.5rem 1rem 0.35rem 1rem;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        @media (max-width: 768px) {
+            .table-scroll-hint {
+                display: flex;
+            }
+        }
+
         .btn {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 600;
@@ -413,6 +509,24 @@
 
     <!-- Template Javascript -->
     <script src="{{ asset('assets/js/main.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.academic-content table, .article-content table').forEach(function(table) {
+                if (!table.parentElement.classList.contains('content-table-wrapper')) {
+                    var wrapper = document.createElement('div');
+                    wrapper.className = 'content-table-wrapper';
+                    
+                    var hint = document.createElement('div');
+                    hint.className = 'table-scroll-hint';
+                    hint.innerHTML = '<i class="fas fa-arrows-left-right text-primary"></i> <span>Geser tabel ke samping untuk melihat seluruh data</span>';
+                    
+                    table.parentNode.insertBefore(wrapper, table);
+                    wrapper.appendChild(hint);
+                    wrapper.appendChild(table);
+                }
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

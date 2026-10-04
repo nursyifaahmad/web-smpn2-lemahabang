@@ -23,16 +23,9 @@
                 <!-- Actions -->
                 <div class="d-flex flex-wrap gap-3 mb-5">
                     <a href="{{ route('profil.visi-misi') }}" class="btn btn-primary rounded-pill px-4 py-3 d-inline-flex align-items-center">
-                        <span>Jelajahi Profil Sekolah</span>
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        <span>Info Pendaftaran Murid Baru</span>
                         <i class="fas fa-arrow-right ms-2"></i>
-                    </a>
-                    <a href="{{ route('akademik.index') }}" class="btn btn-outline-primary rounded-pill px-4 py-3 d-inline-flex align-items-center">
-                        <i class="fas fa-book-reader me-2"></i>
-                        <span>Portal Materi Guru</span>
-                    </a>
-                    <a href="{{ route('spmb') }}" class="btn btn-light border rounded-pill px-4 py-3 d-inline-flex align-items-center text-dark">
-                        <i class="fas fa-graduation-cap me-2 text-primary"></i>
-                        <span>Info SPMB</span>
                     </a>
                 </div>
 
@@ -72,7 +65,7 @@
                                 </div>
                                 <div>
                                     <h4 class="fw-bold mb-0 text-dark">Adiwiyata</h4>
-                                    <small class="text-muted">Kampus Asri & Hijau</small>
+                                    <small class="text-muted">Sekolah Asri & Hijau</small>
                                 </div>
                             </div>
                         </div>
@@ -87,7 +80,7 @@
                     <div class="card-modern rounded-5 overflow-hidden shadow-lg border-0 position-relative">
                         <img src="{{ asset('assets/img/carousel-1.jpg') }}" alt="Gedung SMPN 2 Lemahabang" class="img-fluid w-100" style="height: 440px; object-fit: cover;">
                         <div class="position-absolute bottom-0 start-0 end-0 p-4" style="background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.85) 100%);">
-                            <span class="badge bg-warning text-dark fw-bold rounded-pill mb-1">Kampus Xpendala</span>
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill mb-1">Xpendala</span>
                             <h5 class="text-white fw-bold mb-0">SMP Negeri 2 Lemahabang</h5>
                             <small class="text-white-50">Sindanglaut, Lemahabang, Cirebon</small>
                         </div>
@@ -231,7 +224,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
             <div>
                 <span class="badge-soft-primary mb-2">Sarana & Prasarana</span>
-                <h2 class="fw-bold text-dark mb-0">Fasilitas Kampus Penunjang Prestasi</h2>
+                <h2 class="fw-bold text-dark mb-0">Fasilitas Sekolah Penunjang Prestasi</h2>
             </div>
             <a href="{{ route('fasilitas') }}" class="btn btn-outline-primary rounded-pill px-4 py-2 mt-3 mt-md-0">
                 Lihat Seluruh Fasilitas <i class="fas fa-arrow-right ms-1"></i>
@@ -248,7 +241,7 @@
                     <div class="p-4">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h5 class="fw-bold text-dark mb-0">{{ $fac->name }}</h5>
-                            <span class="badge bg-light text-primary rounded-pill small">Kampus Xpendala</span>
+                            <span class="badge bg-light text-primary rounded-pill small">Xpendala</span>
                         </div>
                         <p class="text-muted small mb-0">{{ Str::limit($fac->description, 110) }}</p>
                     </div>
@@ -260,77 +253,7 @@
 </section>
 <!-- Fasilitas Bento Grid End -->
 
-<!-- Modul Akademik Terbaru Start -->
-@if(isset($latestMaterials) && $latestMaterials->count() > 0)
-<section class="py-5" style="background-color: #f8fafc;">
-    <div class="container-xl py-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
-            <div>
-                <span class="badge-soft-primary mb-2">Portal Pembelajaran Siswa</span>
-                <h2 class="fw-bold text-dark mb-0">Materi & Modul Ajar Terkini</h2>
-            </div>
-            <a href="{{ route('akademik.index') }}" class="btn btn-primary rounded-pill px-4 py-2 mt-3 mt-md-0">
-                Semua Materi Ajar ({{ $materialsCount }}) <i class="fas fa-arrow-right ms-1"></i>
-            </a>
-        </div>
 
-        <div class="row g-4">
-            @foreach($latestMaterials as $mat)
-            <div class="col-lg-4 col-md-6">
-                <div class="card-modern h-100 d-flex flex-column p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="d-flex gap-2 align-items-center flex-wrap">
-                            @if($mat->is_new)
-                                <span class="badge-new">NEW</span>
-                            @endif
-                            <span class="badge {{ $mat->grade_badge_class }} rounded-pill px-3 py-1">
-                                Kelas {{ $mat->grade }}
-                            </span>
-                            <span class="badge-soft-primary px-2 py-1 rounded-pill small">
-                                {{ $mat->subject }}
-                            </span>
-                        </div>
-                        <small class="text-muted">
-                            <i class="fas fa-download me-1 text-primary"></i> {{ $mat->download_count }}x
-                        </small>
-                    </div>
-
-                    <h5 class="fw-bold mb-2">
-                        <a href="{{ route('akademik.show', $mat->slug) }}" class="text-dark text-decoration-none hover-primary">
-                            {{ Str::limit($mat->title, 60) }}
-                        </a>
-                    </h5>
-
-                    <p class="text-muted small flex-grow-1 mb-4">
-                        {{ $mat->getExcerpt(100) }}
-                    </p>
-
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-user-circle text-primary me-2 fs-5"></i>
-                            <small class="text-dark fw-semibold text-truncate" style="max-width: 140px;">
-                                {{ $mat->user->name ?? 'Dewan Guru' }}
-                            </small>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a href="{{ route('akademik.show', $mat->slug) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                Baca
-                            </a>
-                            @if($mat->file_path)
-                            <a href="{{ route('akademik.download', $mat->id) }}" class="btn btn-sm btn-primary rounded-pill px-3" title="Unduh PDF">
-                                <i class="fas fa-file-pdf"></i>
-                            </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-<!-- Modul Akademik Terbaru End -->
 
 <!-- Berita & Informasi Start -->
 <section class="py-5" style="background-color: #ffffff;">
@@ -411,34 +334,5 @@
 </section>
 <!-- Banner CTA SPMB End -->
 
-<!-- Demografi & Google Maps Start -->
-<section class="py-5" style="background-color: #ffffff;">
-    <div class="container-xl py-3">
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-6">
-                <div class="card-modern overflow-hidden p-0 border-0 shadow-sm" style="min-height: 380px;">
-                    <iframe src="{{ $profile->maps_embed ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.459875434383!2d108.60447497475619!3d-6.835335693162699!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f1b2df965f223%3A0xf590dbc715e8a3a7!2sSMP%20Negeri%202%20Lemahabang!5e0!3m2!1sid!2sid!4v1739331614667!5m2!1sid!2sid' }}" width="100%" height="380" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="ps-lg-4">
-                    <span class="badge-soft-primary mb-2">Lokasi Strategis</span>
-                    <h3 class="fw-bold text-dark mb-3">Demografi & Lingkungan Kampus</h3>
-                    <p class="text-muted mb-4" style="line-height: 1.8;">
-                        SMP Negeri 2 Lemahabang terletak di wilayah Sindanglaut, Kecamatan Lemahabang, Kabupaten Cirebon. Terletak pada ketinggian ±250 mdpl di dataran tinggi yang sejuk, jauh dari kebisingan jalan raya utama, menciptakan suasana belajar yang kondusif, tenang, dan sehat bagi putra-putri Anda.
-                    </p>
-                    <div class="d-flex flex-wrap gap-3">
-                        <a href="https://maps.app.goo.gl/nvdnCpaQgGR5m5wt7" target="_blank" class="btn btn-primary rounded-pill px-4 py-2">
-                            Buka di Google Maps <i class="fas fa-external-link-alt ms-2"></i>
-                        </a>
-                        <a href="{{ route('kontak') }}" class="btn btn-outline-primary rounded-pill px-4 py-2">
-                            Hubungi Sekretariat
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Demografi & Google Maps End -->
+
 @endsection

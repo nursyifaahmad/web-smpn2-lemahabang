@@ -46,14 +46,14 @@
                         </div>
                     </div>
 
-                    <!-- Portal Akademik -->
-                    <a href="{{ route('akademik.index') }}" class="nav-item nav-link {{ request()->is('akademik*') ? 'active' : '' }}">
-                        Materi Belajar
-                    </a>
-
                     <!-- Berita & Pengumuman -->
                     <a href="{{ route('berita.index') }}" class="nav-item nav-link {{ request()->is('berita*') ? 'active' : '' }}">
                         Berita
+                    </a>
+
+                    <!-- Sarana -->
+                    <a href="{{ route('fasilitas') }}" class="nav-item nav-link {{ request()->is('berita*') ? 'active' : '' }}">
+                        Sarana Sekolah
                     </a>
 
                     <!-- Sarana & Kesiswaan -->
@@ -68,9 +68,6 @@
                             <a href="{{ route('ekstrakurikuler') }}" class="dropdown-item">
                                 <i class="fas fa-running me-2 text-primary small"></i>Ekstrakurikuler
                             </a>
-                            <a href="{{ route('fasilitas') }}" class="dropdown-item">
-                                <i class="fas fa-school me-2 text-primary small"></i>Fasilitas Kampus
-                            </a>
                             <a href="{{ route('galeri') }}" class="dropdown-item">
                                 <i class="fas fa-images me-2 text-primary small"></i>Galeri Kegiatan
                             </a>
@@ -79,7 +76,7 @@
 
                     <!-- SPMB / PPDB CTA -->
                     <a href="{{ route('spmb') }}" class="nav-item nav-link {{ request()->routeIs('spmb') ? 'active' : '' }}">
-                        SPMB
+                        Pendaftaran Murid Baru
                     </a>
 
                     <a href="{{ route('kontak') }}" class="nav-item nav-link {{ request()->routeIs('kontak') ? 'active' : '' }}">
@@ -90,7 +87,7 @@
                     <div class="ms-lg-3 mt-3 mt-lg-0">
                         <a href="{{ route('akademik.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 py-2 d-inline-flex align-items-center shadow-sm">
                             <i class="fas fa-book-reader me-2"></i>
-                            <span>Modul Belajar</span>
+                            <span>Materi Pembelajaran</span>
                         </a>
                     </div>
                 </div>

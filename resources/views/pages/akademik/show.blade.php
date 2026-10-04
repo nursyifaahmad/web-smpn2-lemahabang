@@ -17,20 +17,33 @@
     }
     .academic-content table {
         width: 100% !important;
-        max-width: 100% !important;
+        min-width: 500px;
         margin-bottom: 1.5rem;
-        border-collapse: collapse;
-        display: block;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        border-collapse: collapse !important;
+        background-color: #ffffff;
     }
     .academic-content th, .academic-content td {
-        border: 1px solid #dee2e6;
-        padding: 0.75rem;
+        border: 1px solid #e2e8f0 !important;
+        padding: 0.85rem 1.15rem !important;
+        vertical-align: middle;
+        min-width: 80px !important;
+        word-break: normal;
     }
     .academic-content th {
-        background-color: #f8f9fa;
-        font-weight: 600;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        font-size: 0.85rem !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap !important;
+        border-bottom: 2px solid #cbd5e1 !important;
+    }
+    .academic-content tr:nth-child(even) td {
+        background-color: #f8fafc;
+    }
+    .academic-content tr:hover td {
+        background-color: #f0fdfa;
     }
     .academic-content pre, .academic-content code {
         background-color: #f1f3f5;
