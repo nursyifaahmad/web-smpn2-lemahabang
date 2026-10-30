@@ -308,17 +308,41 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .dropdown-item {
+        .dropdown-item,
+        .dropdown .dropdown-menu a {
             font-weight: 500;
-            padding: 0.6rem 1rem;
+            padding: 0.65rem 1rem;
             border-radius: 0.65rem;
-            color: #334155;
+            color: #334155 !important;
             transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
         }
-        .dropdown-item:hover {
-            background-color: #f1f5f9;
-            color: var(--primary-school);
+        .dropdown-item:hover,
+        .dropdown-item:focus,
+        .dropdown .dropdown-menu a:hover,
+        .dropdown .dropdown-menu a:focus {
+            background: linear-gradient(135deg, #0e7490 0%, #155e75 100%) !important;
+            color: #ffffff !important;
             transform: translateX(4px);
+        }
+        .dropdown-item.active,
+        .dropdown .dropdown-menu a.active {
+            background: linear-gradient(135deg, #0e7490 0%, #155e75 100%) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+        .dropdown-item i,
+        .dropdown .dropdown-menu a i {
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+        .dropdown-item:hover i,
+        .dropdown-item:focus i,
+        .dropdown-item.active i,
+        .dropdown .dropdown-menu a:hover i,
+        .dropdown .dropdown-menu a:focus i,
+        .dropdown .dropdown-menu a.active i {
+            color: #ffffff !important;
         }
 
         /* Modern Card System */

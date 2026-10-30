@@ -84,4 +84,10 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(Post::class);
     }
+
+    public function cbtQuestionBanks(): HasMany
+    {
+        return $this->hasMany(CbtQuestionBank::class, 'user_id');
+    }
 }
+

@@ -44,3 +44,22 @@ Route::get('/ekstrakurikuler', [HomeController::class, 'ekstrakurikuler'])->name
 Route::get('/prestasi', [HomeController::class, 'prestasi'])->name('prestasi');
 Route::get('/galeri', [HomeController::class, 'galeri'])->name('galeri');
 Route::get('/kontak', [HomeController::class, 'kontak'])->name('kontak');
+
+// Portal CBT Ujian Siswa (Mobile PWA & Anti-Cheat Engine)
+use App\Http\Controllers\CbtController;
+
+Route::prefix('cbt')->name('cbt.')->group(function () {
+    Route::get('/', [CbtController::class, 'login'])->name('login');
+    Route::post('/login', [CbtController::class, 'authenticate'])->name('login.post');
+    Route::get('/logout', [CbtController::class, 'logout'])->name('logout');
+
+    Route::get('/dashboard', [CbtController::class, 'dashboard'])->name('dashboard');
+    Route::post('/exam/{exam}/verify-token', [CbtController::class, 'verifyToken'])->name('verify-token');
+    Route::get('/exam/{exam}/room', [CbtController::class, 'room'])->name('room');
+    Route::post('/exam/{exam}/save-answer', [CbtController::class, 'saveAnswer'])->name('save-answer');
+    Route::post('/exam/{exam}/record-violation', [CbtController::class, 'recordViolation'])->name('record-violation');
+    Route::post('/exam/{exam}/unlock', [CbtController::class, 'unlockAttempt'])->name('unlock');
+    Route::match(['GET', 'POST'], '/exam/{exam}/finish', [CbtController::class, 'finish'])->name('finish');
+    Route::get('/exam/{exam}/result', [CbtController::class, 'result'])->name('result');
+});
+

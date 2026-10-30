@@ -7,6 +7,7 @@ use App\Models\Achievement;
 use App\Models\Extracurricular;
 use App\Models\Facility;
 use App\Models\Gallery;
+use App\Models\Headmaster;
 use App\Models\Post;
 use App\Models\SchoolProfile;
 use App\Models\SpmbInfo;
@@ -50,7 +51,11 @@ class HomeController extends Controller
     public function kepalaSekolah()
     {
         $profile = $this->getProfile();
-        return view('pages.profile.kepala-sekolah', compact('profile'));
+        $currentHeadmaster = Headmaster::current()->first()
+            ?? Headmaster::ordered()->latest('order_number')->first();
+        $headmasters = Headmaster::ordered()->get();
+
+        return view('pages.profile.kepala-sekolah', compact('profile', 'currentHeadmaster', 'headmasters'));
     }
 
     public function visiMisi()

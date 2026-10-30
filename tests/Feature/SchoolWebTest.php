@@ -15,14 +15,14 @@ class SchoolWebTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('SMPN 2 LEMAHABANG');
-        $response->assertSee('Portal Materi Guru');
+        $response->assertSee('Arsip Berita Lengkap');
     }
 
     public function test_profile_subpages_render_successfully(): void
     {
         $this->get('/profil/kepala-sekolah')
             ->assertStatus(200)
-            ->assertSee('Biodata Kepala Sekolah');
+            ->assertSee('Kepala Sekolah SMPN 2 Lemahabang');
 
         $this->get('/profil/visi-misi')
             ->assertStatus(200)
@@ -35,6 +35,24 @@ class SchoolWebTest extends TestCase
         $this->get('/profil/staf-tu')
             ->assertStatus(200)
             ->assertSee('Staf Tata Usaha');
+    }
+
+    public function test_headmaster_history_and_filament_management(): void
+    {
+        // 1. Public page renders current headmaster and history
+        $response = $this->get('/profil/kepala-sekolah');
+        $response->assertStatus(200);
+        $response->assertSee('Sedang Menjabat Saat Ini');
+        $response->assertSee('Linimasa Kepemimpinan');
+        $response->assertSee('Perintis');
+
+        // 2. Filament admin resource can access headmasters list
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+
+        $filamentResponse = $this->get('/admin/headmasters');
+        $filamentResponse->assertStatus(200);
+        $filamentResponse->assertSee('Kepala Sekolah (Masa ke Masa)');
     }
 
     public function test_akademik_materials_and_detail(): void
@@ -98,6 +116,19 @@ class SchoolWebTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('tinymce.min.js');
         $response->assertSee('tinyeditor');
+    }
+
+    public function test_school_profile_edit_page_renders_successfully(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+
+        $profile = \App\Models\SchoolProfile::first();
+        if ($profile) {
+            $response = $this->get('/admin/school-profiles/' . $profile->id . '/edit');
+            $response->assertStatus(200);
+            $response->assertSee('Identitas Utama Sekolah');
+        }
     }
 
     public function test_editor_image_upload(): void

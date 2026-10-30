@@ -218,42 +218,6 @@
 </section>
 <!-- Sambutan Kepala Sekolah End -->
 
-<!-- Fasilitas Bento Grid Start -->
-<section class="py-5" style="background-color: #ffffff;">
-    <div class="container-xl py-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
-            <div>
-                <span class="badge-soft-primary mb-2">Sarana & Prasarana</span>
-                <h2 class="fw-bold text-dark mb-0">Fasilitas Sekolah Penunjang Prestasi</h2>
-            </div>
-            <a href="{{ route('fasilitas') }}" class="btn btn-outline-primary rounded-pill px-4 py-2 mt-3 mt-md-0">
-                Lihat Seluruh Fasilitas <i class="fas fa-arrow-right ms-1"></i>
-            </a>
-        </div>
-
-        <div class="row g-4">
-            @foreach($facilities as $index => $fac)
-            <div class="{{ $loop->first ? 'col-lg-6' : 'col-lg-3 col-md-6' }}">
-                <div class="card-modern h-100 position-relative">
-                    <div class="overflow-hidden" style="height: {{ $loop->first ? '260px' : '180px' }};">
-                        <img src="{{ asset($fac->photo ?? 'assets/img/service-1.jpg') }}" class="w-100 h-100" alt="{{ $fac->name }}" style="object-fit: cover; transition: transform 0.5s ease;">
-                    </div>
-                    <div class="p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <h5 class="fw-bold text-dark mb-0">{{ $fac->name }}</h5>
-                            <span class="badge bg-light text-primary rounded-pill small">Xpendala</span>
-                        </div>
-                        <p class="text-muted small mb-0">{{ Str::limit($fac->description, 110) }}</p>
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-<!-- Fasilitas Bento Grid End -->
-
-
 
 <!-- Berita & Informasi Start -->
 <section class="py-5" style="background-color: #ffffff;">
@@ -312,6 +276,7 @@
 <!-- Berita & Informasi End -->
 
 <!-- Banner CTA SPMB Start -->
+ <!--
 <section class="py-5" style="background-color: #f8fafc;">
     <div class="container-xl py-2">
         <div class="card-modern p-4 p-lg-5 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #090d16 0%, #0e7490 100%);">
@@ -332,6 +297,7 @@
         </div>
     </div>
 </section>
+-->
 <!-- Banner CTA SPMB End -->
 
 
