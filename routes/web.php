@@ -3,6 +3,7 @@
 use App\Http\Controllers\AcademicController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\SsoController;
 use Illuminate\Support\Facades\Route;
 
 // Beranda Utama
@@ -28,6 +29,13 @@ Route::prefix('akademik')->name('akademik.')->group(function () {
 Route::post('/admin/upload-editor-image', [AcademicController::class, 'uploadEditorImage'])
     ->name('admin.upload-editor-image')
     ->middleware(['web', 'auth']);
+
+// Single Sign-On (SSO Client terhubung ke Web Administrasi Guru)
+Route::prefix('sso')->name('sso.')->group(function () {
+    Route::get('/login', [SsoController::class, 'login'])->name('login');
+    Route::get('/callback', [SsoController::class, 'callback'])->name('callback');
+    Route::get('/logout', [SsoController::class, 'logout'])->name('logout');
+});
 
 // SPMB / PPDB
 Route::get('/spmb', [HomeController::class, 'spmb'])->name('spmb');

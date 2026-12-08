@@ -36,6 +36,13 @@ class UsersTable
                     ->label('Mapel')
                     ->searchable()
                     ->toggleable(),
+                TextColumn::make('sso_user_id')
+                    ->label('Status SSO')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => filled($state) ? 'Tertaut SSO' : 'Lokal')
+                    ->color(fn ($state): string => filled($state) ? 'info' : 'gray')
+                    ->placeholder('Lokal')
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Terdaftar')
                     ->dateTime('d M Y')
