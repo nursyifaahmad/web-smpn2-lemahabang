@@ -414,9 +414,19 @@ class SchoolWebTest extends TestCase
         $this->assertFileExists(public_path('favicon.ico'));
         $this->assertGreaterThan(500, filesize(public_path('favicon.ico')));
 
-        $this->get('/')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
-        $this->get('/cbt')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
-        $this->get('/admin/login')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
-        $this->get('/guru/login')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
+        $this->get('/')->assertStatus(200)->assertSee('href="/favicon-32x32.png?v=3"', false);
+        $this->get('/cbt')->assertStatus(200)->assertSee('href="/favicon-32x32.png?v=3"', false);
+
+        // Pastikan Portal Admin & Guru merender favicon & brand logo root-relative (aman di balik reverse proxy HTTPS)
+        foreach (['/admin/login', '/guru/login'] as $portalLoginUrl) {
+            $res = $this->withHeaders(['X-Forwarded-Proto' => 'https'])->get($portalLoginUrl);
+            $res->assertStatus(200)
+                ->assertSee('href="/favicon-32x32.png?v=3"', false)
+                ->assertSee('href="/favicon-192x192.png?v=3"', false)
+                ->assertSee('href="/apple-touch-icon.png?v=3"', false)
+                ->assertSee('href="/favicon.ico?v=3"', false)
+                ->assertSee('src="/assets/img/logo-xpendala.png"', false)
+                ->assertDontSee('href="http://', false);
+        }
     }
 }

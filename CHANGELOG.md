@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.3] — 2026-12-25
+
+Perbaikan bug (*patch*): **Favicon Logo SMP Negeri 2 Lemahabang pada Tab Browser & Logo Brand Portal Admin/Guru Kini Tampil Konsisten di HTTPS (Reverse Proxy)**.
+
+### Perbaikan Bug
+- **URL Favicon & Logo Brand *Root-Relative* (`AdminPanelProvider`, `GuruPanelProvider`, `AppServiceProvider`, `layouts/app.blade.php`, `cbt/layout.blade.php`)**:
+  - Mengubah `->favicon(...)`, `->brandLogo(...)`, dan skrip TinyMCE pada `AdminPanelProvider` & `GuruPanelProvider` dari `asset(...)` (yang sebelumnya dievaluasi terlalu dini saat fase `register()` sebelum `TrustProxies`/`URL::forceScheme('https')` sehingga menghasilkan URL `http://` yang diblokir *mixed-content* di browser HTTPS dan menyebabkan ikon bola dunia muncul di tab browser) menjadi path *root-relative* (`/favicon-32x32.png?v=3`, `/assets/img/logo-xpendala.png`).
+  - Menambahkan tag favicon lintas browser lengkap (`icon 32x32`, `icon 192x192`, `apple-touch-icon 180x180`, dan `shortcut icon /favicon.ico?v=3`) pada seluruh halaman Portal Admin, Portal Guru, Website Publik, dan Portal CBT.
+
+---
+
 ## [v1.10.2] — 2026-12-25
 
 Penyesuaian UI ringan (*patch*): **Menghaluskan Gaya Sidebar Portal Admin & Guru (Tanpa Outline Kaku & Teks Lebih Ringan)**.

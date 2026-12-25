@@ -35,9 +35,9 @@ class GuruPanelProvider extends PanelProvider
             ->passwordReset()
             ->spa()
             ->brandName('Portal Guru SMPN 2 Lemahabang')
-            ->brandLogo(asset('assets/img/logo-xpendala.png'))
+            ->brandLogo('/assets/img/logo-xpendala.png')
             ->brandLogoHeight('2.5rem')
-            ->favicon(asset('favicon-32x32.png') . '?v=2')
+            ->favicon('/favicon-32x32.png?v=3')
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
             ->themeSwitcher(false)
@@ -46,7 +46,7 @@ class GuruPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<script src="' . asset('vendor/tinymce/tinymce.min.js') . '"></script>'
+                fn (): string => '<script src="/vendor/tinymce/tinymce.min.js"></script>'
             )
             ->userMenuItems([
                 'profile' => fn (Action $action): Action => $action->hidden(),

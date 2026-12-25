@@ -51,7 +51,13 @@ class AppServiceProvider extends ServiceProvider
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
-            fn (): string => view('filament.components.sidebar-styles')->render(),
+            fn (): string => implode("\n", [
+                '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">',
+                '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=3">',
+                '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">',
+                '<link rel="shortcut icon" href="/favicon.ico?v=3">',
+                view('filament.components.sidebar-styles')->render(),
+            ]),
         );
 
         FilamentView::registerRenderHook(
