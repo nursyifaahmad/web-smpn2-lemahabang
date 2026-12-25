@@ -3,27 +3,33 @@
 namespace App\Filament\Resources\CbtQuestionBanks\Pages;
 
 use App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\Resources\CbtQuestionBanks\Pages\Concerns\InteractsWithQuestionBankWizard;
+use Filament\Actions\Action;
+use Filament\Resources\Pages\Page;
 
-class CreateCbtQuestionBank extends CreateRecord
+class CreateCbtQuestionBank extends Page
 {
+    use InteractsWithQuestionBankWizard;
+
     protected static string $resource = CbtQuestionBankResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
+    protected static ?string $title = 'Buat Bank Soal Baru';
+
+    protected string $view = 'filament.pages.cbt-question-bank-wizard';
+
+    public function mount(): void
     {
-        if (empty($data['user_id']) || auth()->user()?->isGuru()) {
-            $data['user_id'] = auth()->id();
-        }
-
-        if (isset($data['questions']) && is_array($data['questions'])) {
-            $data['total_questions'] = count($data['questions']);
-        }
-
-        return $data;
+        $this->initWizardForNewBank();
     }
 
-    protected function getRedirectUrl(): string
+    protected function getHeaderActions(): array
     {
-        return $this->getResource()::getUrl('index');
+        return [
+            Action::make('back_to_list')
+                ->label('Daftar Bank Soal Saya')
+                ->icon('heroicon-o-list-bullet')
+                ->color('gray')
+                ->url(fn (): string => CbtQuestionBankResource::getUrl('index')),
+        ];
     }
 }

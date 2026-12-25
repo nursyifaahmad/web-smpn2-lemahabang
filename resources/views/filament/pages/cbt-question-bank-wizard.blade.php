@@ -1,0 +1,1111 @@
+<x-filament-panels::page>
+    @php
+        $subjects = $this->getAvailableSubjects();
+        $plannedTotalQuestions = $this->getStep2PlannedTotalQuestions();
+        $plannedTotalWeight = $this->getStep2PlannedTotalWeight();
+        $completedCount = $this->getCompletedQuestionsCount();
+        $totalSlots = count($this->questionMap);
+        $currentTotalWeight = $this->getCurrentBankTotalWeight();
+    @endphp
+
+    <style>
+        .qb-shell {
+            max-width: 72rem;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Stepper Header */
+        .qb-stepper {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 0.85rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        .dark .qb-stepper {
+            background: #18181b;
+            border-color: #27272a;
+        }
+        @media (max-width: 768px) {
+            .qb-stepper {
+                grid-template-columns: 1fr;
+            }
+        }
+        .qb-step-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 0.9rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dark .qb-step-btn {
+            border-color: #27272a;
+            background: #09090b;
+        }
+        .qb-step-btn:hover {
+            border-color: #10b981;
+        }
+        .qb-step-btn.is-active {
+            border-color: #059669;
+            background: #ecfdf5;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+        }
+        .dark .qb-step-btn.is-active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .qb-step-btn.is-done {
+            border-color: #a7f3d0;
+            background: #f0fdf4;
+        }
+        .dark .qb-step-btn.is-done {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .qb-step-num {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .dark .qb-step-num {
+            background: #27272a;
+            color: #a1a1aa;
+        }
+        .qb-step-btn.is-active .qb-step-num,
+        .qb-step-btn.is-done .qb-step-num {
+            background: #059669;
+            color: #ffffff;
+        }
+        .qb-step-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .dark .qb-step-title {
+            color: #f4f4f5;
+        }
+        .qb-step-sub {
+            font-size: 0.72rem;
+            color: #64748b;
+            margin-top: 0.15rem;
+        }
+        .dark .qb-step-sub {
+            color: #a1a1aa;
+        }
+
+        /* Card Container */
+        .qb-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .dark .qb-card {
+            background: #18181b;
+            border-color: #27272a;
+        }
+        @media (max-width: 640px) {
+            .qb-card {
+                padding: 1.1rem;
+            }
+        }
+        .qb-card-head {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .dark .qb-card-head {
+            border-bottom-color: #27272a;
+        }
+        .qb-card-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .dark .qb-card-title {
+            color: #f8fafc;
+        }
+        .qb-card-desc {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin: 0.3rem 0 0;
+            line-height: 1.5;
+        }
+        .dark .qb-card-desc {
+            color: #a1a1aa;
+        }
+
+        /* Form Elements */
+        .qb-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .qb-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .qb-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 1rem;
+        }
+        .qb-label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .dark .qb-label {
+            color: #e4e4e7;
+        }
+        .qb-req {
+            color: #dc2626;
+        }
+        .qb-input,
+        .qb-select,
+        .qb-textarea {
+            width: 100%;
+            border-radius: 0.65rem;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            box-sizing: border-box;
+        }
+        .dark .qb-input,
+        .dark .qb-select,
+        .dark .qb-textarea {
+            border-color: #3f3f46;
+            background: #09090b;
+            color: #f4f4f5;
+        }
+        .qb-input:focus,
+        .qb-select:focus,
+        .qb-textarea:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+        }
+        .qb-help {
+            font-size: 0.76rem;
+            color: #64748b;
+            line-height: 1.45;
+        }
+        .dark .qb-help {
+            color: #a1a1aa;
+        }
+        .qb-error {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #dc2626;
+        }
+
+        /* Mode Cards (Step 2) */
+        .qb-mode-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        @media (max-width: 768px) {
+            .qb-mode-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .qb-mode-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            text-align: left;
+            padding: 1rem;
+            border-radius: 0.85rem;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dark .qb-mode-card {
+            border-color: #27272a;
+            background: #09090b;
+        }
+        .qb-mode-card:hover {
+            border-color: #10b981;
+        }
+        .qb-mode-card.is-selected {
+            border-color: #059669;
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.14);
+        }
+        .dark .qb-mode-card.is-selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .qb-mode-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .dark .qb-mode-title {
+            color: #f8fafc;
+        }
+        .qb-mode-desc {
+            font-size: 0.76rem;
+            color: #64748b;
+            line-height: 1.45;
+        }
+        .dark .qb-mode-desc {
+            color: #a1a1aa;
+        }
+
+        .qb-presets {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.35rem;
+        }
+        .qb-preset-btn {
+            padding: 0.28rem 0.65rem;
+            border-radius: 9999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .dark .qb-preset-btn {
+            border-color: #3f3f46;
+            background: #27272a;
+            color: #e4e4e7;
+        }
+        .qb-preset-btn:hover {
+            border-color: #059669;
+            color: #059669;
+        }
+
+        .qb-summary-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            padding: 1rem 1.15rem;
+            border-radius: 0.85rem;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            margin-top: 0.5rem;
+        }
+        .dark .qb-summary-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Step 3 Layout (2 Columns: Left Active Editor, Right Number Grid) */
+        .qb-step3-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 19rem;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .qb-step3-layout {
+                grid-template-columns: 1fr;
+            }
+            .qb-map-sidebar {
+                order: -1;
+            }
+        }
+
+        /* Number Grid Buttons */
+        .qb-num-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.45rem;
+            margin: 0.85rem 0;
+        }
+        @media (max-width: 1024px) {
+            .qb-num-grid {
+                grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+            }
+        }
+        .qb-num-btn {
+            position: relative;
+            height: 2.5rem;
+            border-radius: 0.6rem;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.12s ease;
+        }
+        .dark .qb-num-btn {
+            border-color: #3f3f46;
+            background: #09090b;
+            color: #a1a1aa;
+        }
+        .qb-num-btn:hover {
+            border-color: #059669;
+            transform: translateY(-1px);
+        }
+        .qb-num-btn.status-complete {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .dark .qb-num-btn.status-complete {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            color: #86efac;
+        }
+        .qb-num-btn.status-partial {
+            background: #fef9c3;
+            border-color: #eab308;
+            color: #854d0e;
+        }
+        .dark .qb-num-btn.status-partial {
+            background: rgba(234, 179, 8, 0.2);
+            border-color: #eab308;
+            color: #fde047;
+        }
+        .qb-num-btn.is-current {
+            background: #059669 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.28);
+        }
+        .qb-num-badge-type {
+            position: absolute;
+            top: 2px;
+            right: 3px;
+            font-size: 0.52rem;
+            font-weight: 800;
+            opacity: 0.8;
+            line-height: 1;
+        }
+
+        .qb-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            font-size: 0.72rem;
+            color: #64748b;
+            padding-top: 0.65rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        .dark .qb-legend {
+            color: #a1a1aa;
+            border-top-color: #27272a;
+        }
+        .qb-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .qb-dot {
+            width: 0.65rem;
+            height: 0.65rem;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        /* Option Rows (Pilihan Ganda) */
+        .qb-opt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .qb-opt-row {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.65rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+        .dark .qb-opt-row {
+            border-color: #27272a;
+            background: #09090b;
+        }
+        .qb-opt-row.is-correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+        .dark .qb-opt-row.is-correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.14);
+        }
+        @media (max-width: 640px) {
+            .qb-opt-row {
+                flex-wrap: wrap;
+            }
+        }
+        .qb-opt-letter {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.55rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: #e2e8f0;
+            color: #334155;
+            flex-shrink: 0;
+        }
+        .qb-opt-row.is-correct .qb-opt-letter {
+            background: #059669;
+            color: #ffffff;
+        }
+        .qb-key-btn {
+            padding: 0.42rem 0.75rem;
+            border-radius: 0.55rem;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+        .dark .qb-key-btn {
+            border-color: #3f3f46;
+            background: #18181b;
+            color: #a1a1aa;
+        }
+        .qb-key-btn.is-correct {
+            border-color: #059669;
+            background: #059669;
+            color: #ffffff;
+        }
+
+        /* Action Buttons */
+        .qb-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        .dark .qb-actions-bar {
+            border-top-color: #27272a;
+        }
+        .qb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.65rem 1.15rem;
+            border-radius: 0.7rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .qb-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .qb-btn-primary {
+            background: #059669;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+        }
+        .qb-btn-primary:hover:not(:disabled) {
+            background: #047857;
+        }
+        .qb-btn-secondary {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+        .dark .qb-btn-secondary {
+            background: #27272a;
+            border-color: #3f3f46;
+            color: #e4e4e7;
+        }
+        .qb-btn-secondary:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+        .qb-btn-danger-soft {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+            padding: 0.42rem 0.75rem;
+            font-size: 0.76rem;
+        }
+        .dark .qb-btn-danger-soft {
+            background: rgba(220, 38, 38, 0.14);
+            border-color: rgba(220, 38, 38, 0.35);
+            color: #fca5a5;
+        }
+        .qb-pill-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .dark .qb-pill-info {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+    </style>
+
+    <div class="qb-shell">
+        {{-- ================= STEPPER 3 LANGKAH ================= --}}
+        <div class="qb-stepper" role="tablist" aria-label="Tahapan Pembuatan Bank Soal">
+            <button type="button"
+                    wire:click="goToStep(1)"
+                    class="qb-step-btn {{ $currentStep === 1 ? 'is-active' : ($currentStep > 1 ? 'is-done' : '') }}">
+                <span class="qb-step-num">{{ $currentStep > 1 ? '✓' : '1' }}</span>
+                <div>
+                    <div class="qb-step-title">Langkah 1: Identitas Bank Soal</div>
+                    <div class="qb-step-sub">Judul, Mata Pelajaran &amp; Tingkat Kelas</div>
+                </div>
+            </button>
+
+            <button type="button"
+                    wire:click="goToStep(2)"
+                    class="qb-step-btn {{ $currentStep === 2 ? 'is-active' : ($currentStep > 2 ? 'is-done' : '') }}">
+                <span class="qb-step-num">{{ $currentStep > 2 ? '✓' : '2' }}</span>
+                <div>
+                    <div class="qb-step-title">Langkah 2: Jumlah, Jenis &amp; Bobot</div>
+                    <div class="qb-step-sub">PG / Esai / Kombinasi &amp; Nilai Default</div>
+                </div>
+            </button>
+
+            <button type="button"
+                    wire:click="goToStep(3)"
+                    class="qb-step-btn {{ $currentStep === 3 ? 'is-active' : '' }}">
+                <span class="qb-step-num">3</span>
+                <div>
+                    <div class="qb-step-title">Langkah 3: Buat Butir Soal</div>
+                    <div class="qb-step-sub">
+                        @if($totalSlots > 0)
+                            Terisi {{ $completedCount }} dari {{ $totalSlots }} soal
+                        @else
+                            Isi soal satu per satu per nomor
+                        @endif
+                    </div>
+                </div>
+            </button>
+        </div>
+
+        {{-- ================= LANGKAH 1: IDENTITAS BANK SOAL ================= --}}
+        @if($currentStep === 1)
+            <div class="qb-card">
+                <div class="qb-card-head">
+                    <h2 class="qb-card-title">1. Tentukan Identitas &amp; Informasi Bank Soal</h2>
+                    <p class="qb-card-desc">
+                        Mulai dengan mengisi informasi dasar paket soal Anda. Nama Guru Pembuat (<strong>{{ auth()->user()?->name }}</strong>) tercatat otomatis oleh sistem.
+                    </p>
+                </div>
+
+                @if($subjects->isEmpty())
+                    <div style="margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 0.75rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.82rem;">
+                        <strong>Mata Pelajaran belum tersedia:</strong> Silakan buka menu <strong>Data Siswa Kelas Saya</strong> lalu klik tombol <strong>Sinkron dari Administrasi Guru</strong> agar mata pelajaran yang Anda ajar otomatis masuk ke sini.
+                    </div>
+                @endif
+
+                <div class="qb-field">
+                    <label for="qb-title" class="qb-label">Judul Bank Soal <span class="qb-req">*</span></label>
+                    <input id="qb-title"
+                           type="text"
+                           wire:model="bankTitle"
+                           placeholder="Contoh: Penilaian Harian Bab 1 — Sistem Komputer Kelas VII"
+                           class="qb-input">
+                    @error('bankTitle') <span class="qb-error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="qb-grid-2">
+                    <div class="qb-field">
+                        <label for="qb-subject" class="qb-label">Mata Pelajaran <span class="qb-req">*</span></label>
+                        <select id="qb-subject" wire:model="subjectId" class="qb-select">
+                            <option value="">-- Pilih Mata Pelajaran --</option>
+                            @foreach($subjects as $subj)
+                                <option value="{{ $subj->id }}">{{ $subj->name }}</option>
+                            @endforeach
+                        </select>
+                        <span class="qb-help">Otomatis disinkronkan dari mata pelajaran Anda di Web Administrasi Guru.</span>
+                        @error('subjectId') <span class="qb-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="qb-field">
+                        <label for="qb-grade" class="qb-label">Tingkat Kelas <span class="qb-req">*</span></label>
+                        <select id="qb-grade" wire:model="grade" class="qb-select">
+                            <option value="VII">Kelas VII (Tujuh)</option>
+                            <option value="VIII">Kelas VIII (Delapan)</option>
+                            <option value="IX">Kelas IX (Sembilan)</option>
+                            <option value="Semua Kelas">Semua Tingkat</option>
+                        </select>
+                        <span class="qb-help">Target jenjang kelas untuk paket soal ini.</span>
+                        @error('grade') <span class="qb-error">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="qb-field">
+                    <label for="qb-desc" class="qb-label">Keterangan / Kisi-Kisi Singkat (Opsional)</label>
+                    <textarea id="qb-desc"
+                              wire:model="description"
+                              rows="3"
+                              placeholder="Contoh: Materi Bab 1–2, perangkat keras & perangkat lunak, atau petunjuk singkat untuk catatan guru..."
+                              class="qb-textarea"></textarea>
+                    @error('description') <span class="qb-error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="qb-actions-bar">
+                    <a href="{{ \App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource::getUrl('index') }}"
+                       class="qb-btn qb-btn-secondary" style="text-decoration: none;">
+                        Batal
+                    </a>
+                    <button type="button" wire:click="goToStep2" wire:loading.attr="disabled" class="qb-btn qb-btn-primary">
+                        <span>Lanjut ke Langkah 2: Jumlah &amp; Jenis Soal &rarr;</span>
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        {{-- ================= LANGKAH 2: JUMLAH, JENIS & BOBOT SOAL ================= --}}
+        @if($currentStep === 2)
+            <div class="qb-card">
+                <div class="qb-card-head">
+                    <h2 class="qb-card-title">2. Tentukan Jumlah Soal, Jenis Soal &amp; Bobot Nilai</h2>
+                    <p class="qb-card-desc">
+                        Atur komposisi soal untuk <strong>{{ $bankTitle }}</strong>. Bobot nilai bawaan di bawah ini tetap dapat diubah satuan per nomor soal pada Langkah 3.
+                    </p>
+                </div>
+
+                <div class="qb-label" style="margin-bottom: 0.5rem;">Pilih Jenis Soal <span class="qb-req">*</span></div>
+                <div class="qb-mode-grid">
+                    <button type="button"
+                            wire:click="setQuestionMode('pilihan_ganda')"
+                            class="qb-mode-card {{ $questionMode === 'pilihan_ganda' ? 'is-selected' : '' }}">
+                        <div class="qb-mode-title">📋 Pilihan Ganda Semua</div>
+                        <div class="qb-mode-desc">Seluruh soal berupa pilihan A, B, C, D (atau E) dengan penilaian skor otomatis.</div>
+                    </button>
+
+                    <button type="button"
+                            wire:click="setQuestionMode('uraian')"
+                            class="qb-mode-card {{ $questionMode === 'uraian' ? 'is-selected' : '' }}">
+                        <div class="qb-mode-title">✍️ Esai / Uraian Semua</div>
+                        <div class="qb-mode-desc">Siswa mengetikkan jawaban uraian secara langsung di layar ujian.</div>
+                    </button>
+
+                    <button type="button"
+                            wire:click="setQuestionMode('kombinasi')"
+                            class="qb-mode-card {{ $questionMode === 'kombinasi' ? 'is-selected' : '' }}">
+                        <div class="qb-mode-title">🧩 Kombinasi (PG + Esai)</div>
+                        <div class="qb-mode-desc">Gabungan Pilihan Ganda di nomor awal lalu dilanjutkan soal Esai/Uraian.</div>
+                    </button>
+                </div>
+
+                @if(in_array($questionMode, ['pilihan_ganda', 'kombinasi'], true))
+                    <div style="padding: 1rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; margin-bottom: 1rem;">
+                        <div style="font-size: 0.85rem; font-weight: 800; color: #059669; margin-bottom: 0.75rem;">
+                            Pengaturan Soal Pilihan Ganda
+                        </div>
+                        <div class="qb-grid-2">
+                            <div class="qb-field" style="margin-bottom: 0;">
+                                <label for="qb-pg-count" class="qb-label">Jumlah Soal Pilihan Ganda <span class="qb-req">*</span></label>
+                                <input id="qb-pg-count"
+                                       type="number"
+                                       min="1"
+                                       max="100"
+                                       wire:model.live="pgCount"
+                                       class="qb-input">
+                                <div class="qb-presets">
+                                    <span class="qb-help">Cepat:</span>
+                                    @foreach([10, 20, 30, 40, 50] as $preset)
+                                        <button type="button" wire:click="applyPresetCount({{ $preset }})" class="qb-preset-btn">{{ $preset }} Soal</button>
+                                    @endforeach
+                                </div>
+                                @error('pgCount') <span class="qb-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="qb-field" style="margin-bottom: 0;">
+                                <label for="qb-pg-weight" class="qb-label">Bobot Nilai Default per Soal PG <span class="qb-req">*</span></label>
+                                <input id="qb-pg-weight"
+                                       type="number"
+                                       step="0.1"
+                                       min="0.1"
+                                       max="1000"
+                                       wire:model.live="pgWeight"
+                                       class="qb-input">
+                                <span class="qb-help">Bisa bilangan bulat (mis. <code>2</code>, <code>5</code>) atau desimal (mis. <code>2.5</code>). Bisa diubah per soal nanti.</span>
+                                @error('pgWeight') <span class="qb-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @if(in_array($questionMode, ['uraian', 'kombinasi'], true))
+                    <div style="padding: 1rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; margin-bottom: 1rem;">
+                        <div style="font-size: 0.85rem; font-weight: 800; color: #0284c7; margin-bottom: 0.75rem;">
+                            Pengaturan Soal Esai / Uraian
+                        </div>
+                        <div class="qb-grid-2">
+                            <div class="qb-field" style="margin-bottom: 0;">
+                                <label for="qb-essay-count" class="qb-label">Jumlah Soal Esai <span class="qb-req">*</span></label>
+                                <input id="qb-essay-count"
+                                       type="number"
+                                       min="1"
+                                       max="100"
+                                       wire:model.live="essayCount"
+                                       class="qb-input">
+                                @if($questionMode === 'uraian')
+                                    <div class="qb-presets">
+                                        <span class="qb-help">Cepat:</span>
+                                        @foreach([5, 10, 15, 20] as $preset)
+                                            <button type="button" wire:click="applyPresetCount({{ $preset }})" class="qb-preset-btn">{{ $preset }} Soal</button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @error('essayCount') <span class="qb-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="qb-field" style="margin-bottom: 0;">
+                                <label for="qb-essay-weight" class="qb-label">Bobot Nilai Default per Soal Esai <span class="qb-req">*</span></label>
+                                <input id="qb-essay-weight"
+                                       type="number"
+                                       step="0.1"
+                                       min="0.1"
+                                       max="1000"
+                                       wire:model.live="essayWeight"
+                                       class="qb-input">
+                                <span class="qb-help">Contoh: 5 soal esai × 20 poin = 100, atau 5 esai × 8 poin = 40 poin.</span>
+                                @error('essayWeight') <span class="qb-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="qb-summary-box">
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 800; color: #065f46;">
+                            Ringkasan Struktur Paket Soal:
+                        </div>
+                        <div style="font-size: 0.84rem; color: #0f172a; margin-top: 0.2rem;">
+                            Total <strong>{{ $plannedTotalQuestions }} Butir Soal</strong>
+                            @if($questionMode === 'kombinasi')
+                                (No. 1–{{ max(1, (int) $pgCount) }} Pilihan Ganda &amp; No. {{ max(1, (int) $pgCount) + 1 }}–{{ $plannedTotalQuestions }} Esai)
+                            @endif
+                            &bull; Estimasi Total Bobot: <strong>{{ rtrim(rtrim(number_format($plannedTotalWeight, 2, '.', ''), '0'), '.') }} Poin</strong>
+                        </div>
+                    </div>
+
+                    <button type="button" wire:click="autoBalanceWeightTo100" class="qb-btn qb-btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.76rem;">
+                        ⚖️ Hitung Bobot Otomatis = 100
+                    </button>
+                </div>
+
+                <div class="qb-actions-bar">
+                    <button type="button" wire:click="goToStep(1)" class="qb-btn qb-btn-secondary">
+                        &larr; Kembali ke Langkah 1
+                    </button>
+                    <button type="button" wire:click="initializeQuestionsAndGoToStep3" wire:loading.attr="disabled" class="qb-btn qb-btn-primary">
+                        <span wire:loading.remove wire:target="initializeQuestionsAndGoToStep3">Mulai Buat Soal (Langkah 3) &rarr;</span>
+                        <span wire:loading wire:target="initializeQuestionsAndGoToStep3">Menyiapkan Nomor Soal...</span>
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        {{-- ================= LANGKAH 3: EDITOR 1 SOAL + PETA TOMBOL ANGKA ================= --}}
+        @if($currentStep === 3)
+            <div class="qb-step3-layout">
+                {{-- KOLOM KIRI: EDITOR 1 SOAL AKTIF --}}
+                <div class="qb-card">
+                    <div class="qb-card-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <div>
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                                <span class="qb-pill-info" style="font-size: 0.82rem;">
+                                    Soal Nomor {{ $activeQuestionIndex + 1 }} dari {{ $totalSlots }}
+                                </span>
+                                <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">
+                                    {{ $bankTitle }}
+                                </span>
+                            </div>
+                            <p class="qb-card-desc">
+                                Ketik pertanyaan di bawah ini. Soal otomatis tersimpan setiap kali Anda menekan tombol angka atau <strong>Simpan &amp; Lanjut</strong>.
+                            </p>
+                        </div>
+
+                        @if($totalSlots > 1)
+                            <button type="button"
+                                    wire:click="deleteCurrentQuestion"
+                                    wire:confirm="Hapus Soal Nomor {{ $activeQuestionIndex + 1 }}? Urutan nomor soal berikutnya akan otomatis dirapikan."
+                                    class="qb-btn qb-btn-danger-soft">
+                                🗑️ Hapus No. {{ $activeQuestionIndex + 1 }}
+                            </button>
+                        @endif
+                    </div>
+
+                    <div class="qb-grid-2">
+                        <div class="qb-field">
+                            <label for="qb-q-type" class="qb-label">Jenis Soal Nomor {{ $activeQuestionIndex + 1 }}</label>
+                            <select id="qb-q-type" wire:model.live="activeQuestionType" class="qb-select">
+                                <option value="pilihan_ganda">Pilihan Ganda (A, B, C, D / E)</option>
+                                <option value="uraian">Esai / Uraian (Siswa Ketik Jawaban)</option>
+                            </select>
+                        </div>
+
+                        <div class="qb-field">
+                            <label for="qb-q-weight" class="qb-label">Bobot Poin Soal Nomor {{ $activeQuestionIndex + 1 }} <span class="qb-req">*</span></label>
+                            <input id="qb-q-weight"
+                                   type="number"
+                                   step="0.1"
+                                   min="0.1"
+                                   max="1000"
+                                   wire:model.live="activeScoreWeight"
+                                   class="qb-input">
+                            <span class="qb-help">Bisa diubah khusus untuk soal ini. Total bobot paket saat ini: <strong>{{ rtrim(rtrim(number_format($currentTotalWeight, 2, '.', ''), '0'), '.') }} poin</strong>.</span>
+                            @error('activeScoreWeight') <span class="qb-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="qb-field">
+                        <label for="qb-q-text" class="qb-label">Teks Pertanyaan Soal <span class="qb-req">*</span></label>
+                        <textarea id="qb-q-text"
+                                  wire:model="activeQuestionText"
+                                  rows="4"
+                                  placeholder="Tuliskan bunyi pertanyaan untuk Soal Nomor {{ $activeQuestionIndex + 1 }} di sini..."
+                                  class="qb-textarea"></textarea>
+                    </div>
+
+                    <div class="qb-field">
+                        <label class="qb-label">Gambar / Bagan Soal (Opsional)</label>
+                        @if($activeQuestionImage && ! $newQuestionImage)
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1; margin-bottom: 0.5rem;">
+                                <img src="{{ asset('storage/' . $activeQuestionImage) }}"
+                                     alt="Gambar Soal"
+                                     style="max-height: 120px; border-radius: 0.5rem; object-fit: contain;">
+                                <button type="button" wire:click="removeQuestionImage" class="qb-btn qb-btn-danger-soft">
+                                    Hapus Gambar
+                                </button>
+                            </div>
+                        @elseif($newQuestionImage)
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #a7f3d0; background: #ecfdf5; margin-bottom: 0.5rem;">
+                                <img src="{{ $newQuestionImage->temporaryUrl() }}"
+                                     alt="Pratinjau Gambar"
+                                     style="max-height: 120px; border-radius: 0.5rem; object-fit: contain;">
+                                <button type="button" wire:click="removeQuestionImage" class="qb-btn qb-btn-danger-soft">
+                                    Batalkan Gambar
+                                </button>
+                            </div>
+                        @endif
+
+                        <input type="file"
+                               wire:model="newQuestionImage"
+                               accept="image/*"
+                               class="qb-input"
+                               style="padding: 0.45rem 0.65rem; font-size: 0.8rem;">
+                        <span wire:loading wire:target="newQuestionImage" class="qb-help" style="color: #059669; font-weight: 700;">
+                            Mengunggah pratinjau gambar...
+                        </span>
+                        @error('newQuestionImage') <span class="qb-error">{{ $message }}</span> @enderror
+                    </div>
+
+                    @if($activeQuestionType === 'pilihan_ganda')
+                        <div class="qb-field" style="margin-top: 1.25rem;">
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
+                                <label class="qb-label">Pilihan Jawaban &amp; Kunci Benar <span class="qb-req">*</span></label>
+                                @if(count($activeOptions) < 5)
+                                    <button type="button" wire:click="addOption" class="qb-preset-btn">
+                                        + Tambah Opsi {{ ['A', 'B', 'C', 'D', 'E'][count($activeOptions)] ?? 'E' }}
+                                    </button>
+                                @endif
+                            </div>
+
+                            <div class="qb-opt-list">
+                                @foreach($activeOptions as $optIdx => $opt)
+                                    <div class="qb-opt-row {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}" wire:key="opt-{{ $activeQuestionId }}-{{ $optIdx }}">
+                                        <span class="qb-opt-letter">{{ $opt['label'] }}</span>
+
+                                        <input type="text"
+                                               wire:model="activeOptions.{{ $optIdx }}.text"
+                                               placeholder="Tuliskan teks pilihan jawaban {{ $opt['label'] }}..."
+                                               class="qb-input"
+                                               style="flex: 1; min-width: 180px;">
+
+                                        <button type="button"
+                                                wire:click="setCorrectOption({{ $optIdx }})"
+                                                class="qb-key-btn {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}">
+                                            {{ !empty($opt['is_correct']) ? '✓ Kunci Benar' : 'Jadikan Kunci' }}
+                                        </button>
+
+                                        @if(count($activeOptions) > 2 && $optIdx >= 4)
+                                            <button type="button"
+                                                    wire:click="removeOption({{ $optIdx }})"
+                                                    class="qb-btn qb-btn-danger-soft"
+                                                    title="Hapus Opsi {{ $opt['label'] }}">
+                                                ✕
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                            <span class="qb-help" style="margin-top: 0.35rem;">
+                                Klik tombol <strong>Jadikan Kunci</strong> pada tepat 1 jawaban yang benar (tombol berubah hijau bertanda <strong>✓ Kunci Benar</strong>).
+                            </span>
+                        </div>
+                    @else
+                        <div style="padding: 1rem; border-radius: 0.75rem; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.82rem; line-height: 1.55;">
+                            <strong>✍️ Soal Tipe Esai / Uraian:</strong> Siswa akan mengetikkan jawaban uraian secara langsung pada lembar CBT. Tidak perlu mengisi pilihan ganda A–D.
+                        </div>
+                    @endif
+
+                    {{-- NAVIGASI BAWAH ANTAR NOMOR SOAL --}}
+                    <div class="qb-actions-bar">
+                        <button type="button"
+                                wire:click="saveAndPrevQuestion"
+                                wire:loading.attr="disabled"
+                                @disabled($activeQuestionIndex === 0)
+                                class="qb-btn qb-btn-secondary">
+                            &larr; Soal Sebelumnya
+                        </button>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <button type="button"
+                                    wire:click="saveCurrentQuestion"
+                                    wire:loading.attr="disabled"
+                                    class="qb-btn qb-btn-secondary">
+                                💾 Simpan No. {{ $activeQuestionIndex + 1 }}
+                            </button>
+
+                            @if($activeQuestionIndex + 1 < $totalSlots)
+                                <button type="button"
+                                        wire:click="saveAndNextQuestion"
+                                        wire:loading.attr="disabled"
+                                        class="qb-btn qb-btn-primary">
+                                    Simpan &amp; Lanjut ke No. {{ $activeQuestionIndex + 2 }} &rarr;
+                                </button>
+                            @else
+                                <button type="button"
+                                        wire:click="attemptFinishWizard"
+                                        wire:loading.attr="disabled"
+                                        class="qb-btn qb-btn-primary">
+                                    ✓ Simpan &amp; Selesai
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                {{-- KOLOM KANAN: PETA TOMBOL ANGKA NOMOR SOAL --}}
+                <div class="qb-card qb-map-sidebar">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                        <h3 class="qb-card-title" style="font-size: 0.95rem;">Peta Nomor Soal</h3>
+                        <span class="qb-pill-info">{{ $completedCount }}/{{ $totalSlots }} Lengkap</span>
+                    </div>
+                    <p class="qb-card-desc" style="font-size: 0.75rem;">
+                        Klik angka untuk langsung berpindah nomor (soal saat ini otomatis tersimpan).
+                    </p>
+
+                    <div class="qb-num-grid" role="navigation" aria-label="Peta Nomor Soal">
+                        @foreach($questionMap as $idx => $item)
+                            <button type="button"
+                                    wire:click="selectQuestion({{ $idx }})"
+                                    wire:key="map-num-{{ $item['id'] }}"
+                                    title="Soal No. {{ $item['number'] }} ({{ $item['type'] === 'uraian' ? 'Esai' : 'Pilihan Ganda' }}, Bobot {{ $item['score_weight'] }})"
+                                    class="qb-num-btn status-{{ $item['status'] }} {{ $idx === $activeQuestionIndex ? 'is-current' : '' }}">
+                                <span>{{ $item['number'] }}</span>
+                                <span class="qb-num-badge-type">{{ $item['type'] === 'uraian' ? 'E' : 'PG' }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="qb-legend">
+                        <span class="qb-legend-item"><span class="qb-dot" style="background: #059669;"></span> Sedang Dibuka</span>
+                        <span class="qb-legend-item"><span class="qb-dot" style="background: #22c55e;"></span> Lengkap</span>
+                        <span class="qb-legend-item"><span class="qb-dot" style="background: #eab308;"></span> Belum Lengkap</span>
+                        <span class="qb-legend-item"><span class="qb-dot" style="background: #cbd5e1;"></span> Kosong</span>
+                    </div>
+
+                    <div style="margin-top: 0.85rem; padding: 0.75rem; border-radius: 0.7rem; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.78rem; display: flex; justify-content: space-between;">
+                        <span style="color: #64748b; font-weight: 600;">Total Bobot Paket:</span>
+                        <strong style="color: #059669;">{{ rtrim(rtrim(number_format($currentTotalWeight, 2, '.', ''), '0'), '.') }} Poin</strong>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.85rem;">
+                        <button type="button" wire:click="addQuestionSlot" class="qb-btn qb-btn-secondary" style="width: 100%; padding: 0.5rem 0.75rem; font-size: 0.78rem;">
+                            + Tambah 1 Nomor Soal
+                        </button>
+                        <button type="button" wire:click="attemptFinishWizard" class="qb-btn qb-btn-primary" style="width: 100%; padding: 0.55rem 0.75rem; font-size: 0.82rem;">
+                            ✓ Simpan &amp; Selesai
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- BANNER KONFIRMASI JIKA MASIH ADA SOAL BELUM LENGKAP --}}
+            @if($showIncompleteWarning)
+                <div class="qb-card" style="border-color: #f59e0b; background: #fffbeb;">
+                    <div style="font-weight: 800; color: #92400e; font-size: 0.95rem; margin-bottom: 0.35rem;">
+                        ⚠️ Masih Ada {{ count($incompleteNumbers) }} Nomor Soal yang Belum Lengkap
+                    </div>
+                    <p style="font-size: 0.82rem; color: #78350f; margin: 0 0 0.85rem; line-height: 1.55;">
+                        Nomor berikut masih kosong atau belum memilih kunci jawaban benar:
+                        <strong>No. {{ implode(', ', $incompleteNumbers) }}</strong>.
+                        Anda dapat melengkapinya sekarang, atau menyimpannya sebagai <em>Draft</em> untuk dilanjutkan lain waktu (soal kosong tidak akan muncul ke siswa).
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                        <button type="button" wire:click="dismissIncompleteWarning" class="qb-btn qb-btn-primary">
+                            Lengkapi Soal No. {{ $incompleteNumbers[0] ?? 1 }} Sekarang
+                        </button>
+                        <button type="button" wire:click="confirmSaveDraftAndExit" class="qb-btn qb-btn-secondary">
+                            Tetap Simpan sebagai Draft &amp; Keluar
+                        </button>
+                    </div>
+                </div>
+            @endif
+        @endif
+    </div>
+</x-filament-panels::page>

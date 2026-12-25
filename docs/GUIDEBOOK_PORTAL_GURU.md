@@ -80,21 +80,22 @@ Materi yang dipublikasikan melalui menu ini langsung tampil pada halaman **Porta
 
 ---
 
-## Bab 3: Menyusun `Bank & Butir Soal` CBT
+## Bab 3: Menyusun `Bank & Butir Soal` CBT (Metode 3 Langkah *Step-by-Step*)
 
 > **Privasi Bank Soal Guru:** Setiap Bapak/Ibu Guru hanya melihat dan mengelola **Bank Soal miliknya sendiri**, sehingga soal ujian tetap terjaga kerahasiaannya.
 
-1. Buka menu **`Bank & Butir Soal`** pada kelompok *CBT & Evaluasi Siswa*, lalu klik **`Buat Bank Soal`**.
-2. Pada **Seksi 1 — Identitas & Informasi Bank Soal**:
-   - Isi **Judul Bank Soal** (contoh: *Bank Soal UTS Informatika Kelas VII Semester Ganjil*).
-   - **Guru Pembuat** otomatis terisi nama Anda. Pilih **Mata Pelajaran** dan **Tingkat Kelas**, serta tambahkan keterangan/kisi-kisi singkat (opsional).
-3. Pada **Seksi 2 — Daftar Butir Soal (Pilihan Ganda & Esai)**:
-   - Klik **`+ Tambah Nomor Soal Baru`**.
-   - Pilih **Tipe Soal**:
-     - **`Pilihan Ganda (Opsi A, B, C, D)`:** Isi **Bobot Poin Soal** (misal `2` untuk 50 soal agar total 100), tulis **Teks Pertanyaan**, unggah **Gambar / Bagan Soal** (opsional), lalu isi **Pilihan Jawaban (A–E)** dan aktifkan sakelar **`Kunci Benar?`** tepat pada 1 jawaban yang benar.
-     - **`Uraian / Esai`:** Siswa akan mengetikkan jawaban secara langsung pada lembar CBT.
-   - Gunakan tombol **`Tutup Semua Soal`** / **`Buka Semua Soal`**, duplikat soal, dan urutkan nomor agar nyaman menyusun 40–50 butir soal.
-4. Klik **`Buat`** (atau **`Simpan perubahan`**) setelah selesai.
+Menu **`Bank & Butir Soal`** dirancang bertahap 3 langkah agar sangat mudah digunakan:
+1. **Langkah 1 — Identitas & Informasi Bank Soal:**
+   - Jika belum memiliki bank soal, menu ini otomatis membuka Langkah 1 (atau klik **`Buat Bank Soal Baru`**).
+   - Isi **Judul Bank Soal**, pilih **Mata Pelajaran** (otomatis dari JurnalGuru), **Tingkat Kelas**, dan **Keterangan / Kisi-Kisi Singkat** (opsional) → klik **`Lanjut ke Langkah 2`**.
+2. **Langkah 2 — Jumlah Soal, Jenis Soal & Bobot Nilai:**
+   - Pilih salah satu jenis soal: **`Pilihan Ganda Semua`**, **`Esai / Uraian Semua`**, atau **`Kombinasi (PG + Esai)`**.
+   - Tentukan **Jumlah Soal** (tersedia tombol cepat `10` / `20` / `30` / `40` / `50`) dan **Bobot Nilai Default** (bisa memakai tombol bantu **`Hitung Bobot Otomatis = 100`**). Bobot nilai tetap dapat diubah satuan per soal di Langkah 3.
+   - Klik **`Mulai Buat Soal (Langkah 3)`**.
+3. **Langkah 3 — Membuat Soal Satu per Satu dengan Peta Tombol Angka:**
+   - Ketik **Teks Pertanyaan**, unggah **Gambar/Bagan** (opsional), ubah **Bobot Poin** soal ini bila perlu, dan untuk Pilihan Ganda isi opsi **A–D** *(atau klik `+ Tambah Opsi E`)* lalu klik tombol **`Jadikan Kunci`** tepat pada 1 jawaban benar.
+   - Untuk berpindah nomor setelah selesai 1 soal, cukup klik **tombol angka soal (`1`, `2`, `3`, ..., `N`)** pada **Peta Nomor Soal** di kanan atau tekan **`Simpan & Lanjut ke No. Berikutnya`** — setiap perpindahan **otomatis menyimpan soal** ke server sehingga aman bila koneksi terputus.
+   - Warna tombol angka membantu memantau progres: **Hijau** (lengkap), **Kuning** (belum lengkap/belum ada kunci), **Abu-abu** (kosong). Klik **`Simpan & Selesai`** setelah beres.
 
 ---
 

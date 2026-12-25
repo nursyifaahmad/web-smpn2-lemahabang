@@ -8,12 +8,15 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CbtQuestionBanksTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['subject', 'questions.options']))
+            ->defaultSort('updated_at', 'desc')
             ->columns([
                 TextColumn::make('title')
                     ->label('Judul Bank Soal')
@@ -22,28 +25,49 @@ class CbtQuestionBanksTable
                     ->sortable()
                     ->weight('bold'),
 
-                TextColumn::make('user.name')
-                    ->label('Guru Pembuat')
-                    ->default('Admin / Umum')
-                    ->badge()
-                    ->color('info')
-                    ->visible(fn () => auth()->user()?->isAdmin()),
-
                 TextColumn::make('grade')
-                    ->label('Tingkat Kelas')
+                    ->label('Tingkat')
                     ->badge(),
 
-
-                TextColumn::make('questions_count')
-                    ->label('Jumlah Soal')
-                    ->counts('questions')
+                TextColumn::make('question_mode')
+                    ->label('Jenis Soal')
                     ->badge()
-                    ->color('primary')
-                    ->formatStateUsing(fn ($state) => "{$state} Butir"),
+                    ->color(fn (?string $state): string => match ($state) {
+                        CbtQuestionBank::MODE_URAIAN => 'info',
+                        CbtQuestionBank::MODE_KOMBINASI => 'warning',
+                        default => 'success',
+                    })
+                    ->formatStateUsing(fn (?string $state, CbtQuestionBank $record): string => $record->question_mode_label),
 
-                TextColumn::make('created_at')
-                    ->label('Dibuat')
-                    ->dateTime('d M Y')
+                TextColumn::make('filled_questions_count')
+                    ->label('Kelengkapan Soal')
+                    ->badge()
+                    ->getStateUsing(function (CbtQuestionBank $record): string {
+                        $total = $record->questions->count();
+                        $filled = $record->filled_questions_count;
+
+                        return "{$filled} / {$total} Lengkap";
+                    })
+                    ->color(function (CbtQuestionBank $record): string {
+                        $total = $record->questions->count();
+                        $filled = $record->filled_questions_count;
+
+                        if ($total === 0) {
+                            return 'gray';
+                        }
+
+                        return $filled >= $total ? 'success' : 'warning';
+                    }),
+
+                TextColumn::make('total_weight')
+                    ->label('Total Bobot')
+                    ->getStateUsing(fn (CbtQuestionBank $record): string => rtrim(rtrim(number_format($record->total_weight, 2, '.', ''), '0'), '.') . ' Poin')
+                    ->color('primary')
+                    ->weight('bold'),
+
+                TextColumn::make('updated_at')
+                    ->label('Terakhir Diubah')
+                    ->dateTime('d M Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -51,7 +75,8 @@ class CbtQuestionBanksTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->label('Kelola Soal'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

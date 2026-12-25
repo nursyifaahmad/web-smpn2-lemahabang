@@ -533,4 +533,205 @@ class CbtSystemTest extends TestCase
         $this->assertTrue($queryGuruB->where('id', $bankB->id)->exists());
         $this->assertFalse($queryGuruB->where('id', $bankA->id)->exists());
     }
+
+    /**
+     * Test Wizard 3 Langkah Bank & Butir Soal (Identitas -> Jumlah/Jenis/Bobot -> Peta Tombol Angka + Auto-Save)
+     */
+    public function test_question_bank_three_step_wizard_and_auto_save_navigation(): void
+    {
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'WIZ-INF'],
+            ['name' => 'Informatika Wizard']
+        );
+
+        $guruA = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.wizard.a.' . uniqid() . '@example.com',
+        ]);
+        $guruB = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.wizard.b.' . uniqid() . '@example.com',
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('guru'));
+        $this->actingAs($guruA);
+
+        // 1. Opsi 1A: Guru yang belum memiliki Bank Soal langsung diarahkan ke Langkah 1 (/create)
+        $this->get('/guru/cbt-question-banks')
+            ->assertRedirect(CbtQuestionBankResource::getUrl('create'));
+
+        // 2. Jalankan Wizard 3 Langkah via Livewire CreateCbtQuestionBank
+        $component = \Livewire\Livewire::test(\App\Filament\Resources\CbtQuestionBanks\Pages\CreateCbtQuestionBank::class)
+            ->assertSet('currentStep', 1)
+            ->assertSee('1. Tentukan Identitas')
+            ->set('bankTitle', 'Penilaian Harian Bab 1 - Wizard')
+            ->set('subjectId', $subject->id)
+            ->set('grade', 'VII')
+            ->set('description', 'Kisi-kisi perangkat keras dan lunak')
+            ->call('goToStep2')
+            ->assertSet('currentStep', 2)
+            ->assertSee('2. Tentukan Jumlah Soal, Jenis Soal')
+            ->call('setQuestionMode', CbtQuestionBank::MODE_KOMBINASI)
+            ->set('pgCount', 2)
+            ->set('pgWeight', 2.5)
+            ->set('essayCount', 1)
+            ->set('essayWeight', 5)
+            ->call('initializeQuestionsAndGoToStep3')
+            ->assertSet('currentStep', 3)
+            ->assertCount('questionMap', 3)
+            ->assertSet('activeQuestionIndex', 0)
+            ->assertSet('activeQuestionType', 'pilihan_ganda');
+
+        $bankId = $component->get('bankId');
+        $this->assertNotNull($bankId);
+
+        // 3. Isi Soal No. 1 (ubah bobot per soal dari 2.5 -> 3.5, pilih kunci B), lalu Simpan & Lanjut ke No. 2
+        $component
+            ->set('activeScoreWeight', 3.5)
+            ->set('activeQuestionText', 'Apa kepanjangan dari CPU?')
+            ->set('activeOptions.0.text', 'Central Power Unit')
+            ->set('activeOptions.1.text', 'Central Processing Unit')
+            ->set('activeOptions.2.text', 'Computer Personal Unit')
+            ->set('activeOptions.3.text', 'Core Program Unit')
+            ->call('setCorrectOption', 1)
+            ->call('saveAndNextQuestion')
+            ->assertSet('activeQuestionIndex', 1);
+
+        // Pastikan Soal No. 1 tersimpan otomatis dengan bobot custom 3.5 dan kunci B
+        $q1 = CbtQuestion::where('question_bank_id', $bankId)->where('sort_order', 1)->with('options')->first();
+        $this->assertNotNull($q1);
+        $this->assertEquals(3.5, (float) $q1->score_weight);
+        $this->assertSame('Apa kepanjangan dari CPU?', $q1->question_text);
+        $this->assertSame('B', $q1->options->firstWhere('is_correct', true)?->option_label);
+
+        // 4. Klik tombol angka No. 3 (index 2 — Esai) untuk melompat langsung & simpan Esai
+        $component
+            ->call('selectQuestion', 2)
+            ->assertSet('activeQuestionIndex', 2)
+            ->assertSet('activeQuestionType', 'uraian')
+            ->set('activeQuestionText', 'Jelaskan perbedaan RAM dan ROM!')
+            ->call('saveCurrentQuestion');
+
+        $questionMap = $component->get('questionMap');
+        $this->assertSame('complete', $questionMap[0]['status']);
+        $this->assertSame('empty', $questionMap[1]['status']);
+        $this->assertSame('complete', $questionMap[2]['status']);
+
+        // 5. Uji Edit Bank Soal eksisting: Guru A dapat membuka, Guru B ditolak 404
+        $this->get('/guru/cbt-question-banks/' . $bankId . '/edit')
+            ->assertStatus(200)
+            ->assertSee('Peta Nomor Soal')
+            ->assertSee('Penilaian Harian Bab 1 - Wizard');
+
+        $this->actingAs($guruB)
+            ->get('/guru/cbt-question-banks/' . $bankId . '/edit')
+            ->assertStatus(404);
+    }
+
+    /**
+     * Test Penilaian Bobot Desimal (mis. 2.5) & Abaikan Slot Draft Kosong di Ujian CBT
+     */
+    public function test_decimal_weight_scoring_and_ignoring_blank_draft_questions(): void
+    {
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'DEC-TEST'],
+            ['name' => 'Matematika Desimal']
+        );
+        $guru = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.dec.' . uniqid() . '@example.com',
+        ]);
+
+        $bank = CbtQuestionBank::create([
+            'subject_id' => $subject->id,
+            'user_id' => $guru->id,
+            'title' => 'Bank Bobot Desimal & Draft',
+            'grade' => 'VII',
+            'question_mode' => CbtQuestionBank::MODE_PILIHAN_GANDA,
+            'total_questions' => 3,
+        ]);
+
+        // 2 soal terisi dengan bobot 2.5 + 1 slot draft kosong (bobot 2.5 yang harus diabaikan)
+        $q1 = CbtQuestion::create([
+            'question_bank_id' => $bank->id,
+            'question_text' => '2 + 2 = ?',
+            'type' => 'pilihan_ganda',
+            'score_weight' => 2.5,
+            'sort_order' => 1,
+        ]);
+        $q1Correct = $q1->options()->create(['option_label' => 'A', 'option_text' => '4', 'is_correct' => true]);
+        $q1->options()->create(['option_label' => 'B', 'option_text' => '5', 'is_correct' => false]);
+
+        $q2 = CbtQuestion::create([
+            'question_bank_id' => $bank->id,
+            'question_text' => '3 + 3 = ?',
+            'type' => 'pilihan_ganda',
+            'score_weight' => 2.5,
+            'sort_order' => 2,
+        ]);
+        $q2Correct = $q2->options()->create(['option_label' => 'A', 'option_text' => '6', 'is_correct' => true]);
+        $q2->options()->create(['option_label' => 'B', 'option_text' => '7', 'is_correct' => false]);
+
+        // Slot draft kosong
+        CbtQuestion::create([
+            'question_bank_id' => $bank->id,
+            'question_text' => '',
+            'type' => 'pilihan_ganda',
+            'score_weight' => 2.5,
+            'sort_order' => 3,
+        ]);
+
+        $exam = CbtExam::create([
+            'subject_id' => $subject->id,
+            'question_bank_id' => $bank->id,
+            'title' => 'Ujian Bobot Desimal',
+            'exam_type' => 'Kuis',
+            'grade' => 'VII',
+            'duration_minutes' => 30,
+            'start_time' => now()->subMinutes(5),
+            'end_time' => now()->addHour(),
+            'is_active' => true,
+        ]);
+        CbtExamSession::create([
+            'exam_id' => $exam->id,
+            'session_name' => 'Sesi Utama',
+            'token' => 'DEC99',
+            'supervisor_pin' => '1234',
+            'is_active' => true,
+        ]);
+
+        $student = CbtStudent::create([
+            'nisn' => '0098887766',
+            'name' => 'Siswa Bobot Desimal',
+            'grade' => 'VII',
+            'classroom' => 'VII-A',
+            'exam_room' => 'Kelas VII-A',
+            'is_active' => true,
+            'password' => Hash::make('unused'),
+        ]);
+
+        $this->withSession(['cbt_student_id' => $student->id])
+            ->postJson(route('cbt.verify-token', $exam->id), ['token' => 'DEC99'])
+            ->assertStatus(200);
+
+        $this->withSession(['cbt_student_id' => $student->id])
+            ->postJson(route('cbt.save-answer', $exam->id), [
+                'question_id' => $q1->id,
+                'selected_option_id' => $q1Correct->id,
+            ])->assertStatus(200);
+
+        $this->withSession(['cbt_student_id' => $student->id])
+            ->postJson(route('cbt.save-answer', $exam->id), [
+                'question_id' => $q2->id,
+                'selected_option_id' => $q2Correct->id,
+            ])->assertStatus(200);
+
+        $this->withSession(['cbt_student_id' => $student->id])
+            ->postJson(route('cbt.finish', $exam->id))
+            ->assertStatus(200);
+
+        $attempt = CbtStudentAttempt::where('student_id', $student->id)->where('exam_id', $exam->id)->first();
+        $this->assertEquals('submitted', $attempt->status);
+        $this->assertEquals(100.00, (float) $attempt->score);
+    }
 }

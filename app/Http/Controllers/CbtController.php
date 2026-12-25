@@ -221,10 +221,12 @@ class CbtController extends Controller
             return redirect()->route('cbt.result', $exam->id);
         }
 
-        // Ambil bank soal
+        // Ambil bank soal yang sudah terisi (abaikan slot draft kosong)
         $questions = CbtQuestion::with('options')
             ->where('question_bank_id', $exam->question_bank_id)
+            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
             ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
 
         // Acak soal secara deterministik per siswa jika diatur randomize
@@ -323,7 +325,7 @@ class CbtController extends Controller
             if ($option && $option->is_correct) {
                 $isCorrect = true;
                 $question = CbtQuestion::find($validated['question_id']);
-                $score = $question ? $question->score_weight : 1;
+                $score = $question ? round((float) $question->score_weight, 2) : 1.0;
             }
         }
 
@@ -493,7 +495,9 @@ class CbtController extends Controller
             ->where('student_id', $student->id)
             ->firstOrFail();
 
-        $totalQuestions = CbtQuestion::where('question_bank_id', $exam->question_bank_id)->count();
+        $totalQuestions = CbtQuestion::where('question_bank_id', $exam->question_bank_id)
+            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
+            ->count();
         $answeredQuestions = CbtStudentAnswer::where('attempt_id', $attempt->id)
             ->whereNotNull('selected_option_id')
             ->count();
@@ -540,8 +544,10 @@ class CbtController extends Controller
     private function finalizeAttempt(CbtStudentAttempt $attempt): void
     {
         $exam = $attempt->exam;
-        $totalWeight = CbtQuestion::where('question_bank_id', $exam->question_bank_id)->sum('score_weight');
-        $earnedScore = CbtStudentAnswer::where('attempt_id', $attempt->id)->sum('score');
+        $totalWeight = (float) CbtQuestion::where('question_bank_id', $exam->question_bank_id)
+            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
+            ->sum('score_weight');
+        $earnedScore = (float) CbtStudentAnswer::where('attempt_id', $attempt->id)->sum('score');
 
         // Normalisasi ke skala 100
         $finalScore = 0;

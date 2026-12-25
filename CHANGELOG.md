@@ -12,6 +12,20 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.7.0] — 2026-12-25
+
+Penambahan fitur minor (*backward-compatible*): **Wizard 3 Langkah (*Step-by-Step*) Pembuatan & Pengelolaan Bank & Butir Soal CBT dengan Peta Tombol Angka Soal**.
+
+### Fitur Baru & Penyempurnaan
+- **Skema Bobot Desimal & Mode Soal (`database/migrations/2026_12_25_190000_update_cbt_question_banks_for_wizard.php`, `CbtQuestionBank`, `CbtQuestion`)**: Menambahkan kolom `question_mode` (`pilihan_ganda`, `uraian`, `kombinasi`) pada `cbt_question_banks`, mengubah `cbt_questions.score_weight` menjadi `decimal(6,2)` agar mendukung bobot pecahan (seperti `2.5` untuk 40 soal = 100), serta menambahkan helper status kelengkapan soal (`complete`, `partial`, `empty`).
+- **Wizard 3 Langkah Ramah Guru (`InteractsWithQuestionBankWizard`, `CreateCbtQuestionBank`, `EditCbtQuestionBank`, `cbt-question-bank-wizard.blade.php`)**:
+  - **Langkah 1 (Identitas Bank Soal):** Form lebar penuh khusus Judul, Mata Pelajaran, Tingkat Kelas, dan Keterangan/Kisi-Kisi (guru baru yang belum punya bank soal otomatis diarahkan ke Langkah 1).
+  - **Langkah 2 (Jumlah, Jenis & Bobot Nilai):** Pilihan visual Pilihan Ganda, Esai, atau Kombinasi (PG + Esai), tombol cepat jumlah soal, dan kalkulator bobot otomatis = 100.
+  - **Langkah 3 (Buat Soal per Nomor + Peta Tombol Angka):** Editor fokus 1 soal per tampilan dilengkapi **Peta Tombol Angka (`1..N`)** berkode warna status, perubahan bobot per soal real-time, tombol pilih tunggal **Jadikan Kunci**, dan **Auto-Save** otomatis setiap berpindah nomor.
+- **Keamanan Ujian & Tabel Kelengkapan (`CbtController`, `CbtQuestionBanksTable`, `docs/GUIDEBOOK_PORTAL_GURU.*`)**: Mengabaikan slot soal draft kosong pada ruang ujian & kalkulasi nilai, mendukung bobot desimal di auto-scoring, menampilkan status kelengkapan & total bobot pada tabel Bank Soal, serta menyinkronkan Bab 3 Buku Panduan Guru.
+
+---
+
 ## [v1.6.0] — 2026-12-25
 
 Penambahan fitur minor & restrukturisasi modul CBT (*backward-compatible*): **CBT Harian Mandiri Khusus Guru & Sinkronisasi Otomatis Data Siswa/Mapel dari Web Administrasi Guru (JurnalGuru)**.
