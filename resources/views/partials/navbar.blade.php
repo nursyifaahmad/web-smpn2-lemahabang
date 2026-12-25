@@ -8,7 +8,7 @@
                     <h2 class="text-primary m-0 fw-bold fs-5 text-nowrap" style="letter-spacing: -0.02em;">SMPN 2 LEMAHABANG</h2>
                     <div class="d-flex align-items-center text-muted" style="font-size: 11px; font-weight: 500;">
                         <span class="badge bg-success rounded-circle me-1" style="width: 6px; height: 6px; padding: 0;"></span>
-                        <span>Xpendala &bull; Kab. Cirebon</span>
+                        <span>Xpendala &bull; Kabupaten Cirebon</span>
                     </div>
                 </div>
             </a>
@@ -51,14 +51,14 @@
                         Berita
                     </a>
 
-                    <!-- Sarana -->
+                    <!-- Fasilitas -->
                     <a href="{{ route('fasilitas') }}" class="nav-item nav-link {{ request()->routeIs('fasilitas') ? 'active' : '' }}">
-                        Sarana Sekolah
+                        Fasilitas
                     </a>
 
-                    <!-- Sarana & Kesiswaan -->
+                    <!-- Kesiswaan -->
                     <div class="nav-item dropdown">
-                        <a href="#" class="nav-link dropdown-toggle {{ request()->is('fasilitas', 'ekstrakurikuler', 'prestasi', 'galeri') ? 'active' : '' }}" data-bs-toggle="dropdown">
+                        <a href="#" class="nav-link dropdown-toggle {{ request()->routeIs('prestasi', 'ekstrakurikuler', 'galeri') || request()->is('prestasi*', 'ekstrakurikuler*', 'galeri*') ? 'active' : '' }}" data-bs-toggle="dropdown">
                             Kesiswaan
                         </a>
                         <div class="dropdown-menu m-0">
@@ -74,22 +74,22 @@
                         </div>
                     </div>
 
-                    <!-- SPMB / PPDB CTA -->
-                    <a href="{{ route('spmb') }}" class="nav-item nav-link {{ request()->routeIs('spmb') ? 'active' : '' }}">
-                        SPMB
-                    </a>
+                    
 
                     <a href="{{ route('kontak') }}" class="nav-item nav-link {{ request()->routeIs('kontak') ? 'active' : '' }}">
                         Kontak
                     </a>
 
                     <!-- Direct Action CTA Button on Desktop -->
-                    <div class="ms-lg-3 mt-3 mt-lg-0 d-flex gap-2">
-                        <a href="{{ route('cbt.login') }}" class="btn btn-sm btn-danger rounded-pill px-3 py-2 d-inline-flex align-items-center shadow-sm">
-                            <i class="fas fa-laptop-code me-1"></i>
-                            <span>Ujian CBT</span>
-                        </a>
-                        <a href="{{ route('akademik.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 py-2 d-inline-flex align-items-center shadow-sm">
+                    <div class="ms-lg-2 mt-3 mt-lg-0 d-flex flex-wrap gap-2">
+                        <button type="button"
+                                class="btn btn-sm btn-teacher-admin rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center shadow-sm text-nowrap"
+                                data-bs-toggle="modal"
+                                data-bs-target="#portalGuruModal">
+                            <i class="fas fa-chalkboard-teacher me-1"></i>
+                            <span>Portal Guru</span>
+                        </button>
+                        <a href="{{ route('akademik.index') }}" class="btn btn-sm btn-primary rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center shadow-sm text-nowrap">
                             <i class="fas fa-book-reader me-1"></i>
                             <span>Portal Akademik</span>
                         </a>

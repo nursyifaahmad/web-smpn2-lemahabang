@@ -1,0 +1,9 @@
+# /etc/cron.d/smpn2-backup
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Backup harian kedua database (02:00 WIB, retensi 14 hari)
+0 2 * * * root /srv/smpn2-stack/scripts/backup.sh db >> /var/log/smpn2-backup.log 2>&1
+
+# Backup mingguan file upload storage kedua aplikasi (Minggu 03:00 WIB, retensi 4 minggu)
+0 3 * * 0 root /srv/smpn2-stack/scripts/backup.sh files >> /var/log/smpn2-backup.log 2>&1

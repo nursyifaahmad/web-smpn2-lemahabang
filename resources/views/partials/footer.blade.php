@@ -83,8 +83,11 @@
     <div style="background-color: #060910; border-top: 1px solid rgba(255, 255, 255, 0.04);">
         <div class="container-xl py-3">
             <div class="row align-items-center small text-white-50">
-                <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
-                    &copy; {{ date('Y') }} <span class="text-white fw-semibold">SMPN 2 Lemahabang</span>. All rights reserved.
+                <div class="col-md-6 text-center text-md-start mb-2 mb-md-0 d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
+                    <span>&copy; {{ date('Y') }} <span class="text-white fw-semibold">SMP Negeri 2 Lemahabang</span>. All rights reserved.</span>
+                    <span class="px-2 rounded-2 fw-bold font-monospace"
+                          style="background-color: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #38bdf8; font-size: 11px; line-height: 1.55;"
+                          title="Versi Website (Semantic Versioning)">v{{ config('app.version', '1.0.0') }}</span>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
                     <span>GIAT (Gotong Royong &bull; Inovatif &bull; Aktif &bull; Taqwa) &bull; Adiwiyata</span>

@@ -231,6 +231,11 @@
             }
         }
 
+        .text-justify {
+            text-align: justify !important;
+            text-justify: inter-word;
+        }
+
         .btn {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 600;
@@ -261,6 +266,78 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(14, 116, 144, 0.25);
         }
+        .btn-teacher-admin {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border: none !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px 0 rgba(5, 150, 105, 0.28);
+        }
+        .btn-teacher-admin:hover, .btn-teacher-admin:focus, .btn-teacher-admin:active {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.38);
+            transform: translateY(-2px);
+            color: #ffffff !important;
+        }
+        /* Portal Guru Choice Modal Cards */
+        .portal-choice-card {
+            display: block;
+            padding: 1rem 1.15rem;
+            border-radius: 1rem;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .portal-choice-primary:hover, .portal-choice-primary:focus {
+            border-color: #0e7490;
+            background: #f0fdfa;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -6px rgba(14, 116, 144, 0.2);
+        }
+        .portal-choice-emerald:hover, .portal-choice-emerald:focus {
+            border-color: #059669;
+            background: #ecfdf5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.2);
+        }
+        .portal-choice-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .portal-choice-icon-primary {
+            background: rgba(14, 116, 144, 0.12);
+            color: #0e7490;
+        }
+        .portal-choice-icon-emerald {
+            background: rgba(5, 150, 105, 0.12);
+            color: #059669;
+        }
+        .portal-choice-arrow {
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .portal-choice-primary:hover .portal-choice-arrow {
+            background: #0e7490;
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+        .portal-choice-emerald:hover .portal-choice-arrow {
+            background: #059669;
+            color: #ffffff;
+            transform: translateX(3px);
+        }
 
         /* Glassmorphism Sticky Navbar */
         .site-navbar-wrapper {
@@ -284,10 +361,23 @@
         .navbar-nav .nav-link {
             font-weight: 600;
             color: #334155 !important;
-            padding: 0.55rem 1rem !important;
+            padding: 0.55rem 0.9rem !important;
             border-radius: 9999px;
             transition: all 0.2s ease;
-            font-size: 0.93rem;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+        @media (min-width: 992px) and (max-width: 1399.98px) {
+            .site-navbar {
+                padding: 0.8rem 0.75rem;
+            }
+            .navbar-brand h2 {
+                font-size: 1.12rem;
+            }
+            .navbar-nav .nav-link {
+                padding: 0.5rem 0.65rem !important;
+                font-size: 0.87rem;
+            }
         }
         .navbar-nav .nav-link:hover {
             color: var(--primary-school) !important;
@@ -376,16 +466,16 @@
             box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08);
         }
         .bento-icon-wrapper {
-            width: 54px;
-            height: 54px;
-            border-radius: 1rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 0.85rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, rgba(14, 116, 144, 0.12) 0%, rgba(14, 116, 144, 0.04) 100%);
             color: var(--primary-school);
-            font-size: 1.35rem;
-            margin-bottom: 1.25rem;
+            font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
         /* Badges & Pills */
@@ -420,10 +510,10 @@
             overflow: hidden;
         }
         .hero-headline {
-            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            font-size: clamp(2rem, 3.8vw, 3.4rem);
             font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: -0.035em;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
             color: #0f172a;
         }
         .hero-headline span.gradient-text {
@@ -432,8 +522,8 @@
             -webkit-text-fill-color: transparent;
         }
         .hero-subtitle {
-            font-size: clamp(1rem, 2vw, 1.25rem);
-            line-height: 1.6;
+            font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+            line-height: 1.65;
             color: #475569;
         }
 
@@ -444,6 +534,39 @@
             border-radius: 1.25rem;
             box-shadow: 0 15px 30px -10px rgba(15, 23, 42, 0.12);
             padding: 1rem 1.4rem;
+        }
+        .hero-featured-img {
+            height: 365px;
+            object-fit: cover;
+        }
+
+        /* Hero Stat Strip Cards */
+        .stat-strip-card {
+            border-radius: 1rem;
+            transition: all 0.25s ease;
+        }
+        .stat-strip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(14, 116, 144, 0.08) !important;
+        }
+        .stat-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .stat-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+        .stat-subtitle {
+            font-size: 0.78rem;
+            line-height: 1.2;
         }
 
         /* Breadcrumb banner */
@@ -477,7 +600,7 @@
             color: #ffffff;
         }
 
-        /* Mobile adjustments */
+        /* Mobile Responsive Typography & Layout Adjustments */
         @media (max-width: 991.98px) {
             .site-navbar {
                 padding: 0.75rem 1rem;
@@ -492,6 +615,128 @@
             }
             .hero-banner {
                 padding: 2.5rem 0 2rem 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* General Section Spacing on Mobile */
+            .container-xxl.py-5,
+            section.py-5 {
+                padding-top: 2rem !important;
+                padding-bottom: 2rem !important;
+            }
+            .mb-5 {
+                margin-bottom: 1.75rem !important;
+            }
+
+            /* Responsive Typography */
+            .hero-headline {
+                font-size: clamp(1.45rem, 5.5vw, 1.85rem);
+                line-height: 1.25;
+                letter-spacing: -0.025em;
+            }
+            .hero-subtitle {
+                font-size: 0.925rem;
+                line-height: 1.6;
+            }
+            .bg-breadcrumb {
+                padding-top: 1.75rem !important;
+                padding-bottom: 1.75rem !important;
+                margin-bottom: 1.5rem !important;
+            }
+            .bg-breadcrumb .container {
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            .bg-breadcrumb h1,
+            .bg-breadcrumb .display-5 {
+                font-size: 1.55rem !important;
+                line-height: 1.25;
+            }
+            .display-6 {
+                font-size: 1.38rem !important;
+                line-height: 1.3;
+            }
+            h2.fw-bold {
+                font-size: 1.32rem !important;
+                line-height: 1.3;
+            }
+            h3.fw-bold {
+                font-size: 1.18rem !important;
+            }
+
+            /* Stat Cards & Bento Cards */
+            .stat-strip-card {
+                padding: 0.6rem 0.85rem !important;
+                border-radius: 0.75rem !important;
+            }
+            .stat-icon-wrapper {
+                width: 38px !important;
+                height: 38px !important;
+                min-width: 38px !important;
+                font-size: 1rem !important;
+            }
+            .stat-title {
+                font-size: 0.9rem !important;
+            }
+            .stat-subtitle {
+                font-size: 0.74rem !important;
+            }
+            .bento-card {
+                padding: 1.25rem !important;
+                border-radius: 1.15rem !important;
+            }
+            .bento-icon-wrapper {
+                width: 44px !important;
+                height: 44px !important;
+                font-size: 1.15rem !important;
+                margin-bottom: 0 !important;
+            }
+            .bento-card h5 {
+                font-size: 1.1rem !important;
+            }
+
+            /* Featured Collage Image on Homepage */
+            .card-modern img.w-100,
+            .hero-featured-img {
+                height: 240px !important;
+            }
+            
+            /* Home Sambutan Principal Card */
+            .card-modern.p-4.p-lg-5 {
+                padding: 1.5rem 1.25rem !important;
+                border-radius: 1.25rem !important;
+            }
+            .card-modern.p-4.p-lg-5 img {
+                width: 170px !important;
+                height: 210px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-headline {
+                font-size: 1.45rem;
+                line-height: 1.28;
+            }
+            .badge-soft-primary {
+                font-size: 0.76rem;
+                padding: 0.3rem 0.7rem;
+            }
+            .hero-banner .btn-primary {
+                padding: 0.65rem 1.25rem !important;
+                font-size: 0.88rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .bg-breadcrumb h1,
+            .bg-breadcrumb .display-5 {
+                font-size: 1.4rem !important;
+            }
+            .navbar-brand h2 {
+                font-size: 0.92rem !important;
+            }
+            .navbar-brand img {
+                height: 36px !important;
             }
         }
     </style>
@@ -517,6 +762,9 @@
 
     <!-- Footer Partial -->
     @include('partials.footer')
+
+    <!-- Portal Guru Login Choice Modal -->
+    @include('partials.portal-guru-modal')
 
     <!-- Back to Top -->
     <a href="#" class="back-to-top"><i class="fa fa-arrow-up"></i></a>   

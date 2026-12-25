@@ -24,6 +24,8 @@ class HomeController extends Controller
     public function index()
     {
         $profile = $this->getProfile();
+        $currentHeadmaster = Headmaster::current()->first()
+            ?? Headmaster::ordered()->latest('order_number')->first();
         $teachers = TeacherStaff::guru()->take(8)->get();
         $staffCount = TeacherStaff::stafTu()->count();
         $guruCount = TeacherStaff::guru()->count();
@@ -36,6 +38,7 @@ class HomeController extends Controller
 
         return view('pages.home', compact(
             'profile',
+            'currentHeadmaster',
             'teachers',
             'staffCount',
             'guruCount',

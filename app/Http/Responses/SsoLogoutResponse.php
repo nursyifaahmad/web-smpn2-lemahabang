@@ -14,10 +14,14 @@ class SsoLogoutResponse implements LogoutResponseContract
     public function toResponse($request): RedirectResponse|Redirector
     {
         $panelLoginUrl = Filament::hasLogin() ? Filament::getLoginUrl() : Filament::getUrl();
+        $isGuruPanel = Filament::getCurrentPanel()?->getId() === 'guru';
         $wasSsoSession = (bool) Context::get('sso_was_authenticated_via_sso', false);
+        $hasIdpBrowserSession = (bool) Context::get('sso_idp_session_active', false);
 
         if (
-            $wasSsoSession
+            $isGuruPanel
+            && $wasSsoSession
+            && $hasIdpBrowserSession
             && config('sso.enabled')
             && config('sso.single_logout')
             && trim((string) config('sso.idp_url')) !== ''

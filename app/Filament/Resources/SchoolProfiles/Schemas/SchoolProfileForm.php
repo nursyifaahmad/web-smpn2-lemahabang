@@ -37,6 +37,30 @@ class SchoolProfileForm
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Foto Utama Beranda (Hero Banner)')
+                    ->description('Pengaturan foto gedung/kegiatan sekolah pada halaman depan.')
+                    ->schema([
+                        FileUpload::make('hero_image')
+                            ->label('Foto Utama Gedung / Sampul Sekolah')
+                            ->image()
+                            ->disk('public')
+                            ->directory('profiles')
+                            ->imageEditor()
+                            ->columnSpanFull()
+                            ->helperText('Format JPG/PNG, rekomendasi resolusi minimal 800x600 px. Jika belum diunggah, foto bawaan akan digunakan.'),
+                    ]),
+
+                Section::make('Tombol Administrasi Guru (Menu Atas)')
+                    ->description('Pengaturan link eksternal untuk tombol "Administrasi Guru" pada bilah navigasi atas website.')
+                    ->schema([
+                        TextInput::make('teacher_admin_url')
+                            ->label('URL / Tautan Administrasi Guru')
+                            ->url()
+                            ->maxLength(500)
+                            ->placeholder('https://drive.google.com/... atau https://guru.kemdikbud.go.id')
+                            ->helperText('Masukkan tautan lengkap (diawali https://), seperti folder Google Drive perangkat ajar, e-Rapor, Ruang GTK, atau sistem administrasi guru lainnya.'),
+                    ]),
+
                 Section::make('Profil Kepala Sekolah')
                     ->columns(2)
                     ->schema([

@@ -47,7 +47,7 @@ class GuruPanelProvider extends PanelProvider
             )
             ->navigationItems([
                 NavigationItem::make('Web Administrasi Guru')
-                    ->url(fn (): string => (string) config('sso.idp_url'), shouldOpenInNewTab: true)
+                    ->url(fn (): string => route('sso.to-idp'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->group('Integrasi')
                     ->sort(99)

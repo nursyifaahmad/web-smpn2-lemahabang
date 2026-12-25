@@ -1,0 +1,10 @@
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+innodb_buffer_pool_size = 768M
+innodb_log_file_size = 128M
+innodb_flush_log_at_trx_commit = 2
+max_connections = 150
+tmp_table_size = 64M
+max_heap_table_size = 64M
+skip-name-resolve

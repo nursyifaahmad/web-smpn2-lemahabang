@@ -17,7 +17,7 @@
             @foreach($facilities as $index => $fac)
             <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.1s">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-                    <img src="{{ asset($fac->photo ?? 'assets/img/service-1.jpg') }}" class="card-img-top" alt="{{ $fac->name }}" style="height: 280px; object-fit: cover;">
+                    <img src="{{ $fac->photo_url }}" class="card-img-top" alt="{{ $fac->name }}" style="height: 280px; object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('assets/img/service-1.jpg') }}';">
                     <div class="card-body p-4 p-md-5">
                         <div class="d-flex align-items-center mb-3">
                             <span class="badge bg-primary fs-5 rounded-circle me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">

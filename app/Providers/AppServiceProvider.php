@@ -10,6 +10,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -28,20 +29,30 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (request()->header('X-Forwarded-Proto') === 'https') {
+            URL::forceScheme('https');
+        }
+
         Str::macro('cleanExcerpt', function (?string $html, int $limit = 130): string {
             return \App\Support\TextHelper::excerpt($html, $limit);
         });
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-            fn (): string => view('filament.auth.sso-button', [
-                'panel' => Filament::getCurrentPanel()?->getId() === 'admin' ? 'admin' : 'guru',
-            ])->render(),
+            fn (): string => Filament::getCurrentPanel()?->getId() === 'guru'
+                ? view('filament.auth.sso-button')->render()
+                : '',
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::FOOTER,
+            fn (): string => view('filament.components.footer')->render(),
         );
 
         Event::listen(Logout::class, function (): void {
             if (request()->hasSession()) {
                 Context::add('sso_was_authenticated_via_sso', (bool) request()->session()->get('auth_via_sso', false));
+                Context::add('sso_idp_session_active', (bool) request()->session()->get('sso_idp_session_active', false));
             }
         });
     }

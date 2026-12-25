@@ -21,8 +21,8 @@
                 </p>
 
                 <!-- Actions -->
-                <div class="d-flex flex-wrap gap-3 mb-5">
-                    <a href="{{ route('profil.visi-misi') }}" class="btn btn-primary rounded-pill px-4 py-3 d-inline-flex align-items-center">
+                <div class="d-flex flex-wrap gap-3 mb-4 mb-md-5">
+                    <a href="{{ route('spmb') }}" class="btn btn-primary rounded-pill px-4 py-3 d-inline-flex align-items-center">
                         <i class="fas fa-graduation-cap me-2"></i>
                         <span>Info Pendaftaran Murid Baru</span>
                         <i class="fas fa-arrow-right ms-2"></i>
@@ -30,42 +30,42 @@
                 </div>
 
                 <!-- Floating Stats Strip -->
-                <div class="row g-3">
-                    <div class="col-sm-4 col-6">
-                        <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                <div class="row g-2 g-md-3">
+                    <div class="col-12 col-md-4">
+                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
-                                <div class="badge-soft-warm p-2 rounded-circle me-3">
-                                    <i class="fas fa-award fs-5 text-warning"></i>
+                                <div class="stat-icon-wrapper badge-soft-warm p-2 rounded-circle me-2 me-md-3">
+                                    <i class="fas fa-award text-warning"></i>
                                 </div>
                                 <div>
-                                    <h4 class="fw-bold mb-0 text-dark">Akreditasi A</h4>
-                                    <small class="text-muted">BAN-S/M Unggul</small>
+                                    <div class="stat-title text-dark">Akreditasi A</div>
+                                    <div class="stat-subtitle text-muted">BAN-S/M Unggul</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-4 col-6">
-                        <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="col-12 col-md-4">
+                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
-                                <div class="badge-soft-primary p-2 rounded-circle me-3">
-                                    <i class="fas fa-chalkboard-teacher fs-5 text-primary"></i>
+                                <div class="stat-icon-wrapper badge-soft-primary p-2 rounded-circle me-2 me-md-3">
+                                    <i class="fas fa-chalkboard-teacher text-primary"></i>
                                 </div>
                                 <div>
-                                    <h4 class="fw-bold mb-0 text-dark">{{ $guruCount + $staffCount }}</h4>
-                                    <small class="text-muted">Guru & Staf Ahli</small>
+                                    <div class="stat-title text-dark">{{ $guruCount + $staffCount }} Guru & Staf</div>
+                                    <div class="stat-subtitle text-muted">Pendidik & Staf Ahli</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-4 col-12">
-                        <div class="p-3 bg-white rounded-4 border shadow-sm h-100">
+                    <div class="col-12 col-md-4">
+                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
-                                <div class="p-2 rounded-circle me-3" style="background-color: #ecfdf5; color: #059669;">
-                                    <i class="fas fa-leaf fs-5"></i>
+                                <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #ecfdf5; color: #059669;">
+                                    <i class="fas fa-leaf"></i>
                                 </div>
                                 <div>
-                                    <h4 class="fw-bold mb-0 text-dark">Adiwiyata</h4>
-                                    <small class="text-muted">Sekolah Asri & Hijau</small>
+                                    <div class="stat-title text-dark">Adiwiyata</div>
+                                    <div class="stat-subtitle text-muted">Sekolah Asri & Hijau</div>
                                 </div>
                             </div>
                         </div>
@@ -75,36 +75,18 @@
 
             <!-- Right Interactive Visual Collage -->
             <div class="col-lg-5">
-                <div class="position-relative ps-lg-3">
+                <div class="ps-lg-3">
                     <!-- Main Featured Photo with Modern Radius -->
                     <div class="card-modern rounded-5 overflow-hidden shadow-lg border-0 position-relative">
-                        <img src="{{ asset('assets/img/carousel-1.jpg') }}" alt="Gedung SMPN 2 Lemahabang" class="img-fluid w-100" style="height: 440px; object-fit: cover;">
-                        <div class="position-absolute bottom-0 start-0 end-0 p-4" style="background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.85) 100%);">
-                            <span class="badge bg-warning text-dark fw-bold rounded-pill mb-1">Xpendala</span>
-                            <h5 class="text-white fw-bold mb-0">SMP Negeri 2 Lemahabang</h5>
-                            <small class="text-white-50">Sindanglaut, Lemahabang, Cirebon</small>
-                        </div>
-                    </div>
-
-                    <!-- Floating Mini Card 1: Top Right -->
-                    <div class="floating-stat-card position-absolute top-0 end-0 translate-middle-y d-none d-sm-flex align-items-center shadow-lg" style="margin-top: 30px; margin-right: -15px;">
-                        <div class="p-2 bg-primary text-white rounded-3 me-3">
-                            <i class="fas fa-trophy"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold text-dark small">Prestasi Juara</div>
-                            <small class="text-muted" style="font-size: 11px;">Akademik & Seni</small>
-                        </div>
-                    </div>
-
-                    <!-- Floating Mini Card 2: Bottom Left -->
-                    <div class="floating-stat-card position-absolute bottom-0 start-0 translate-middle-y d-none d-sm-flex align-items-center shadow-lg" style="margin-bottom: -15px; margin-left: -20px;">
-                        <div class="p-2 bg-success text-white rounded-3 me-3">
-                            <i class="fas fa-seedling"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold text-dark small">Eco School</div>
-                            <small class="text-muted" style="font-size: 11px;">Budaya Peduli Sampah</small>
+                        <img src="{{ $profile->hero_image_url }}"
+                             alt="Gedung SMPN 2 Lemahabang"
+                             class="img-fluid w-100 hero-featured-img"
+                             onerror="this.onerror=null; this.src='{{ asset('assets/img/carousel-1.jpg') }}';">
+                        <div class="position-absolute bottom-0 start-0 end-0 px-4 pb-4 pt-5"
+                             style="background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.58) 45%, rgba(15, 23, 42, 0.92) 100%);">
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill mb-2">Xpendala</span>
+                            <h5 class="text-white fw-bold mb-1">{{ $profile->school_name ?? 'SMP Negeri 2 Lemahabang' }}</h5>
+                            <small class="text-white-50 d-block">Sindanglaut, Lemahabang, Cirebon</small>
                         </div>
                     </div>
                 </div>
@@ -127,10 +109,12 @@
             <!-- G: Gotong Royong -->
             <div class="col-md-6 col-lg-3">
                 <div class="bento-card h-100">
-                    <div class="bento-icon-wrapper">
-                        <i class="fas fa-hands-helping"></i>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bento-icon-wrapper mb-0 flex-shrink-0">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Gotong Royong</h5>
                     </div>
-                    <h5 class="fw-bold text-dark mb-2">Gotong Royong</h5>
                     <p class="text-muted small mb-0">Menjunjung tinggi kebersamaan, rasa kepedulian, tolong-menolong, dan toleransi antar sesama.</p>
                 </div>
             </div>
@@ -138,10 +122,12 @@
             <!-- I: Inovatif -->
             <div class="col-md-6 col-lg-3">
                 <div class="bento-card h-100">
-                    <div class="bento-icon-wrapper" style="color: #0284c7; background: rgba(2, 132, 199, 0.1);">
-                        <i class="fas fa-lightbulb"></i>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bento-icon-wrapper mb-0 flex-shrink-0" style="color: #0284c7; background: rgba(2, 132, 199, 0.1);">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Inovatif</h5>
                     </div>
-                    <h5 class="fw-bold text-dark mb-2">Inovatif</h5>
                     <p class="text-muted small mb-0">Berpikir kreatif dan memanfaatkan teknologi digital guna menciptakan terobosan dalam pembelajaran.</p>
                 </div>
             </div>
@@ -149,10 +135,12 @@
             <!-- A: Aktif -->
             <div class="col-md-6 col-lg-3">
                 <div class="bento-card h-100">
-                    <div class="bento-icon-wrapper" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
-                        <i class="fas fa-bolt"></i>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bento-icon-wrapper mb-0 flex-shrink-0" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Aktif</h5>
                     </div>
-                    <h5 class="fw-bold text-dark mb-2">Aktif</h5>
                     <p class="text-muted small mb-0">Antusias berpartisipasi dalam dinamika akademik, ekstrakurikuler, dan kompetisi kesiswaan.</p>
                 </div>
             </div>
@@ -160,10 +148,12 @@
             <!-- T: Taqwa -->
             <div class="col-md-6 col-lg-3">
                 <div class="bento-card h-100">
-                    <div class="bento-icon-wrapper" style="color: #059669; background: rgba(5, 150, 105, 0.1);">
-                        <i class="fas fa-praying-hands"></i>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bento-icon-wrapper mb-0 flex-shrink-0" style="color: #059669; background: rgba(5, 150, 105, 0.1);">
+                            <i class="fas fa-praying-hands"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Taqwa</h5>
                     </div>
-                    <h5 class="fw-bold text-dark mb-2">Taqwa</h5>
                     <p class="text-muted small mb-0">Menjadikan iman dan akhlak mulia sebagai fondasi utama setiap langkah pendidikan peserta didik.</p>
                 </div>
             </div>
@@ -182,15 +172,19 @@
             <div class="row align-items-center g-4 g-lg-5 position-relative">
                 <div class="col-lg-4 text-center">
                     <div class="d-inline-block position-relative">
-                        <img src="{{ asset($profile->headmaster_photo ?? 'assets/img/avatar-1.png') }}" alt="Kepala Sekolah" class="img-fluid rounded-4 shadow-lg border border-3 border-white" style="width: 220px; height: 260px; object-fit: cover; background: #ffffff;">
+                        <img src="{{ !empty($profile->headmaster_photo) ? $profile->headmaster_photo_url : ($currentHeadmaster?->photo_url ?? asset('assets/img/avatar-1.png')) }}" 
+                             alt="{{ $currentHeadmaster?->name ?? $profile->headmaster_name ?? 'Kepala Sekolah' }}" 
+                             class="img-fluid rounded-4 shadow-lg border border-3 border-white" 
+                             style="width: 220px; height: 260px; object-fit: cover; object-position: top center; background: #ffffff;"
+                             onerror="this.onerror=null; this.src='{{ asset('assets/img/avatar-1.png') }}';">
                         <div class="position-absolute bottom-0 start-50 translate-middle-x mb-n3">
                             <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2 shadow-sm">
                                 <i class="fas fa-check-circle me-1"></i> Kepala Sekolah
                             </span>
                         </div>
                     </div>
-                    <h5 class="text-white fw-bold mt-4 mb-1">{{ $profile->headmaster_name ?? 'Teti Kusmiyati, S.Pd., M.M.' }}</h5>
-                    <small class="text-white-50">NIP: {{ $profile->headmaster_nip ?? '-' }}</small>
+                    <h5 class="text-white fw-bold mt-4 mb-1">{{ $currentHeadmaster?->name ?? $profile->headmaster_name ?? 'Teti Kusmiyati, S.Pd., M.M.' }}</h5>
+                    <small class="text-white-50">NIP: {{ $currentHeadmaster?->nip ?? $profile->headmaster_nip ?? '-' }}</small>
                 </div>
 
                 <div class="col-lg-8">
@@ -200,8 +194,8 @@
                     <h3 class="text-white fw-bold mb-3" style="letter-spacing: -0.02em;">
                         Selamat Datang di Portal Resmi SMPN 2 Lemahabang
                     </h3>
-                    <p class="text-white-50 mb-4" style="line-height: 1.8; font-size: 1.02rem;">
-                        "Pendidikan adalah lentera yang menuntun generasi muda meraih masa depan gemilang. Melalui sinergi erat dewan guru, staf, komite sekolah, dan orang tua, kami berkomitmen menghadirkan atmosfer pembelajaran yang religius, merdeka, dan berwawasan lingkungan asri. Mari bersama membimbing tunas bangsa menjadi pribadi yang cerdas, berdaya saing, dan berakhlak terpuji."
+                    <p class="text-white-50 mb-4 text-justify" style="line-height: 1.8; font-size: 1.02rem;">
+                        "{{ !empty($profile->welcome_message) ? $profile->welcome_message : ($currentHeadmaster?->quote ?? 'Pendidikan adalah lentera yang menuntun generasi muda meraih masa depan gemilang. Melalui sinergi erat dewan guru, staf, komite sekolah, dan orang tua, kami berkomitmen menghadirkan atmosfer pembelajaran yang religius, merdeka, dan berwawasan lingkungan asri. Mari bersama membimbing tunas bangsa menjadi pribadi yang cerdas, berdaya saing, dan berakhlak terpuji.') }}"
                     </p>
                     <div class="d-flex flex-wrap gap-3">
                         <a href="{{ route('profil.kepala-sekolah') }}" class="btn btn-light rounded-pill px-4 py-2 text-primary fw-bold">

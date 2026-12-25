@@ -102,8 +102,11 @@
     </main>
 
     <!-- Simple Footer -->
-    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        &copy; {{ date('Y') }} SMP Negeri 2 Lemahabang • CBT Assessment Engine
+    <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-400">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2">
+            <span>&copy; {{ date('Y') }} SMP Negeri 2 Lemahabang &bull; CBT Assessment Engine</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold font-mono text-slate-600" title="Versi Website (Semantic Versioning)">v{{ config('app.version', '1.0.0') }}</span>
+        </div>
     </footer>
 
     @stack('scripts')

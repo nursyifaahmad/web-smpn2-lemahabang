@@ -19,7 +19,7 @@
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                     <div class="row g-0 align-items-center">
                         <div class="col-sm-4 text-center p-4 bg-light">
-                            <img src="{{ asset($item->logo ?? 'assets/img/logopramuka.png') }}" class="img-fluid" alt="{{ $item->name }}" style="max-height: 120px; object-fit: contain;">
+                            <img src="{{ $item->logo_url }}" class="img-fluid" alt="{{ $item->name }}" style="max-height: 120px; object-fit: contain;" onerror="this.onerror=null; this.src='{{ asset('assets/img/logopramuka.png') }}';">
                         </div>
                         <div class="col-sm-8">
                             <div class="card-body p-4">

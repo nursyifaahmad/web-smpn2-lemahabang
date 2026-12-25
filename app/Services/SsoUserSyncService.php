@@ -10,7 +10,8 @@ use RuntimeException;
 class SsoUserSyncService
 {
     /**
-     * Sinkronkan atau buat akun lokal secara otomatis (JIT) mengikuti data IdP Web Administrasi Guru.
+     * Sinkronkan atau buat akun Guru lokal secara otomatis (JIT) mengikuti data IdP Web Administrasi Guru.
+     * Akun Admin dipisahkan sepenuhnya dan tidak diperbolehkan masuk/ditautkan melalui SSO.
      *
      * @param  array<string, mixed>  $idpUser
      */
@@ -29,8 +30,11 @@ class SsoUserSyncService
             throw new RuntimeException('Akun Anda sedang dinonaktifkan di Administrasi Guru. Hubungi Administrator.');
         }
 
-        $rawRole = mb_strtolower(trim((string) ($idpUser['role'] ?? 'guru')));
-        $role = in_array($rawRole, ['admin', 'guru'], true) ? $rawRole : 'guru';
+        // Lapis 3a: SSO hanya mengizinkan role 'guru'
+        $rawRole = mb_strtolower(trim((string) ($idpUser['role'] ?? '')));
+        if ($rawRole !== 'guru') {
+            throw new RuntimeException('SSO hanya diperuntukkan bagi akun Guru. Akun Administrator login secara terpisah pada masing-masing website.');
+        }
 
         $nip = isset($idpUser['nip']) && trim((string) $idpUser['nip']) !== ''
             ? trim((string) $idpUser['nip'])
@@ -47,7 +51,7 @@ class SsoUserSyncService
         // 1. Cari berdasarkan sso_user_id
         $user = User::query()->where('sso_user_id', $ssoUserId)->first();
 
-        // 2. Fallback berdasarkan email (case-insensitive) agar relasi materi/berita/CBT lama tetap terjaga
+        // 2. Fallback berdasarkan email (case-insensitive) agar relasi materi/CBT Guru lama tetap terjaga
         if (! $user) {
             $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
@@ -65,13 +69,17 @@ class SsoUserSyncService
             }
         }
 
+        // Lapis 3b: Lindungi mutlak akun Admin lokal Website Utama agar tidak pernah ditautkan/diubah menjadi Guru via SSO
+        if ($user && $user->isAdmin()) {
+            throw new RuntimeException('Email ini terdaftar sebagai akun Admin lokal Website Utama dan tidak dapat ditautkan dengan SSO Guru.');
+        }
+
         if ($user) {
-            // Jangan menimpa password lokal akun eksisting agar Login Lokal Darurat Admin tetap aman dipakai
             $user->forceFill([
                 'sso_user_id' => $ssoUserId,
                 'name' => $name,
                 'email' => $email,
-                'role' => $role,
+                'role' => 'guru',
                 'nip' => $nip ?? $user->nip,
                 'subject' => $subject ?? $user->subject,
                 'phone' => $phone ?? $user->phone,
@@ -81,13 +89,13 @@ class SsoUserSyncService
             return $user;
         }
 
-        // 3. JIT Provisioning: buat user baru secara otomatis
+        // 3. JIT Provisioning: buat akun Guru baru secara otomatis
         return User::query()->create([
             'sso_user_id' => $ssoUserId,
             'name' => $name,
             'email' => $email,
             'password' => Hash::make(Str::random(64)),
-            'role' => $role,
+            'role' => 'guru',
             'nip' => $nip,
             'subject' => $subject,
             'phone' => $phone,

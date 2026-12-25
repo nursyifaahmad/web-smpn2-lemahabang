@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicMaterial;
+use App\Models\Headmaster;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,7 +16,19 @@ class SchoolWebTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('SMPN 2 LEMAHABANG');
+        $response->assertSee('SMP Negeri 2 Lemahabang');
+        $response->assertDontSee('Prestasi Juara');
+        $response->assertDontSee('Eco School');
+        $response->assertDontSee('hero-highlight-card');
+        $response->assertDontSee('bottom-0 start-0 translate-middle-y');
         $response->assertSee('Arsip Berita Lengkap');
+        $response->assertSee('Portal Guru');
+        $response->assertSee('Portal Akademik');
+        $response->assertSee('portalGuruModal');
+        $response->assertSee('Login Portal Web Utama');
+        $response->assertSee('href="' . url('/guru/login') . '"', false);
+        $response->assertSee('Login Portal Web Administrasi');
+        $response->assertDontSee('Ujian CBT');
     }
 
     public function test_profile_subpages_render_successfully(): void
@@ -39,20 +52,30 @@ class SchoolWebTest extends TestCase
 
     public function test_headmaster_history_and_filament_management(): void
     {
-        // 1. Public page renders current headmaster and history
+        // 1. Public page renders current headmaster and history with aligned biodata and quote
         $response = $this->get('/profil/kepala-sekolah');
         $response->assertStatus(200);
         $response->assertSee('Sedang Menjabat Saat Ini');
         $response->assertSee('Linimasa Kepemimpinan');
         $response->assertSee('Perintis');
+        $response->assertSee('biodata-table');
+        $response->assertSee('Pesan & Visi Kepemimpinan', false);
 
-        // 2. Filament admin resource can access headmasters list
+        // 2. Filament admin resource can access headmasters list and edit form
         $admin = User::where('role', 'admin')->first();
         $this->actingAs($admin);
 
         $filamentResponse = $this->get('/admin/headmasters');
         $filamentResponse->assertStatus(200);
         $filamentResponse->assertSee('Kepala Sekolah (Masa ke Masa)');
+
+        $currentHeadmaster = Headmaster::current()->first();
+        if ($currentHeadmaster) {
+            $editResponse = $this->get("/admin/headmasters/{$currentHeadmaster->id}/edit");
+            $editResponse->assertStatus(200);
+            $editResponse->assertSee('Identitas & Biodata Resmi Kepala Sekolah');
+            $editResponse->assertSee('Quotes & Pesan Inspiratif Kepala Sekolah');
+        }
     }
 
     public function test_akademik_materials_and_detail(): void
@@ -128,6 +151,11 @@ class SchoolWebTest extends TestCase
             $response = $this->get('/admin/school-profiles/' . $profile->id . '/edit');
             $response->assertStatus(200);
             $response->assertSee('Identitas Utama Sekolah');
+            $response->assertSee('Foto Utama Beranda (Hero Banner)');
+            $response->assertDontSee('Judul Kartu Highlight 1 (Kiri)');
+            $response->assertDontSee('Judul Kartu Highlight 2 (Kanan)');
+            $response->assertSee('Tombol Administrasi Guru (Menu Atas)');
+            $response->assertSee('URL / Tautan Administrasi Guru');
         }
     }
 
@@ -166,6 +194,41 @@ class SchoolWebTest extends TestCase
         $this->get('/admin')->assertStatus(403);
     }
 
+    public function test_administrasi_guru_external_link_in_navbar(): void
+    {
+        // Unit check for URL normalization on model accessor
+        $draft = new \App\Models\SchoolProfile(['teacher_admin_url' => 'drive.google.com/drive/folders/test123']);
+        $this->assertSame('https://drive.google.com/drive/folders/test123', $draft->teacher_admin_link);
+
+        $empty = new \App\Models\SchoolProfile(['teacher_admin_url' => '   ']);
+        $this->assertNull($empty->teacher_admin_link);
+
+        // Integration check on rendered navbar inside a rolled-back transaction
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            $profile = \App\Models\SchoolProfile::first();
+            $this->assertNotNull($profile);
+
+            $externalUrl = 'https://drive.google.com/drive/folders/smpn2-admin-guru';
+            $profile->update(['teacher_admin_url' => $externalUrl]);
+
+            $response = $this->get('/');
+            $response->assertStatus(200);
+            $response->assertSee('Portal Guru');
+            $response->assertSee('data-bs-target="#portalGuruModal"', false);
+            $response->assertSee('Login Portal Web Utama');
+            $response->assertSee('Login Portal Web Administrasi');
+            $response->assertSee($externalUrl, false);
+            $response->assertSee('target="_blank"', false);
+            $response->assertDontSee('Ujian CBT');
+        } finally {
+            \Illuminate\Support\Facades\DB::rollBack();
+        }
+
+        // Direct /cbt login route remains accessible
+        $this->get('/cbt')->assertStatus(200);
+    }
+
     public function test_public_pages_hide_login_links(): void
     {
         $home = $this->get('/');
@@ -178,5 +241,37 @@ class SchoolWebTest extends TestCase
             $show->assertDontSee('/admin');
             $show->assertDontSee('Masuk Portal Guru');
         }
+    }
+
+    public function test_application_version_and_copyright_are_displayed_consistently(): void
+    {
+        $version = (string) config('app.version');
+        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $version);
+
+        $versionLabel = 'v' . $version;
+
+        // 1. Halaman Publik
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('SMP Negeri 2 Lemahabang')
+            ->assertSee('All rights reserved.')
+            ->assertSee($versionLabel);
+
+        // 2. Portal CBT
+        $this->get('/cbt')
+            ->assertStatus(200)
+            ->assertSee('SMP Negeri 2 Lemahabang')
+            ->assertSee($versionLabel);
+
+        // 3. Portal Guru Login & Portal Admin Login (Filament Render Hook Footer)
+        $this->get('/guru/login')
+            ->assertStatus(200)
+            ->assertSee('SMP Negeri 2 Lemahabang')
+            ->assertSee($versionLabel);
+
+        $this->get('/admin/login')
+            ->assertStatus(200)
+            ->assertSee('SMP Negeri 2 Lemahabang')
+            ->assertSee($versionLabel);
     }
 }

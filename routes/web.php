@@ -34,6 +34,7 @@ Route::post('/admin/upload-editor-image', [AcademicController::class, 'uploadEdi
 Route::prefix('sso')->name('sso.')->group(function () {
     Route::get('/login', [SsoController::class, 'login'])->name('login');
     Route::get('/callback', [SsoController::class, 'callback'])->name('callback');
+    Route::get('/to-idp', [SsoController::class, 'toIdp'])->name('to-idp');
     Route::get('/logout', [SsoController::class, 'logout'])->name('logout');
 });
 

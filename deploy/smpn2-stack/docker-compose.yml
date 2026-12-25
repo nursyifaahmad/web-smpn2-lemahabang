@@ -1,0 +1,88 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: smpn2-mariadb
+    restart: unless-stopped
+    mem_limit: 1200m
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      DB_MAIN_NAME: ${DB_MAIN_NAME:-db_smpn2lemahabang}
+      DB_MAIN_USER: ${DB_MAIN_USER:-u_smpn2_web}
+      DB_MAIN_PASS: ${DB_MAIN_PASS}
+      DB_GURU_NAME: ${DB_GURU_NAME:-db_administrasi_guru}
+      DB_GURU_USER: ${DB_GURU_USER:-u_jurnalguru}
+      DB_GURU_PASS: ${DB_GURU_PASS}
+      TZ: Asia/Jakarta
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+      - ./mariadb/conf.d/99-smpn2.cnf:/etc/mysql/conf.d/99-smpn2.cnf:ro
+      - ./mariadb/initdb/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - smpn2_net
+
+  web-utama:
+    build:
+      context: ./apps/web-utama
+      dockerfile: Dockerfile
+    container_name: smpn2-web-utama
+    restart: unless-stopped
+    mem_limit: 1600m
+    ports:
+      - "127.0.0.1:4020:80"
+    volumes:
+      - ./apps/web-utama/.env:/var/www/html/.env
+      - ./data/web-utama/storage:/var/www/html/storage/app/public
+      - ./data/web-utama/backups:/var/www/html/storage/app/backups
+      - ./data/web-utama/logs:/var/www/html/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - smpn2_net
+
+  jurnalguru:
+    build:
+      context: ./apps/administrasi-guru
+      dockerfile: Dockerfile
+    container_name: smpn2-jurnalguru
+    restart: unless-stopped
+    mem_limit: 1000m
+    ports:
+      - "127.0.0.1:4010:80"
+    volumes:
+      - ./apps/administrasi-guru/.env:/var/www/html/.env
+      - ./data/jurnalguru/storage:/var/www/html/storage/app/public
+      - ./data/jurnalguru/backups:/var/www/html/storage/app/backups
+      - ./data/jurnalguru/logs:/var/www/html/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - smpn2_net
+
+networks:
+  smpn2_net:
+    driver: bridge

@@ -32,7 +32,7 @@
             <div class="col-md-6 col-lg-4 col-xl-3 wow fadeInUp" data-wow-delay="0.1s">
                 <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden text-center p-3">
                     <div class="position-relative mx-auto mb-3">
-                        <img src="{{ asset($guru->photo ?? 'assets/img/avatar-2.png') }}" class="rounded-circle shadow-sm" alt="{{ $guru->name }}" style="width: 130px; height: 130px; object-fit: cover; background: #eef2f6;">
+                        <img src="{{ $guru->photo_url }}" class="rounded-circle shadow-sm" alt="{{ $guru->name }}" style="width: 130px; height: 130px; object-fit: cover; background: #eef2f6;" onerror="this.onerror=null; this.src='{{ asset('assets/img/avatar-2.png') }}';">
                     </div>
                     <h6 class="fw-bold text-dark mb-1">{{ $guru->name }}</h6>
                     <p class="badge bg-light text-primary border border-primary-subtle rounded-pill py-2 px-3 mb-2 small">

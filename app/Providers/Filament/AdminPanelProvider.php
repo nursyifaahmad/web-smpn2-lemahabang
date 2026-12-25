@@ -6,7 +6,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -44,14 +43,6 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<script src="' . asset('vendor/tinymce/tinymce.min.js') . '"></script>'
             )
-            ->navigationItems([
-                NavigationItem::make('Web Administrasi Guru')
-                    ->url(fn (): string => (string) config('sso.idp_url'), shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->group('Integrasi')
-                    ->sort(99)
-                    ->visible(fn (): bool => (bool) config('sso.enabled') && trim((string) config('sso.idp_url')) !== ''),
-            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
