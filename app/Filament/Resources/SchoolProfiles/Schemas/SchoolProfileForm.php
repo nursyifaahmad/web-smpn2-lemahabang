@@ -50,6 +50,45 @@ class SchoolProfileForm
                             ->helperText('Format JPG/PNG, rekomendasi resolusi minimal 800x600 px. Jika belum diunggah, foto bawaan akan digunakan.'),
                     ]),
 
+                Section::make('Kartu Statistik Beranda (3 Kartu Highlight)')
+                    ->description('Atur judul dan subjudul untuk ketiga kartu statistik yang tampil di bawah teks utama Beranda.')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('stat_1_title')
+                            ->label('Kartu 1 — Judul (Akreditasi)')
+                            ->maxLength(100)
+                            ->placeholder('Contoh: Akreditasi A')
+                            ->helperText('Kosongkan agar otomatis mengikuti nilai Akreditasi di atas (mis. "Akreditasi A"), atau ketik judul bebas.'),
+                        TextInput::make('stat_1_subtitle')
+                            ->label('Kartu 1 — Subjudul')
+                            ->maxLength(120)
+                            ->default('BAN-S/M Unggul')
+                            ->placeholder('Contoh: BAN-S/M Unggul'),
+
+                        TextInput::make('stat_2_title')
+                            ->label('Kartu 2 — Judul (Guru & Staf)')
+                            ->maxLength(100)
+                            ->placeholder('Kosongkan untuk hitung otomatis, atau mis. {total} Pendidik & Staf')
+                            ->helperText('Kosongkan agar jumlah otomatis dihitung dari data Guru & Staf. Bisa menyisipkan {total} untuk angka otomatis atau tulis teks bebas.'),
+                        TextInput::make('stat_2_subtitle')
+                            ->label('Kartu 2 — Subjudul')
+                            ->maxLength(120)
+                            ->default('Pendidik & Staf Ahli')
+                            ->placeholder('Contoh: Pendidik & Staf Ahli'),
+
+                        TextInput::make('stat_3_title')
+                            ->label('Kartu 3 — Judul (Highlight Ketiga)')
+                            ->maxLength(100)
+                            ->default('Adiwiyata')
+                            ->placeholder('Contoh: Adiwiyata'),
+                        TextInput::make('stat_3_subtitle')
+                            ->label('Kartu 3 — Subjudul')
+                            ->maxLength(120)
+                            ->default('Sekolah Asri & Hijau')
+                            ->placeholder('Contoh: Sekolah Asri & Hijau'),
+                    ]),
+
                 Section::make('Tombol Administrasi Guru (Menu Atas)')
                     ->description('Pengaturan link eksternal untuk tombol "Administrasi Guru" pada bilah navigasi atas website.')
                     ->schema([

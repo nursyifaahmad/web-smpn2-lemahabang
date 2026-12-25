@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.4.0] — 2026-12-25
+
+Penambahan fitur minor (*backward-compatible*): **Pengaturan Dinamis 3 Kartu Statistik Beranda di Portal Admin**.
+
+### Fitur Baru
+- **Kolom Kartu Statistik Beranda (`database/migrations/2026_12_25_170000_add_home_stat_cards_to_school_profiles_table.php`, `app/Models/SchoolProfile.php`)**: Menambahkan kolom `stat_1_title`, `stat_1_subtitle`, `stat_2_title`, `stat_2_subtitle`, `stat_3_title`, dan `stat_3_subtitle` beserta helper resolusi cerdas (otomatis mengikuti nilai `accreditation` jika judul Kartu 1 dikosongkan, dan mendukung hitung otomatis atau placeholder `{total}` pada Kartu 2).
+- **Form Pengaturan di Portal Admin (`app/Filament/Resources/SchoolProfiles/Schemas/SchoolProfileForm.php`)**: Menambahkan seksi **Kartu Statistik Beranda (3 Kartu Highlight)** pada menu **Profil & Pengaturan Sekolah** agar judul dan subjudul ketiga kartu dapat diubah bebas kapan saja oleh Admin.
+- **Beranda Dinamis (`resources/views/pages/home.blade.php`)**: Menghubungkan ketiga kartu statistik (Akreditasi, Guru & Staf, Adiwiyata/Highlight Ketiga) serta teks akreditasi pada subjudul hero ke pengaturan `SchoolProfile`.
+
+---
+
 ## [v1.3.0] — 2026-12-25
 
 Penambahan fitur minor tampilan panel (*backward-compatible*): **Tema Terang (*Light Mode*) sebagai Bawaan & Tombol Pengubah Tema Cepat di Topbar Portal Admin dan Portal Guru**.

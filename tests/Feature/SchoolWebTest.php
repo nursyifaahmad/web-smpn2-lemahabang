@@ -175,10 +175,66 @@ class SchoolWebTest extends TestCase
             $response->assertStatus(200);
             $response->assertSee('Identitas Utama Sekolah');
             $response->assertSee('Foto Utama Beranda (Hero Banner)');
+            $response->assertSee('Kartu Statistik Beranda (3 Kartu Highlight)');
+            $response->assertSee('Kartu 1 — Judul (Akreditasi)');
+            $response->assertSee('Kartu 2 — Judul (Guru & Staf)');
+            $response->assertSee('Kartu 3 — Judul (Highlight Ketiga)');
             $response->assertDontSee('Judul Kartu Highlight 1 (Kiri)');
             $response->assertDontSee('Judul Kartu Highlight 2 (Kanan)');
             $response->assertSee('Tombol Administrasi Guru (Menu Atas)');
             $response->assertSee('URL / Tautan Administrasi Guru');
+        }
+    }
+
+    public function test_home_stat_cards_are_configurable_from_school_profile(): void
+    {
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            $profile = \App\Models\SchoolProfile::first();
+            $this->assertNotNull($profile);
+
+            // 1. Default / smart fallback behavior
+            $profile->update([
+                'accreditation' => 'A',
+                'stat_1_title' => null,
+                'stat_1_subtitle' => null,
+                'stat_2_title' => null,
+                'stat_2_subtitle' => null,
+                'stat_3_title' => null,
+                'stat_3_subtitle' => null,
+            ]);
+
+            $totalStaff = \App\Models\TeacherStaff::guru()->count() + \App\Models\TeacherStaff::stafTu()->count();
+            $defaultHome = $this->get('/');
+            $defaultHome->assertStatus(200);
+            $defaultHome->assertSee('Akreditasi A');
+            $defaultHome->assertSee('BAN-S/M Unggul');
+            $defaultHome->assertSee($totalStaff . ' Guru & Staf');
+            $defaultHome->assertSee('Pendidik & Staf Ahli');
+            $defaultHome->assertSee('Adiwiyata');
+            $defaultHome->assertSee('Sekolah Asri & Hijau');
+
+            // 2. Custom admin configuration (including {total} placeholder on Card 2)
+            $profile->update([
+                'accreditation' => 'A Unggul',
+                'stat_1_title' => 'Terakreditasi A+',
+                'stat_1_subtitle' => 'BAN-PDM Terbaru',
+                'stat_2_title' => '{total} Pendidik & TU',
+                'stat_2_subtitle' => 'Berpengalaman & Profesional',
+                'stat_3_title' => 'Sekolah Ramah Anak',
+                'stat_3_subtitle' => 'Adiwiyata Nasional',
+            ]);
+
+            $customHome = $this->get('/');
+            $customHome->assertStatus(200);
+            $customHome->assertSee('Terakreditasi A+');
+            $customHome->assertSee('BAN-PDM Terbaru');
+            $customHome->assertSee($totalStaff . ' Pendidik & TU');
+            $customHome->assertSee('Berpengalaman & Profesional');
+            $customHome->assertSee('Sekolah Ramah Anak');
+            $customHome->assertSee('Adiwiyata Nasional');
+        } finally {
+            \Illuminate\Support\Facades\DB::rollBack();
         }
     }
 

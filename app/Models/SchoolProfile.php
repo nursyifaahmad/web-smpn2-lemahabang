@@ -15,6 +15,12 @@ class SchoolProfile extends Model
         'hero_badge_1_subtitle',
         'hero_badge_2_title',
         'hero_badge_2_subtitle',
+        'stat_1_title',
+        'stat_1_subtitle',
+        'stat_2_title',
+        'stat_2_subtitle',
+        'stat_3_title',
+        'stat_3_subtitle',
         'welcome_title',
         'welcome_message',
         'headmaster_name',
@@ -71,5 +77,55 @@ class SchoolProfile extends Model
         }
 
         return asset('assets/img/avatar-1.png');
+    }
+
+    public function resolveStat1Title(): string
+    {
+        $custom = trim((string) $this->stat_1_title);
+        if ($custom !== '') {
+            return $custom;
+        }
+
+        $accreditation = trim((string) $this->accreditation);
+
+        return 'Akreditasi ' . ($accreditation !== '' ? $accreditation : 'A');
+    }
+
+    public function resolveStat1Subtitle(): string
+    {
+        $custom = trim((string) $this->stat_1_subtitle);
+
+        return $custom !== '' ? $custom : 'BAN-S/M Unggul';
+    }
+
+    public function resolveStat2Title(int $totalGuruAndStaff): string
+    {
+        $custom = trim((string) $this->stat_2_title);
+        if ($custom === '') {
+            return $totalGuruAndStaff . ' Guru & Staf';
+        }
+
+        return str_replace('{total}', (string) $totalGuruAndStaff, $custom);
+    }
+
+    public function resolveStat2Subtitle(): string
+    {
+        $custom = trim((string) $this->stat_2_subtitle);
+
+        return $custom !== '' ? $custom : 'Pendidik & Staf Ahli';
+    }
+
+    public function resolveStat3Title(): string
+    {
+        $custom = trim((string) $this->stat_3_title);
+
+        return $custom !== '' ? $custom : 'Adiwiyata';
+    }
+
+    public function resolveStat3Subtitle(): string
+    {
+        $custom = trim((string) $this->stat_3_subtitle);
+
+        return $custom !== '' ? $custom : 'Sekolah Asri & Hijau';
     }
 }

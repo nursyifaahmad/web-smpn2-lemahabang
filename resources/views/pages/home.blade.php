@@ -17,7 +17,7 @@
                     Mewujudkan Generasi Unggul, <span class="gradient-text">Berkarakter GIAT</span> & Berwawasan Lingkungan.
                 </h1>
                 <p class="hero-subtitle mb-4">
-                    Sekolah Menengah Pertama Negeri favorit di Cirebon Timur dengan Akreditasi A. Mengembangkan potensi peserta didik melalui Kurikulum Merdeka yang inovatif, kultur gotong royong, dan lingkungan belajar yang asri.
+                    Sekolah Menengah Pertama Negeri favorit di Cirebon Timur dengan Akreditasi {{ $profile->accreditation ?: 'A' }}. Mengembangkan potensi peserta didik melalui Kurikulum Merdeka yang inovatif, kultur gotong royong, dan lingkungan belajar yang asri.
                 </p>
 
                 <!-- Actions -->
@@ -38,8 +38,8 @@
                                     <i class="fas fa-award text-warning"></i>
                                 </div>
                                 <div>
-                                    <div class="stat-title text-dark">Akreditasi A</div>
-                                    <div class="stat-subtitle text-muted">BAN-S/M Unggul</div>
+                                    <div class="stat-title text-dark">{{ $profile->resolveStat1Title() }}</div>
+                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat1Subtitle() }}</div>
                                 </div>
                             </div>
                         </div>
@@ -51,8 +51,8 @@
                                     <i class="fas fa-chalkboard-teacher text-primary"></i>
                                 </div>
                                 <div>
-                                    <div class="stat-title text-dark">{{ $guruCount + $staffCount }} Guru & Staf</div>
-                                    <div class="stat-subtitle text-muted">Pendidik & Staf Ahli</div>
+                                    <div class="stat-title text-dark">{{ $profile->resolveStat2Title($guruCount + $staffCount) }}</div>
+                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat2Subtitle() }}</div>
                                 </div>
                             </div>
                         </div>
@@ -64,8 +64,8 @@
                                     <i class="fas fa-leaf"></i>
                                 </div>
                                 <div>
-                                    <div class="stat-title text-dark">Adiwiyata</div>
-                                    <div class="stat-subtitle text-muted">Sekolah Asri & Hijau</div>
+                                    <div class="stat-title text-dark">{{ $profile->resolveStat3Title() }}</div>
+                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat3Subtitle() }}</div>
                                 </div>
                             </div>
                         </div>
