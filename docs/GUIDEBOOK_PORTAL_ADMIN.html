@@ -558,16 +558,17 @@
             <section class="chapter" id="bab-5">
                 <div class="chapter-head">
                     <span class="chapter-pill">Bab 5</span>
-                    <h2>CBT &amp; Evaluasi Siswa (<code>/cbt</code>)</h2>
+                    <h2>CBT Harian Mandiri (Khusus Portal Guru <code>/guru</code>)</h2>
                 </div>
-                <p>Portal ujian siswa dapat dibuka pada alamat <code>[URL Website]/cbt</code>. Ikuti 5 langkah berurutan berikut saat menyiapkan ujian:</p>
-                <ol>
-                    <li><strong><code>Mata Pelajaran CBT</code>:</strong> Daftarkan seluruh mata pelajaran yang diujikan.</li>
-                    <li><strong><code>Data Siswa CBT</code>:</strong> Masukkan <strong>NISN</strong> (login siswa), <strong>Nama Lengkap</strong>, <strong>Tingkat (`VII/VIII/IX`)</strong>, <strong>Rombel</strong>, <strong>Ruang Ujian</strong>, dan <strong>Password / PIN Login</strong> (mis. <code>123456</code>).</li>
-                    <li><strong><code>Bank &amp; Butir Soal</code>:</strong> Buat paket bank soal, lalu tambahkan butir soal <strong>Pilihan Ganda (A–E + kunci benar + bobot poin)</strong> atau <strong>Uraian/Esai</strong>, lengkap dengan gambar/bagan soal bila perlu.</li>
-                    <li><strong><code>Jadwal &amp; Sesi Ujian</code>:</strong> Pilih paket bank soal, tipe evaluasi (<code>UTS</code>/<code>UAS</code>/<code>Kuis</code>/<code>TryOut</code>), durasi menit, waktu buka–tutup, <strong>Batas Pelanggaran Layar</strong> (default <code>3x</code>), acak soal/opsi, serta buat <strong>Sesi Ujian</strong> lengkap dengan <strong>Token Ujian</strong> dan <strong>PIN Buka Kunci Pengawas</strong>.</li>
-                    <li><strong><code>Monitoring &amp; Nilai Siswa</code> (Live 5 Detik):</strong> Tabel menyegarkan otomatis tiap 5 detik untuk memantau status <span class="ui-btn ui-btn-cyan">Mengerjakan</span>, <span class="ui-btn ui-btn-rose">TERKUNCI</span>, dan <span class="ui-btn ui-btn-emerald">Selesai</span> (nilai Pilihan Ganda otomatis dihitung). Gunakan <span class="ui-btn ui-btn-amber">Buka Kunci</span> untuk membuka siswa yang ter-lock atau <span class="ui-btn ui-btn-rose">Reset Sesi</span> bila perangkat siswa bermasalah fatal.</li>
-                </ol>
+                <div class="callout callout-info">
+                    <div class="callout-title">🎓 Pemisahan Penuh CBT ke Portal Guru (Mulai v1.6.0)</div>
+                    Seluruh menu <strong>CBT &amp; Evaluasi Siswa</strong> telah dihapus dari Portal Admin (<code>/admin</code>) karena ujian harian dijalankan mandiri dengan jadwal tidak serentak oleh masing-masing Guru di <code>/guru</code>.
+                </div>
+                <ul>
+                    <li><strong>Data Siswa &amp; Mapel Satu Pintu:</strong> Daftar siswa, rombel ajar, dan mata pelajaran CBT ditarik otomatis dari <strong>Web Administrasi Guru (JurnalGuru)</strong> via tombol 1-klik <strong>Sinkron dari Administrasi Guru</strong> di Portal Guru.</li>
+                    <li><strong>Login Ringkas Siswa (<code>/cbt</code>):</strong> Siswa cukup memasukkan <strong>NIS atau NISN</strong> (tanpa password) lalu memasukkan <strong>Token Ujian</strong> yang dibagikan guru di ruang kelas.</li>
+                    <li><strong>Peran Admin:</strong> Cukup memastikan data Master Rombel, NIS/NISN siswa, dan jadwal kelas ajar guru di <strong>Web Administrasi Guru</strong> selalu terbaru.</li>
+                </ul>
             </section>
 
             <!-- BAB 6 -->

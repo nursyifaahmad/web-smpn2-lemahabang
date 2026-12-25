@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Auth;
 
+use App\Services\CbtRosterSyncService;
 use App\Services\SsoSignatureService;
 use App\Services\SsoUserSyncService;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
@@ -112,6 +113,8 @@ class GuruSsoLogin extends Login
         session()->regenerate();
         session()->put('auth_via_sso', true);
         session()->put('sso_idp_session_active', false);
+
+        app(CbtRosterSyncService::class)->syncForTeacherSafely($user);
 
         return app(LoginResponse::class);
     }

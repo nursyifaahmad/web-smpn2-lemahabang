@@ -2,12 +2,15 @@
 
 namespace App\Filament\Resources\CbtExams\Schemas;
 
+use App\Models\CbtStudent;
+use App\Models\CbtTeacherClassroom;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class CbtExamForm
 {
@@ -17,34 +20,51 @@ class CbtExamForm
             ->components([
                 TextInput::make('title')
                     ->label('Nama / Judul Ujian')
-                    ->placeholder('Contoh: Penilaian Tengah Semester (UTS) Ganjil - IPA Kelas VII')
+                    ->placeholder('Contoh: Penilaian Harian Bab 1 - Informatika Kelas VII-A')
                     ->required()
                     ->columnSpanFull(),
 
                 Select::make('subject_id')
                     ->label('Mata Pelajaran')
-                    ->relationship('subject', 'name')
+                    ->relationship('subject', 'name', function (Builder $query): void {
+                        $user = auth()->user();
+                        if (! $user || ! $user->isGuru()) {
+                            return;
+                        }
+
+                        $idpSubjectIds = CbtTeacherClassroom::query()
+                            ->where('user_id', $user->id)
+                            ->whereNotNull('idp_subject_id')
+                            ->pluck('idp_subject_id')
+                            ->unique()
+                            ->values()
+                            ->all();
+
+                        if ($idpSubjectIds !== [] && (clone $query)->whereIn('idp_subject_id', $idpSubjectIds)->exists()) {
+                            $query->whereIn('idp_subject_id', $idpSubjectIds);
+                        }
+                    })
+                    ->helperText('Otomatis disinkronkan dari mata pelajaran yang Anda ajar di Web Administrasi Guru.')
                     ->required(),
 
                 Select::make('question_bank_id')
                     ->label('Paket Bank Soal')
-                    ->relationship('questionBank', 'title', function ($query) {
+                    ->relationship('questionBank', 'title', function (Builder $query): void {
                         if (auth()->user()?->isGuru()) {
                             $query->where('user_id', auth()->id());
                         }
                     })
                     ->required(),
 
-
                 Select::make('exam_type')
                     ->label('Tipe Evaluasi')
                     ->options([
-                        'UTS' => 'UTS (Ujian Tengah Semester)',
-                        'UAS' => 'UAS (Ujian Akhir Semester)',
-                        'Kuis' => 'Kuis Harian / Penilaian Formatif',
+                        'Kuis' => 'Penilaian Harian / Kuis Formatif',
+                        'UTS' => 'UTS / STS (Sumatif Tengah Semester)',
+                        'UAS' => 'UAS / SAS (Sumatif Akhir Semester)',
                         'TryOut' => 'Try Out / Simulasi Ujian',
                     ])
-                    ->default('UTS')
+                    ->default('Kuis')
                     ->required(),
 
                 Select::make('grade')
@@ -61,7 +81,7 @@ class CbtExamForm
                 TextInput::make('duration_minutes')
                     ->label('Durasi Pengerjaan (Menit)')
                     ->numeric()
-                    ->default(90)
+                    ->default(60)
                     ->suffix('Menit')
                     ->required(),
 
@@ -95,18 +115,22 @@ class CbtExamForm
                     ->label('Status Aktif')
                     ->default(true),
 
-                // Sesi Ujian, Token, & PIN Pengawas
+                // Sesi Ujian, Filter Rombel, Token, & PIN Pengawas
                 Repeater::make('sessions')
-                    ->label('Sesi Ujian & Token Pengawas')
+                    ->label('Sesi Ujian, Target Rombel & Token Pengawas')
                     ->relationship('sessions')
                     ->schema([
                         TextInput::make('session_name')
                             ->label('Nama Sesi / Ruang')
                             ->default('Sesi Utama')
                             ->required(),
-                        TextInput::make('classroom')
-                            ->label('Khusus Kelas (Opsional)')
-                            ->placeholder('Contoh: 7A, 7B atau kosongkan jika semua'),
+                        Select::make('classroom')
+                            ->label('Khusus Rombel / Kelas (Opsional)')
+                            ->options(fn (?string $state): array => self::getTeacherClassroomOptions($state))
+                            ->searchable()
+                            ->nullable()
+                            ->placeholder('Semua Kelas pada Tingkat Ini')
+                            ->helperText('Pilih 1 kelas agar ujian harian ini hanya tampil & bisa dimasuki siswa kelas tersebut.'),
                         TextInput::make('token')
                             ->label('Token Ujian (5-6 Huruf)')
                             ->default(fn () => strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 5)))
@@ -123,5 +147,47 @@ class CbtExamForm
                     ->columns(2)
                     ->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function getTeacherClassroomOptions(?string $currentValue = null): array
+    {
+        $options = [];
+        $user = auth()->user();
+
+        if ($user && $user->isGuru()) {
+            $rows = CbtTeacherClassroom::query()
+                ->where('user_id', $user->id)
+                ->orderBy('grade')
+                ->orderBy('classroom')
+                ->get(['classroom', 'subject_name']);
+
+            foreach ($rows as $row) {
+                $cls = trim((string) $row->classroom);
+                if ($cls === '') {
+                    continue;
+                }
+                $label = $row->subject_name ? "{$cls} ({$row->subject_name})" : $cls;
+                $options[$cls] = $label;
+            }
+        }
+
+        if ($options === []) {
+            $options = CbtStudent::query()
+                ->where('is_active', true)
+                ->orderBy('grade')
+                ->orderBy('classroom')
+                ->pluck('classroom', 'classroom')
+                ->unique()
+                ->all();
+        }
+
+        if ($currentValue !== null && trim($currentValue) !== '' && ! array_key_exists($currentValue, $options)) {
+            $options[$currentValue] = $currentValue;
+        }
+
+        return $options;
     }
 }

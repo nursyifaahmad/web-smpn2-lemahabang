@@ -84,7 +84,11 @@ class CbtStudentAttemptsTable
             ->filters([
                 SelectFilter::make('exam_id')
                     ->label('Pilih Ujian')
-                    ->relationship('exam', 'title'),
+                    ->relationship('exam', 'title', function (\Illuminate\Database\Eloquent\Builder $query): void {
+                        if (auth()->user()?->isGuru()) {
+                            $query->whereHas('questionBank', fn ($q) => $q->where('user_id', auth()->id()));
+                        }
+                    }),
 
                 SelectFilter::make('status')
                     ->label('Filter Status')

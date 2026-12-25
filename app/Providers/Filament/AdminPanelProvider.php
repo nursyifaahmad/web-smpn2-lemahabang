@@ -47,7 +47,19 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<script src="' . asset('vendor/tinymce/tinymce.min.js') . '"></script>'
             )
-            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->resources([
+                \App\Filament\Resources\AcademicMaterials\AcademicMaterialResource::class,
+                \App\Filament\Resources\Achievements\AchievementResource::class,
+                \App\Filament\Resources\Extracurriculars\ExtracurricularResource::class,
+                \App\Filament\Resources\Facilities\FacilityResource::class,
+                \App\Filament\Resources\Galleries\GalleryResource::class,
+                \App\Filament\Resources\Headmasters\HeadmasterResource::class,
+                \App\Filament\Resources\Posts\PostResource::class,
+                \App\Filament\Resources\SchoolProfiles\SchoolProfileResource::class,
+                \App\Filament\Resources\SpmbInfos\SpmbInfoResource::class,
+                \App\Filament\Resources\TeacherStaff\TeacherStaffResource::class,
+                \App\Filament\Resources\Users\UserResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,

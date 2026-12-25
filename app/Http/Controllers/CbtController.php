@@ -31,19 +31,25 @@ class CbtController extends Controller
     }
 
     /**
-     * Proses Login Siswa
+     * Proses Login Siswa (Cukup NIS atau NISN — akses soal dilindungi Token Ujian Guru)
      */
     public function authenticate(Request $request): RedirectResponse
     {
         $request->validate([
-            'nisn' => 'required|string',
-            'password' => 'required|string',
+            'nisn' => 'required|string|max:40',
+        ], [
+            'nisn.required' => 'Masukkan NIS atau NISN Anda terlebih dahulu.',
         ]);
 
-        $student = CbtStudent::where('nisn', $request->nisn)->first();
+        $lookup = CbtStudent::findActiveByNisInput((string) $request->input('nisn'));
 
-        if (! $student || ! Hash::check($request->password, $student->password)) {
-            return back()->withInput()->with('error', 'NISN atau Password tidak sesuai. Silakan hubungi proktor/pengawas ruang.');
+        if ($lookup['status'] === 'ambiguous') {
+            return back()->withInput()->with('error', 'Data NIS/NISN terdeteksi ganda. Silakan hubungi Guru pengampu untuk merapikan data siswa di Web Administrasi Guru.');
+        }
+
+        $student = $lookup['student'];
+        if ($lookup['status'] !== 'matched' || ! $student) {
+            return back()->withInput()->with('error', 'NIS atau NISN tidak ditemukan pada daftar siswa aktif. Periksa kembali angka Anda atau hubungi Guru pengampu.');
         }
 
         session([
@@ -59,7 +65,7 @@ class CbtController extends Controller
     }
 
     /**
-     * Dashboard Siswa: Menampilkan Daftar Ujian yang Tersedia
+     * Dashboard Siswa: Menampilkan Daftar Ujian yang Tersedia Sesuai Tingkat & Rombel
      */
     public function dashboard(): View|RedirectResponse
     {
@@ -70,7 +76,13 @@ class CbtController extends Controller
 
         // Ambil ujian aktif untuk jenjang kelas siswa atau Semua Kelas
         $now = now();
-        $exams = CbtExam::with(['subject', 'questionBank'])
+        $studentClassKey = CbtStudent::normalizeClassroomKey($student->classroom);
+
+        $exams = CbtExam::with([
+            'subject',
+            'questionBank',
+            'sessions' => fn ($q) => $q->where('is_active', true),
+        ])
             ->where('is_active', true)
             ->where(function ($q) use ($student) {
                 $q->where('grade', $student->grade)
@@ -78,7 +90,22 @@ class CbtController extends Controller
             })
             ->where('start_time', '<=', $now)
             ->where('end_time', '>=', $now)
-            ->get();
+            ->get()
+            ->filter(function (CbtExam $exam) use ($studentClassKey): bool {
+                $activeSessions = $exam->sessions;
+                if ($activeSessions->isEmpty()) {
+                    return true;
+                }
+
+                // Jika semua sesi kosong classroom-nya, terbuka untuk semua kelas di tingkat tersebut.
+                // Jika ada sesi dengan filter classroom, siswa wajib cocok dengan minimal 1 sesi terbuka / kelasnya.
+                return $activeSessions->contains(function (CbtExamSession $session) use ($studentClassKey): bool {
+                    $sessionClassKey = CbtStudent::normalizeClassroomKey($session->classroom);
+
+                    return $sessionClassKey === '' || $sessionClassKey === $studentClassKey;
+                });
+            })
+            ->values();
 
         // Ambil riwayat attempt siswa
         $attempts = CbtStudentAttempt::where('student_id', $student->id)
@@ -105,16 +132,32 @@ class CbtController extends Controller
         $inputToken = strtoupper(trim($request->token));
 
         // Cari sesi yang aktif dengan token ini
-        $session = CbtExamSession::where('exam_id', $exam->id)
+        $matchingSessions = CbtExamSession::where('exam_id', $exam->id)
             ->where('is_active', true)
             ->where('token', $inputToken)
-            ->first();
+            ->get();
 
-        if (! $session) {
+        if ($matchingSessions->isEmpty()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token ujian tidak valid atau belum dirilis oleh pengawas ruang!',
+                'message' => 'Token ujian tidak valid atau belum dirilis oleh guru pengampu!',
             ], 422);
+        }
+
+        $studentClassKey = CbtStudent::normalizeClassroomKey($student->classroom);
+        $session = $matchingSessions->first(function (CbtExamSession $item) use ($studentClassKey): bool {
+            $sessionClassKey = CbtStudent::normalizeClassroomKey($item->classroom);
+
+            return $sessionClassKey === '' || $sessionClassKey === $studentClassKey;
+        });
+
+        if (! $session) {
+            $allowedClasses = $matchingSessions->pluck('classroom')->filter()->unique()->implode(', ');
+
+            return response()->json([
+                'success' => false,
+                'message' => "Token ujian ini khusus untuk kelas {$allowedClasses}, bukan kelas Anda ({$student->classroom}).",
+            ], 403);
         }
 
         // Cari atau buat Student Attempt
@@ -485,7 +528,10 @@ class CbtController extends Controller
             return null;
         }
 
-        return CbtStudent::find($studentId);
+        return CbtStudent::query()
+            ->where('id', $studentId)
+            ->where('is_active', true)
+            ->first();
     }
 
     /**

@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-md mx-auto px-4 py-8 sm:py-12">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8">
-        
+
         <!-- Header & Logo -->
         <div class="text-center mb-6">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 mb-3 shadow-inner">
@@ -15,7 +15,7 @@
                 </svg>
             </div>
             <h2 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Portal Ujian Siswa</h2>
-            <p class="text-xs text-slate-500 mt-1">UTS & UAS Berbasis Komputer & Smartphone</p>
+            <p class="text-xs text-slate-500 mt-1">Penilaian Harian &amp; Ujian Berbasis Komputer / Smartphone</p>
         </div>
 
         @if(session('error'))
@@ -27,47 +27,34 @@
             </div>
         @endif
 
-        <!-- Form Login -->
+        <!-- Form Login (NIS / NISN saja; masuk lembar soal dikunci Token Ujian Guru) -->
         <form action="{{ route('cbt.login.post') }}" method="POST" class="space-y-4">
             @csrf
 
             <div>
                 <label for="nisn" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Nomor Induk Siswa Nasional (NISN)
+                    NIS atau NISN Siswa
                 </label>
                 <div class="relative">
-                    <input 
-                        type="text" 
-                        name="nisn" 
-                        id="nisn" 
-                        inputmode="numeric" 
-                        value="{{ old('nisn') }}" 
-                        placeholder="Contoh: 0081234001" 
-                        required 
+                    <input
+                        type="text"
+                        name="nisn"
+                        id="nisn"
+                        inputmode="numeric"
+                        value="{{ old('nisn') }}"
+                        placeholder="Contoh: 0091234567"
+                        required
                         autofocus
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm transition"
                     >
                 </div>
+                <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                    Masuk cukup menggunakan <strong>NIS atau NISN</strong> Anda. Akses soal tetap dilindungi <strong>Token Ujian</strong> yang dibagikan Guru di kelas.
+                </p>
             </div>
 
-            <div>
-                <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Password / PIN Siswa
-                </label>
-                <div class="relative">
-                    <input 
-                        type="password" 
-                        name="password" 
-                        id="password" 
-                        placeholder="Masukkan password Anda" 
-                        required 
-                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm transition"
-                    >
-                </div>
-            </div>
-
-            <button 
-                type="submit" 
+            <button
+                type="submit"
                 class="w-full py-3.5 px-4 bg-gradient-to-r from-blue-700 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white font-bold rounded-xl text-sm shadow-md hover:shadow-lg transition duration-200 transform active:scale-[0.99] flex items-center justify-center space-x-2"
             >
                 <span>Masuk ke Ruang Ujian</span>
@@ -88,7 +75,7 @@
             <ul class="text-[11px] text-slate-500 space-y-1.5 leading-relaxed">
                 <li>• <strong>Pengguna iPhone:</strong> Aktifkan <em>Akses Terpandu</em> (tekan tombol power 3x) setelah masuk agar notifikasi WhatsApp terblokir.</li>
                 <li>• <strong>Pengguna Android:</strong> Disarankan membuka melalui aplikasi <em>Exambro</em> resmi sekolah.</li>
-                <li>• <strong>Perhatian:</strong> Sistem mencatat setiap perpindahan tab / aplikasi. Melebihi 3x pelanggaran akan mengunci ujian Anda!</li>
+                <li>• <strong>Perhatian:</strong> Sistem mencatat setiap perpindahan tab / aplikasi. Melebihi batas pelanggaran akan mengunci ujian Anda!</li>
             </ul>
         </div>
     </div>

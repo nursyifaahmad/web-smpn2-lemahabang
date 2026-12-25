@@ -12,6 +12,19 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.6.0] — 2026-12-25
+
+Penambahan fitur minor & restrukturisasi modul CBT (*backward-compatible*): **CBT Harian Mandiri Khusus Guru & Sinkronisasi Otomatis Data Siswa/Mapel dari Web Administrasi Guru (JurnalGuru)**.
+
+### Fitur Baru & Perubahan
+- **Penghapusan Total Menu CBT dari Portal Admin (`AdminPanelProvider`, 5 CBT Resources)**: Menghapus seluruh 5 menu `CBT & Evaluasi Siswa` dari sidebar dan routing `/admin` sehingga pengelolaan CBT dilakukan sepenuhnya secara mandiri oleh masing-masing guru di Portal Guru (`/guru`).
+- **Sinkronisasi Roster Murid, Rombel & Mapel dari JurnalGuru (`CbtRosterSyncService`, migrasi `2026_12_25_180000_add_idp_sync_columns_to_cbt_tables`, `CbtTeacherClassroom`)**: Menarik otomatis kelas ajar, mata pelajaran, dan daftar siswa aktif per guru melalui *back-channel API* bertanda tangan HMAC-SHA256 (`POST /sso/teacher-roster`) saat guru login SSO maupun melalui tombol 1-klik **Sinkron dari Administrasi Guru** pada menu **`Data Siswa Kelas Saya`** (mode *Read-Only*, tanpa input ulang data murid maupun menu `Mata Pelajaran CBT` terpisah).
+- **Isolasi Kelas Guru & Filter Jadwal Harian per Rombel (`CbtStudentResource`, `CbtExamForm`, `CbtStudentAttemptsTable`, `CbtController`)**: Setiap guru hanya melihat siswa dari rombel yang diajarnya dan dapat memilih target rombel spesifik di setiap sesi ujian sehingga jadwal ulangan harian tidak serentak antar kelas terisolasi dengan aman.
+- **Login Siswa CBT Ringkas — Opsi B (`resources/views/cbt/login.blade.php`, `CbtController`, `routes/web.php`)**: Siswa masuk `/cbt` cukup menggunakan **NIS atau NISN** (toleran format gabungan `"NIS / NISN"` dari JurnalGuru & dibatasi `throttle:30,1`), sementara akses masuk soal tetap dikunci oleh **Token Ujian** dan filter rombel dari guru pengampu.
+- **Sinkronisasi Buku Panduan (`docs/GUIDEBOOK_PORTAL_ADMIN.*`, `docs/GUIDEBOOK_PORTAL_GURU.*`)**: Memperbarui dokumentasi Admin dan Guru agar selaras dengan alur CBT harian mandiri & sinkronisasi otomatis dari JurnalGuru.
+
+---
+
 ## [v1.5.4] — 2026-12-25
 
 Pembaruan *patch* penyederhanaan dropdown **Menu Profil** pada Portal Guru & penghapusan duplikasi pengalih tema di dropdown:

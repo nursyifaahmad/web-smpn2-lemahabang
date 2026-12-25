@@ -9,6 +9,7 @@ use App\Filament\Resources\CbtQuestionBanks\Schemas\CbtQuestionBankForm;
 use App\Filament\Resources\CbtQuestionBanks\Tables\CbtQuestionBanksTable;
 use App\Models\CbtQuestionBank;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -32,6 +33,12 @@ class CbtQuestionBankResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isGuru()
+            && Filament::getCurrentPanel()?->getId() === 'guru';
+    }
 
     public static function getEloquentQuery(): Builder
     {

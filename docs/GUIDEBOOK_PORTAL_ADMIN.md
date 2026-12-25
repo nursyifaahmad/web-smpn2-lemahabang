@@ -115,23 +115,13 @@ Admin dapat memantau, menambah, menyunting, maupun menonaktifkan publikasi mater
 
 ---
 
-## Bab 5: CBT & Evaluasi Siswa (`/cbt`)
+## Bab 5: CBT Harian Mandiri (Dikelola Khusus oleh Guru di `/guru`)
 
-Portal CBT siswa dapat diakses langsung melalui **`[URL Website]/cbt`**. Ikuti urutan persiapan berikut agar pelaksanaan ujian berjalan lancar:
-
-### Urutan Persiapan CBT (5 Langkah)
-1. **`Mata Pelajaran CBT`:** Pastikan daftar mata pelajaran ujian sudah terdaftar lengkap.
-2. **`Data Siswa CBT`:** Masukkan data peserta ujian berupa **NISN** (unik, digunakan siswa untuk login), **Nama Lengkap**, **Tingkat Kelas (`VII/VIII/IX`)**, **Rombel (`7A`, `8B`, dst.)**, **Lokasi Ruang Ujian**, dan **Password / PIN Login** (mis. `123456`).
-3. **`Bank & Butir Soal`:**
-   - Buat paket Bank Soal (Judul, Guru Pembuat, Mapel, Tingkat Kelas).
-   - Susun daftar butir soal bertipe **Pilihan Ganda (A–E dengan kunci jawaban benar & bobot poin)** maupun **Uraian / Esai**, lengkap dengan unggahan gambar/bagan soal bila perlu.
-4. **`Jadwal & Sesi Ujian`:**
-   - Hubungkan ujian ke **Paket Bank Soal**, pilih **Tipe Evaluasi** (`UTS`, `UAS`, `Kuis`, `TryOut`), **Tingkat Kelas**, **Durasi (Menit)**, **Waktu Mulai & Selesai**, **Batas Maksimal Pelanggaran Layar** (default `3 Kali`), serta opsi **Acak Urutan Soal** & **Acak Urutan Pilihan**.
-   - Pada bagian **Sesi Ujian & Token Pengawas**, buat sesi lengkap dengan **Token Ujian (5–6 huruf)** untuk dibagikan saat ujian dimulai dan **PIN Buka Kunci Pengawas** (mis. `1234`).
-5. **`Monitoring & Nilai Siswa` (Live Pengawasan):**
-   - Tabel otomatis menyegarkan data setiap **5 detik** (*auto-refresh*).
-   - Pantau status peserta: **`Belum Mulai`**, **`Mengerjakan`**, **`TERKUNCI`** (jika siswa keluar tab/layar melebihi batas pelanggaran), dan **`Selesai`** (nilai otomatis terhitung untuk Pilihan Ganda).
-   - Klik **`Buka Kunci`** untuk mengizinkan siswa yang terkunci melanjutkan ujian, atau **`Reset Sesi`** bila siswa mengalami kendala perangkat fatal dan harus mengulang dari awal.
+Mulai **`v1.6.0`**, fitur CBT difungsikan sebagai **Penilaian Harian / Ujian Mandiri masing-masing guru** dengan jadwal tidak serentak. Oleh karena itu:
+- Seluruh menu **`CBT & Evaluasi Siswa`** telah **dihapus dari Portal Admin (`/admin`)** agar dasbor Admin fokus pada profil, konten publik, SPMB, akun admin, dan pemeliharaan sistem.
+- Setiap guru mengelola **Bank & Butir Soal**, **Jadwal & Sesi Ujian** (termasuk target rombel spesifik), serta **Monitoring & Nilai Siswa** secara mandiri melalui **Portal Guru (`/guru`)**.
+- **Data Siswa Kelas & Mata Pelajaran** tidak perlu diinput ulang — keduanya **disinkronkan otomatis** dari **Web Administrasi Guru (JurnalGuru)** saat guru login SSO atau lewat tombol 1-klik **`Sinkron dari Administrasi Guru`**.
+- Tugas Admin hanya memastikan **Master Rombel, Data Murid (termasuk NIS/NISN), Mata Pelajaran, dan Kelas Ajar Guru** di **Web Administrasi Guru** selalu mutakhir.
 
 ---
 

@@ -66,7 +66,9 @@ use App\Http\Controllers\CbtController;
 
 Route::prefix('cbt')->name('cbt.')->group(function () {
     Route::get('/', [CbtController::class, 'login'])->name('login');
-    Route::post('/login', [CbtController::class, 'authenticate'])->name('login.post');
+    Route::post('/login', [CbtController::class, 'authenticate'])
+        ->middleware('throttle:30,1')
+        ->name('login.post');
     Route::get('/logout', [CbtController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [CbtController::class, 'dashboard'])->name('dashboard');

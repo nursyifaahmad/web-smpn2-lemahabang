@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CbtRosterSyncService;
 use App\Services\SsoSignatureService;
 use App\Services\SsoUserSyncService;
 use Filament\Notifications\Notification;
@@ -17,7 +18,8 @@ class SsoController extends Controller
 {
     public function __construct(
         private readonly SsoSignatureService $signatures,
-        private readonly SsoUserSyncService $userSync
+        private readonly SsoUserSyncService $userSync,
+        private readonly CbtRosterSyncService $rosterSync
     ) {}
 
     public function login(Request $request): RedirectResponse
@@ -156,6 +158,8 @@ class SsoController extends Controller
         $request->session()->regenerate();
         $request->session()->put('auth_via_sso', true);
         $request->session()->put('sso_idp_session_active', true);
+
+        $this->rosterSync->syncForTeacherSafely($user);
 
         return redirect('/guru');
     }

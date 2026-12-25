@@ -28,10 +28,11 @@
 
 1. **Masuk (1 Akun SSO Guru)** → Klik **`Portal Guru`** di beranda → **`Login Portal Web Utama`** → ketik **Email atau NIP** & kata sandi JurnalGuru.
 2. **Bagikan Materi Belajar** → Menu **`Materi & Modul Ajar (PDF)`** → tulis materi dengan TinyMCE / unggah PDF (maks. 30 MB) → tampil otomatis di `/akademik`.
-3. **Susun Bank Soal** → Menu **`Bank & Butir Soal`** → buat paket soal Pilihan Ganda / Esai milik Anda sendiri.
-4. **Jadwalkan Ujian CBT** → Menu **`Jadwal & Sesi Ujian`** → atur waktu, durasi, acak soal, **Token Ujian**, & **PIN Pengawas**.
-5. **Awasi Live & Cek Nilai** → Menu **`Monitoring & Nilai Siswa`** → pantau real-time tiap 5 detik, gunakan **`Buka Kunci`** bila siswa ter-lock, & lihat nilai otomatis.
-6. **Pindah ke JurnalGuru 1 Klik** → Klik **Menu Profil** di pojok kanan atas → klik **`Web Administrasi Guru (SSO)`** untuk langsung masuk ke JurnalGuru tanpa login ulang.
+3. **Sinkronkan Data Siswa & Mapel Otomatis** → Menu **`Data Siswa Kelas Saya`** otomatis menarik daftar murid & mata pelajaran dari kelas yang Anda ajar di **Web Administrasi Guru** saat login SSO (klik **`Sinkron dari Administrasi Guru`** kapan saja ada murid baru/pindah).
+4. **Susun Bank Soal** → Menu **`Bank & Butir Soal`** → buat paket soal Pilihan Ganda / Esai milik Anda sendiri.
+5. **Jadwalkan Ujian Harian / CBT** → Menu **`Jadwal & Sesi Ujian`** → pilih **Rombel / Kelas target** dari kelas ajar Anda (bisa berbeda jadwal tiap kelas), atur waktu, durasi, acak soal, **Token Ujian**, & **PIN Pengawas**. Siswa masuk `/cbt` cukup memakai **NIS/NISN** lalu mengetik **Token Ujian**.
+6. **Awasi Live & Cek Nilai** → Menu **`Monitoring & Nilai Siswa`** → pantau real-time tiap 5 detik, gunakan **`Buka Kunci`** bila siswa ter-lock, & lihat nilai otomatis.
+7. **Pindah ke JurnalGuru 1 Klik** → Klik **Menu Profil** di pojok kanan atas → klik **`Administrasi Guru (SSO)`** untuk langsung masuk ke JurnalGuru tanpa login ulang.
 
 ---
 

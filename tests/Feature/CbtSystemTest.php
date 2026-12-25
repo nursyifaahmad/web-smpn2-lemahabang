@@ -2,14 +2,27 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\CbtExams\CbtExamResource;
+use App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource;
+use App\Filament\Resources\CbtStudentAttempts\CbtStudentAttemptResource;
+use App\Filament\Resources\CbtStudents\CbtStudentResource;
+use App\Filament\Resources\CbtSubjects\CbtSubjectResource;
 use App\Models\CbtExam;
 use App\Models\CbtExamSession;
 use App\Models\CbtQuestion;
+use App\Models\CbtQuestionBank;
 use App\Models\CbtStudent;
-use App\Models\CbtStudentAnswer;
 use App\Models\CbtStudentAttempt;
-use Database\Seeders\CbtDemoSeeder;
+use App\Models\CbtSubject;
+use App\Models\CbtTeacherClassroom;
+use App\Models\User;
+use App\Services\CbtRosterSyncService;
+use App\Services\SsoSignatureService;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\Request as HttpClientRequest;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CbtSystemTest extends TestCase
@@ -23,30 +36,69 @@ class CbtSystemTest extends TestCase
         CbtStudentAttempt::whereIn('student_id', $studentIds)->delete();
     }
 
-
-
     /**
-     * Test Siswa Login ke Portal CBT
+     * Test Siswa Login ke Portal CBT cukup memakai NIS / NISN (Opsi B — tanpa password)
      */
-    public function test_student_can_login_with_valid_nisn_and_password(): void
+    public function test_student_can_login_with_valid_nisn_without_password(): void
     {
+        $this->get(route('cbt.login'))
+            ->assertStatus(200)
+            ->assertSee('NIS atau NISN Siswa')
+            ->assertDontSee('name="password"', false);
+
         $response = $this->post(route('cbt.login.post'), [
             'nisn' => '0081234001',
-            'password' => '123456',
         ]);
 
         $response->assertRedirect(route('cbt.dashboard'));
         $this->assertEquals('0081234001', session('cbt_student_nisn'));
-    }
 
-    public function test_student_login_fails_with_invalid_credentials(): void
-    {
-        $response = $this->post(route('cbt.login.post'), [
-            'nisn' => '0081234001',
-            'password' => 'wrongpassword',
+        // Mendukung login memakai potongan NIS dari format gabungan "NIS / NISN" JurnalGuru
+        $combinedStudent = CbtStudent::create([
+            'idp_student_id' => 991001,
+            'idp_school_class_id' => 9910,
+            'nisn' => '0095551122',
+            'raw_nis_nisn' => '262707099 / 0095551122',
+            'name' => 'Siswa Format Gabungan',
+            'grade' => 'VII',
+            'classroom' => 'VII-A',
+            'exam_room' => 'Kelas VII-A',
+            'is_active' => true,
+            'password' => Hash::make('unused-random'),
         ]);
 
+        $this->get(route('cbt.logout'));
+        $nisLogin = $this->post(route('cbt.login.post'), [
+            'nisn' => '262707099',
+        ]);
+        $nisLogin->assertRedirect(route('cbt.dashboard'));
+        $this->assertEquals($combinedStudent->id, session('cbt_student_id'));
+    }
+
+    public function test_student_login_fails_for_unknown_or_inactive_nisn(): void
+    {
+        // 1. NISN tidak terdaftar ditolak
+        $response = $this->post(route('cbt.login.post'), [
+            'nisn' => '9999999999',
+        ]);
         $response->assertSessionHas('error');
+
+        // 2. Siswa nonaktif (keluar/pindah dari JurnalGuru) ditolak
+        $inactive = CbtStudent::create([
+            'idp_student_id' => 991002,
+            'nisn' => '0095559999',
+            'name' => 'Siswa Nonaktif',
+            'grade' => 'VII',
+            'classroom' => 'VII-A',
+            'exam_room' => 'Kelas VII-A',
+            'is_active' => false,
+            'password' => Hash::make('unused'),
+        ]);
+
+        $inactiveResponse = $this->post(route('cbt.login.post'), [
+            'nisn' => $inactive->nisn,
+        ]);
+        $inactiveResponse->assertSessionHas('error');
     }
 
     /**
@@ -81,6 +133,88 @@ class CbtSystemTest extends TestCase
             'exam_id' => $exam->id,
             'status' => 'in_progress',
         ]);
+    }
+
+    /**
+     * Test Isolasi Jadwal Ujian Harian Tidak Serentak per Rombel / Kelas
+     */
+    public function test_daily_exam_session_classroom_filter_isolates_non_simultaneous_exams(): void
+    {
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'INF-TEST'],
+            ['name' => 'Informatika Uji']
+        );
+        $guru = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.daily.' . uniqid() . '@example.com',
+        ]);
+        $bank = CbtQuestionBank::create([
+            'subject_id' => $subject->id,
+            'user_id' => $guru->id,
+            'title' => 'Bank Soal PH Informatika',
+            'grade' => 'VII',
+        ]);
+        $exam = CbtExam::create([
+            'subject_id' => $subject->id,
+            'question_bank_id' => $bank->id,
+            'title' => 'PH 1 Khusus Kelas VII-A',
+            'exam_type' => 'Kuis',
+            'grade' => 'VII',
+            'duration_minutes' => 45,
+            'start_time' => now()->subMinutes(10),
+            'end_time' => now()->addHour(),
+            'is_active' => true,
+        ]);
+        CbtExamSession::create([
+            'exam_id' => $exam->id,
+            'session_name' => 'Sesi VII-A',
+            'classroom' => 'VII-A',
+            'token' => 'PH7A1',
+            'supervisor_pin' => '1234',
+            'is_active' => true,
+        ]);
+
+        $student7A = CbtStudent::create([
+            'nisn' => '0097770001',
+            'name' => 'Murid VII-A',
+            'grade' => 'VII',
+            'classroom' => '7A', // Uji normalisasi "7A" cocok dengan "VII-A"
+            'exam_room' => 'Kelas VII-A',
+            'is_active' => true,
+            'password' => Hash::make('unused'),
+        ]);
+
+        $student7B = CbtStudent::create([
+            'nisn' => '0097770002',
+            'name' => 'Murid VII-B',
+            'grade' => 'VII',
+            'classroom' => 'VII-B',
+            'exam_room' => 'Kelas VII-B',
+            'is_active' => true,
+            'password' => Hash::make('unused'),
+        ]);
+
+        // Siswa VII-A melihat ujiannya dan boleh masuk memakai token PH7A1
+        $this->withSession(['cbt_student_id' => $student7A->id])
+            ->get(route('cbt.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('PH 1 Khusus Kelas VII-A');
+
+        $this->withSession(['cbt_student_id' => $student7A->id])
+            ->postJson(route('cbt.verify-token', $exam->id), ['token' => 'PH7A1'])
+            ->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        // Siswa VII-B TIDAK melihat ujian VII-A dan ditolak 403 bila mencoba memasukkan token VII-A
+        $this->withSession(['cbt_student_id' => $student7B->id])
+            ->get(route('cbt.dashboard'))
+            ->assertStatus(200)
+            ->assertDontSee('PH 1 Khusus Kelas VII-A');
+
+        $this->withSession(['cbt_student_id' => $student7B->id])
+            ->postJson(route('cbt.verify-token', $exam->id), ['token' => 'PH7A1'])
+            ->assertStatus(403)
+            ->assertJson(['success' => false]);
     }
 
     /**
@@ -183,7 +317,7 @@ class CbtSystemTest extends TestCase
         $this->withSession(['cbt_student_id' => $student->id])
             ->postJson(route('cbt.verify-token', $exam->id), ['token' => 'IPA7A']);
 
-        // Jawab semua 5 soal dengan benar
+        // Jawab semua soal dengan benar
         $questions = CbtQuestion::where('question_bank_id', $exam->question_bank_id)->get();
 
         foreach ($questions as $q) {
@@ -207,31 +341,180 @@ class CbtSystemTest extends TestCase
     }
 
     /**
+     * Test Portal Admin Tidak Memiliki Menu CBT, dan Portal Guru Mengelola CBT Mandiri
+     */
+    public function test_admin_panel_excludes_all_cbt_resources_and_guru_panel_owns_cbt(): void
+    {
+        $adminPanel = Filament::getPanel('admin');
+        $adminResources = $adminPanel->getResources();
+
+        $this->assertNotContains(CbtExamResource::class, $adminResources);
+        $this->assertNotContains(CbtQuestionBankResource::class, $adminResources);
+        $this->assertNotContains(CbtStudentAttemptResource::class, $adminResources);
+        $this->assertNotContains(CbtStudentResource::class, $adminResources);
+        $this->assertNotContains(CbtSubjectResource::class, $adminResources);
+
+        $guruPanel = Filament::getPanel('guru');
+        $guruResources = $guruPanel->getResources();
+
+        $this->assertContains(CbtExamResource::class, $guruResources);
+        $this->assertContains(CbtQuestionBankResource::class, $guruResources);
+        $this->assertContains(CbtStudentAttemptResource::class, $guruResources);
+        $this->assertContains(CbtStudentResource::class, $guruResources);
+        $this->assertNotContains(CbtSubjectResource::class, $guruResources);
+
+        // Admin tidak melihat grup menu CBT pada dasbor /admin
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertDontSee('CBT &amp; Evaluasi Siswa', false)
+            ->assertDontSee('Mata Pelajaran CBT')
+            ->assertDontSee('Data Siswa CBT');
+    }
+
+    /**
+     * Test Sinkronisasi Roster (Kelas, Mapel, Siswa) dari Web Administrasi Guru & Isolasi per Guru
+     */
+    public function test_roster_sync_from_idp_populates_and_isolates_students_per_teacher(): void
+    {
+        $secret = 'cbt-roster-sync-secret-testing-key-smpn2-lemahabang-64chars';
+        config([
+            'sso.enabled' => true,
+            'sso.idp_url' => 'https://jurnalguru.an.my.id',
+            'sso.client_id' => 'web_utama',
+            'sso.shared_secret' => $secret,
+            'sso.verify_ssl' => false,
+        ]);
+
+        $signatures = app(SsoSignatureService::class);
+
+        $guruA = User::factory()->create([
+            'role' => 'guru',
+            'sso_user_id' => 501,
+            'email' => 'guruA.sync.' . uniqid() . '@example.com',
+        ]);
+
+        $guruB = User::factory()->create([
+            'role' => 'guru',
+            'sso_user_id' => 502,
+            'email' => 'guruB.sync.' . uniqid() . '@example.com',
+        ]);
+
+        Http::fake([
+            'https://jurnalguru.an.my.id/sso/teacher-roster' => function (HttpClientRequest $request) use ($signatures, $secret) {
+                $ts = $request->header('X-SSO-Timestamp')[0] ?? null;
+                $sig = $request->header('X-SSO-Signature')[0] ?? null;
+                $raw = $request->body();
+
+                if (! $signatures->verify($raw, $ts, $sig, $secret, 60)) {
+                    return Http::response(['error' => 'invalid_signature'], 401);
+                }
+
+                $decoded = json_decode($raw, true);
+                if (($decoded['sso_user_id'] ?? 0) === 501) {
+                    return Http::response([
+                        'academic_year' => ['id' => 1, 'label' => 'TA 2026/2027 - Semester Ganjil'],
+                        'subjects' => [
+                            ['idp_subject_id' => 8801, 'code' => 'INF-JG', 'name' => 'Informatika JurnalGuru'],
+                        ],
+                        'classrooms' => [
+                            ['idp_school_class_id' => 701, 'grade' => 'VII', 'classroom' => 'VII-A', 'idp_subject_id' => 8801, 'subject_name' => 'Informatika JurnalGuru'],
+                        ],
+                        'students' => [
+                            ['idp_student_id' => 9101, 'idp_school_class_id' => 701, 'nis_nisn' => '262707101 / 0099101001', 'full_name' => 'Ahmad Siswa 7A', 'grade' => 'VII', 'classroom' => 'VII-A', 'order_number' => 1, 'gender' => 'L'],
+                            ['idp_student_id' => 9102, 'idp_school_class_id' => 701, 'nis_nisn' => '', 'full_name' => 'Siswa Tanpa NISN', 'grade' => 'VII', 'classroom' => 'VII-A', 'order_number' => 2, 'gender' => 'P'],
+                        ],
+                    ], 200);
+                }
+
+                return Http::response([
+                    'academic_year' => ['id' => 1, 'label' => 'TA 2026/2027 - Semester Ganjil'],
+                    'subjects' => [
+                        ['idp_subject_id' => 8802, 'code' => 'IPS-JG', 'name' => 'IPS JurnalGuru'],
+                    ],
+                    'classrooms' => [
+                        ['idp_school_class_id' => 702, 'grade' => 'VIII', 'classroom' => 'VIII-C', 'idp_subject_id' => 8802, 'subject_name' => 'IPS JurnalGuru'],
+                    ],
+                    'students' => [
+                        ['idp_student_id' => 9201, 'idp_school_class_id' => 702, 'nis_nisn' => '0089201001', 'full_name' => 'Siti Siswa 8C', 'grade' => 'VIII', 'classroom' => 'VIII-C', 'order_number' => 1, 'gender' => 'P'],
+                    ],
+                ], 200);
+            },
+        ]);
+
+        $syncService = app(CbtRosterSyncService::class);
+        $summaryA = $syncService->syncForTeacher($guruA);
+        $summaryB = $syncService->syncForTeacher($guruB);
+
+        $this->assertSame(1, $summaryA['subjects_synced']);
+        $this->assertSame(1, $summaryA['classrooms_synced']);
+        $this->assertSame(1, $summaryA['students_synced']);
+        $this->assertSame(1, $summaryA['skipped_without_nisn']);
+        $this->assertSame(1, $summaryB['students_synced']);
+
+        $this->assertDatabaseHas('cbt_subjects', [
+            'idp_subject_id' => 8801,
+            'name' => 'Informatika JurnalGuru',
+        ]);
+        $this->assertDatabaseHas('cbt_students', [
+            'idp_student_id' => 9101,
+            'nisn' => '0099101001',
+            'raw_nis_nisn' => '262707101 / 0099101001',
+            'classroom' => 'VII-A',
+            'is_active' => true,
+        ]);
+
+        // Guru A di /guru/cbt-students hanya melihat siswa VII-A (bukan siswa VIII-C milik Guru B)
+        Filament::setCurrentPanel(Filament::getPanel('guru'));
+        $this->actingAs($guruA);
+
+        $guruAStudents = CbtStudentResource::getEloquentQuery()->pluck('idp_student_id')->all();
+        $this->assertContains(9101, $guruAStudents);
+        $this->assertNotContains(9201, $guruAStudents);
+
+        $this->get('/guru/cbt-students')
+            ->assertStatus(200)
+            ->assertSee('Data Siswa Kelas Saya')
+            ->assertSee('Sinkron dari Administrasi Guru')
+            ->assertSee('Ahmad Siswa 7A')
+            ->assertDontSee('Siti Siswa 8C');
+
+        // Read-only: Guru tidak bisa create/edit/delete manual data siswa CBT
+        $studentA = CbtStudent::where('idp_student_id', 9101)->first();
+        $this->assertFalse(CbtStudentResource::canCreate());
+        $this->assertFalse(CbtStudentResource::canEdit($studentA));
+        $this->assertFalse(CbtStudentResource::canDelete($studentA));
+    }
+
+    /**
      * Test Setiap Guru Hanya Bisa Mengakses Bank Soal Miliknya Sendiri di Panel
      */
     public function test_guru_can_only_see_their_own_question_banks_in_filament(): void
     {
-        $subject = \App\Models\CbtSubject::first();
+        $subject = CbtSubject::first();
 
         // 1. Buat Guru A dan Guru B
-        $guruA = \App\Models\User::factory()->create([
+        $guruA = User::factory()->create([
             'role' => 'guru',
             'email' => 'guruA_' . uniqid() . '@example.com',
         ]);
-        $guruB = \App\Models\User::factory()->create([
+        $guruB = User::factory()->create([
             'role' => 'guru',
             'email' => 'guruB_' . uniqid() . '@example.com',
         ]);
 
         // 2. Buat Bank Soal A milik Guru A dan Bank Soal B milik Guru B
-        $bankA = \App\Models\CbtQuestionBank::create([
+        $bankA = CbtQuestionBank::create([
             'subject_id' => $subject->id,
             'user_id' => $guruA->id,
             'title' => 'Bank Soal Guru A',
             'grade' => 'VII',
         ]);
 
-        $bankB = \App\Models\CbtQuestionBank::create([
+        $bankB = CbtQuestionBank::create([
             'subject_id' => $subject->id,
             'user_id' => $guruB->id,
             'title' => 'Bank Soal Guru B',
@@ -240,15 +523,14 @@ class CbtSystemTest extends TestCase
 
         // 3. Login sebagai Guru A
         $this->actingAs($guruA);
-        $queryGuruA = \App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource::getEloquentQuery();
+        $queryGuruA = CbtQuestionBankResource::getEloquentQuery();
         $this->assertTrue($queryGuruA->where('id', $bankA->id)->exists());
         $this->assertFalse($queryGuruA->where('id', $bankB->id)->exists());
 
         // 4. Login sebagai Guru B
         $this->actingAs($guruB);
-        $queryGuruB = \App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource::getEloquentQuery();
+        $queryGuruB = CbtQuestionBankResource::getEloquentQuery();
         $this->assertTrue($queryGuruB->where('id', $bankB->id)->exists());
         $this->assertFalse($queryGuruB->where('id', $bankA->id)->exists());
     }
 }
-

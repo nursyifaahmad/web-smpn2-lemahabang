@@ -114,5 +114,10 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(CbtQuestionBank::class, 'user_id');
     }
+
+    public function cbtTeacherClassrooms(): HasMany
+    {
+        return $this->hasMany(CbtTeacherClassroom::class, 'user_id');
+    }
 }
 

@@ -13,6 +13,7 @@ class CbtSubject extends Model
     protected $table = 'cbt_subjects';
 
     protected $fillable = [
+        'idp_subject_id',
         'name',
         'code',
     ];

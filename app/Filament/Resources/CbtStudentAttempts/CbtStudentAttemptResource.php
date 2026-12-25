@@ -9,6 +9,7 @@ use App\Filament\Resources\CbtStudentAttempts\Schemas\CbtStudentAttemptForm;
 use App\Filament\Resources\CbtStudentAttempts\Tables\CbtStudentAttemptsTable;
 use App\Models\CbtStudentAttempt;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -30,6 +31,12 @@ class CbtStudentAttemptResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTv;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isGuru()
+            && Filament::getCurrentPanel()?->getId() === 'guru';
+    }
 
     public static function getEloquentQuery(): Builder
     {

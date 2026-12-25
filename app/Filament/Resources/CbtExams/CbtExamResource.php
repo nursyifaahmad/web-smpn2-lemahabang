@@ -9,6 +9,7 @@ use App\Filament\Resources\CbtExams\Schemas\CbtExamForm;
 use App\Filament\Resources\CbtExams\Tables\CbtExamsTable;
 use App\Models\CbtExam;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -32,6 +33,12 @@ class CbtExamResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isGuru()
+            && Filament::getCurrentPanel()?->getId() === 'guru';
+    }
 
     public static function getEloquentQuery(): Builder
     {

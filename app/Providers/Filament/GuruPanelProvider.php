@@ -67,6 +67,7 @@ class GuruPanelProvider extends PanelProvider
                 \App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource::class,
                 \App\Filament\Resources\CbtExams\CbtExamResource::class,
                 \App\Filament\Resources\CbtStudentAttempts\CbtStudentAttemptResource::class,
+                \App\Filament\Resources\CbtStudents\CbtStudentResource::class,
             ])
 
             ->widgets([

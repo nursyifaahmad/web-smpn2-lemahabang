@@ -40,7 +40,25 @@ class CbtQuestionBankForm
 
                         Select::make('subject_id')
                             ->label('Mata Pelajaran')
-                            ->relationship('subject', 'name')
+                            ->relationship('subject', 'name', function (\Illuminate\Database\Eloquent\Builder $query): void {
+                                $user = auth()->user();
+                                if (! $user || ! $user->isGuru()) {
+                                    return;
+                                }
+
+                                $idpSubjectIds = \App\Models\CbtTeacherClassroom::query()
+                                    ->where('user_id', $user->id)
+                                    ->whereNotNull('idp_subject_id')
+                                    ->pluck('idp_subject_id')
+                                    ->unique()
+                                    ->values()
+                                    ->all();
+
+                                if ($idpSubjectIds !== [] && (clone $query)->whereIn('idp_subject_id', $idpSubjectIds)->exists()) {
+                                    $query->whereIn('idp_subject_id', $idpSubjectIds);
+                                }
+                            })
+                            ->helperText('Otomatis terisi dari Web Administrasi Guru.')
                             ->required(),
 
                         Select::make('grade')
