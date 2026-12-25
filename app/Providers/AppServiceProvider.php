@@ -45,6 +45,16 @@ class AppServiceProvider extends ServiceProvider
         );
 
         FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_START,
+            fn (): string => "<script>try{if(!localStorage.getItem('smpn2_default_light_v1')){localStorage.setItem('theme','light');localStorage.setItem('smpn2_default_light_v1','1');}}catch(e){}</script>",
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::USER_MENU_BEFORE,
+            fn (): string => view('filament.components.theme-toggle')->render(),
+        );
+
+        FilamentView::registerRenderHook(
             PanelsRenderHook::FOOTER,
             fn (): string => view('filament.components.footer')->render(),
         );

@@ -12,6 +12,16 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.3.0] — 2026-12-25
+
+Penambahan fitur minor tampilan panel (*backward-compatible*): **Tema Terang (*Light Mode*) sebagai Bawaan & Tombol Pengubah Tema Cepat di Topbar Portal Admin dan Portal Guru**.
+
+### Fitur Baru
+- **Default Tema Terang (`AdminPanelProvider`, `GuruPanelProvider`)**: Menetapkan `defaultThemeMode(ThemeMode::Light)` bersama `darkMode(true)` pada Portal Admin (`/admin`) dan Portal Guru (`/guru`) sehingga tampilan bawaan selalu terang dan bersih, dilengkapi migrasi `localStorage` satu kali (`smpn2_default_light_v1`) bagi browser yang sebelumnya tersimpan tema gelap/sistem.
+- **Tombol Cepat Terang / Gelap di Topbar (`resources/views/filament/components/theme-toggle.blade.php`, `AppServiceProvider`)**: Menambahkan tombol pil 1-klik **Terang / Gelap** langsung di bilah atas sebelah profil pengguna yang tersinkronisasi penuh dengan switcher bawaan Filament 5.
+
+---
+
 ## [v1.2.5] — 2026-12-25
 
 Pembaruan *patch* perapian tata letak form **Kepala Sekolah (Masa ke Masa)** di Portal Admin:

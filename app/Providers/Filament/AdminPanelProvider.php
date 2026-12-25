@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -36,6 +37,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('assets/img/logo-xpendala.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('assets/img/logo-xpendala.png'))
+            ->darkMode(true)
+            ->defaultThemeMode(ThemeMode::Light)
             ->colors([
                 'primary' => Color::hex('#0e7490'),
             ])

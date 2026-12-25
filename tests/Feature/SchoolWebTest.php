@@ -130,8 +130,27 @@ class SchoolWebTest extends TestCase
 
     public function test_filament_admin_login_is_accessible(): void
     {
+        $adminPanel = \Filament\Facades\Filament::getPanel('admin');
+        $guruPanel = \Filament\Facades\Filament::getPanel('guru');
+
+        $this->assertSame(\Filament\Enums\ThemeMode::Light, $adminPanel->getDefaultThemeMode());
+        $this->assertTrue($adminPanel->hasDarkMode());
+        $this->assertSame(\Filament\Enums\ThemeMode::Light, $guruPanel->getDefaultThemeMode());
+        $this->assertTrue($guruPanel->hasDarkMode());
+
         $response = $this->get('/admin/login');
         $response->assertStatus(200);
+        $response->assertSee('--default-theme-mode: light;', false);
+        $response->assertSee('smpn2_default_light_v1', false);
+
+        $admin = User::where('role', 'admin')->first();
+        if ($admin) {
+            $this->actingAs($admin)
+                ->get('/admin')
+                ->assertStatus(200)
+                ->assertSee('Aktifkan Tema Terang')
+                ->assertSee('Aktifkan Tema Gelap');
+        }
     }
 
     public function test_academic_material_create_page_renders_tinyeditor(): void

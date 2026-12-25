@@ -6,6 +6,7 @@ use App\Filament\Pages\Auth\GuruSsoLogin;
 use App\Filament\Resources\AcademicMaterials\AcademicMaterialResource;
 use App\Filament\Widgets\SchoolStatsOverview;
 use Filament\Widgets\AccountWidget;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,6 +39,8 @@ class GuruPanelProvider extends PanelProvider
             ->brandLogo(asset('assets/img/logo-xpendala.png'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('assets/img/logo-xpendala.png'))
+            ->darkMode(true)
+            ->defaultThemeMode(ThemeMode::Light)
             ->colors([
                 'primary' => Color::Emerald,
             ])
