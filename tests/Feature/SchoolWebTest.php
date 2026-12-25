@@ -296,11 +296,21 @@ class SchoolWebTest extends TestCase
         $guru = User::where('role', 'guru')->first();
         $this->actingAs($guru);
 
-        // Guru can access /guru
-        $this->get('/guru')->assertStatus(200);
+        // Guru can access /guru and receives sidebar theme differentiation styles
+        $this->get('/guru')
+            ->assertStatus(200)
+            ->assertSee('id="smpn2-sidebar-theme"', false);
 
         // Guru is forbidden from /admin
         $this->get('/admin')->assertStatus(403);
+
+        // Admin can access /admin and receives sidebar theme differentiation styles
+        $this->flushSession();
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('id="smpn2-sidebar-theme"', false);
     }
 
     public function test_administrasi_guru_external_link_in_navbar(): void

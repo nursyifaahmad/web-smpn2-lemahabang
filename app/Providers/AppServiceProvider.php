@@ -50,6 +50,11 @@ class AppServiceProvider extends ServiceProvider
         );
 
         FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): string => view('filament.components.sidebar-styles')->render(),
+        );
+
+        FilamentView::registerRenderHook(
             PanelsRenderHook::USER_MENU_BEFORE,
             fn (): string => view('filament.components.theme-toggle')->render(),
         );

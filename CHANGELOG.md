@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.1] — 2026-12-25
+
+Penyesuaian UI ringan (*patch*): **Pembeda Warna Halus antara Dropdown Grup Menu & Sub-Menu pada Sidebar Portal Admin dan Portal Guru**.
+
+### Perubahan UI
+- **Gaya Sidebar Portal Admin & Guru (`resources/views/filament/components/sidebar-styles.blade.php`, `app/Providers/AppServiceProvider.php`)**:
+  - Memberikan aksen warna lembut berbasis warna tema panel (Cyan/Teal di Portal Admin, Emerald di Portal Guru) pada tombol header **Dropdown Grup Menu** (`border-left: 3px`, latar lembut, label tebal kapital ringkas, dan ikon panah berwarna tema).
+  - Menambahkan garis pemandu vertikal tipis (*connector line*) dan indentasi rapi pada daftar sub-menu di bawah setiap dropdown serta memperjelas sorotan kartu pada menu aktif — responsif penuh pada **Tema Terang** maupun **Tema Gelap**.
+
+---
+
 ## [v1.10.0] — 2026-12-25
 
 Perbaikan bug gambar soal CBT tidak tampil di layar siswa serta penambahan fitur minor (*backward-compatible*): **Perbesar Gambar (*Tap-to-Enlarge*) & Zoom In / Zoom Out di Ruang Ujian Siswa**.
