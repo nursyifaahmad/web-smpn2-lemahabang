@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.5.3] — 2026-12-25
+
+Pembaruan *patch* perbaikan tampilan tombol pengalih tema **Terang / Gelap** di bilah atas (*topbar*) Portal Admin & Portal Guru:
+
+### Perbaikan
+- **Ukuran & Tata Letak Tombol Tema Topbar (`resources/views/filament/components/theme-toggle.blade.php`)**: Mengganti binding Alpine `:style` (yang sebelumnya menimpa seluruh atribut `style` statis sehingga tombol melar/bertumpuk) menjadi kelas CSS terdedikasi (`.smpn2-theme-toggle`, `.smpn2-theme-btn`) dengan `:class`, ukuran ringkas sejajar avatar (`32px`), warna aksen adaptif Cyan (Admin) / Emerald (Guru), serta mode ikon ringkas otomatis di layar kecil.
+
+---
+
 ## [v1.5.2] — 2026-12-25
 
 Pembaruan *patch* penyesuaian letak tautan SSO **Web Administrasi Guru** di Portal Guru agar seragam dengan JurnalGuru:
