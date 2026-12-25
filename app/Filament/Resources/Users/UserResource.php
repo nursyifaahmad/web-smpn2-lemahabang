@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
@@ -39,6 +40,18 @@ class UserResource extends Resource
     public static function canCreate(): bool
     {
         return (auth()->user()?->isAdmin() ?? false) && User::canCreateMoreAdmins();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        $authUser = auth()->user();
+
+        if (! $authUser?->isAdmin() || ! ($record instanceof User)) {
+            return false;
+        }
+
+        // Akun tertaut SSO bersifat Hanya Lihat (Read-Only) di Website Utama
+        return ! $record->isSsoLinked();
     }
 
     public static function canDelete(Model $record): bool
@@ -94,6 +107,7 @@ class UserResource extends Resource
         return [
             'index' => ListUsers::route('/'),
             'create' => CreateUser::route('/create'),
+            'view' => ViewUser::route('/{record}'),
             'edit' => EditUser::route('/{record}/edit'),
         ];
     }

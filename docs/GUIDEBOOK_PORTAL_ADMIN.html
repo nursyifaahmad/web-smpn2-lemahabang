@@ -584,10 +584,10 @@
                     </ul>
                 </div>
                 <div class="callout callout-danger">
-                    <div class="callout-title">🛡️ Proteksi Mutlak Akun Tertaut SSO &amp; Admin Aktif</div>
+                    <div class="callout-title">🛡️ Proteksi Mutlak Akun Tertaut SSO (Read-Only) &amp; Admin Aktif</div>
                     <ul>
-                        <li><strong>Akun berstatus <code>Tertaut SSO</code> tidak dapat dihapus</strong> oleh Admin Website Utama (checkbox Hapus Massal dinonaktifkan, tombol Hapus di halaman Ubah disembunyikan, dan diblokir penuh di server).</li>
-                        <li><strong>Tombol <code>Reset Password</code> disembunyikan</strong> untuk akun <code>Tertaut SSO</code>, dan field <code>Email</code>, <code>Password</code>, serta <code>Peran</code> dikunci di halaman Ubah. Pengubahan sandi atau penonaktifan (<code>Off</code>) akun Guru dilakukan langsung di JurnalGuru.</li>
+                        <li><strong>Akun berstatus <code>Tertaut SSO</code> bersifat Hanya Lihat (Read-Only):</strong> Admin Website Utama tidak dapat <strong>mengubah</strong>, <strong>mereset kata sandi</strong>, maupun <strong>menghapus</strong> akun <code>Tertaut SSO</code> — pada tabel hanya tampil tombol <span class="ui-btn">Lihat</span>, checkbox Hapus Massal dinonaktifkan, dan akses langsung <code>/edit</code> maupun hapus diblokir <code>403 Forbidden</code> di server.</li>
+                        <li>Seluruh perubahan data akun, reset kata sandi, penonaktifan (<code>Off</code>), dan penghapusan akun Guru dilakukan terpusat di menu <strong>Master Guru</strong> JurnalGuru.</li>
                         <li>Peran (<code>Admin Utama</code> &harr; <code>Guru</code>) tidak dapat ditukar pada halaman Ubah, dan Admin tidak dapat menghapus akunnya sendiri maupun satu-satunya Admin yang tersisa.</li>
                     </ul>
                 </div>

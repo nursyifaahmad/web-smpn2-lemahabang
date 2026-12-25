@@ -23,7 +23,16 @@ class UserPolicy
 
     public function update(User $user, User $record): bool
     {
-        return $user->isAdmin();
+        if (! $user->isAdmin()) {
+            return false;
+        }
+
+        // Akun tertaut SSO bersifat Hanya Lihat (Read-Only) di Website Utama; perubahan dikelola terpusat di Portal Administrasi Guru
+        if ($record->isSsoLinked()) {
+            return false;
+        }
+
+        return true;
     }
 
     public function delete(User $user, User $record): bool

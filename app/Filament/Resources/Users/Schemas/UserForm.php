@@ -15,8 +15,8 @@ class UserForm
     {
         return $schema
             ->components([
-                Callout::make('Akun Tertaut SSO (Portal Administrasi Guru)')
-                    ->description('Akun guru ini tertaut SSO dengan Portal Administrasi Guru sehingga tidak dapat dihapus dari Website Utama. Pengelolaan email, kata sandi, serta penghapusan akun dilakukan secara terpusat di Portal Administrasi Guru.')
+                Callout::make('Akun Tertaut SSO — Hanya Lihat (Read-Only)')
+                    ->description('Akun guru ini tertaut SSO dengan Portal Administrasi Guru sehingga bersifat Hanya Lihat (Read-Only) di Website Utama — tidak dapat diubah, direset kata sandinya, maupun dihapus dari Website Utama. Seluruh pengelolaan akun dilakukan terpusat di Portal Administrasi Guru.')
                     ->color('info')
                     ->icon('heroicon-o-shield-check')
                     ->columnSpanFull()

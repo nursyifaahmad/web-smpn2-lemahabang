@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -45,24 +48,40 @@ class UserManagementPolicyTest extends TestCase
 
             $this->actingAs($admin);
 
-            // 1. Policy & Resource menolak penghapusan akun tertaut SSO dan diri sendiri, tetapi mengizinkan hapus Admin cadangan lain
+            // 1. Policy & Resource menolak ubah & hapus akun tertaut SSO (Read-Only), serta menolak hapus diri sendiri
+            $this->assertTrue($admin->can('view', $ssoGuru));
+            $this->assertFalse($admin->can('update', $ssoGuru));
+            $this->assertFalse(UserResource::canEdit($ssoGuru));
             $this->assertFalse($admin->can('delete', $ssoGuru));
             $this->assertFalse(UserResource::canDelete($ssoGuru));
+
+            $this->assertTrue($admin->can('update', $otherAdmin));
+            $this->assertTrue(UserResource::canEdit($otherAdmin));
             $this->assertFalse($admin->can('delete', $admin));
             $this->assertFalse(UserResource::canDelete($admin));
             $this->assertTrue($admin->can('delete', $otherAdmin));
             $this->assertTrue(UserResource::canDelete($otherAdmin));
 
-            // 2. Halaman Edit akun tertaut SSO menyembunyikan tombol DeleteAction
-            Livewire::actingAs($admin)
-                ->test(EditUser::class, ['record' => $ssoGuru->getRouteKey()])
-                ->assertActionHidden(DeleteAction::class);
+            // 2. Halaman Edit akun tertaut SSO diblokir 403, sedangkan halaman View (Read-Only) bisa diakses tanpa tombol Edit
+            $this->get('/admin/users/' . $ssoGuru->getRouteKey() . '/edit')->assertStatus(403);
+            $this->get('/admin/users/' . $ssoGuru->getRouteKey())
+                ->assertStatus(200)
+                ->assertSee('Hanya Lihat (Read-Only)')
+                ->assertSee('Guru Tertaut SSO, S.Pd.');
 
-            // 3. Tabel Daftar Pengguna menyembunyikan Reset Password untuk akun SSO & Bulk Delete tidak menghapus akun SSO
+            Livewire::actingAs($admin)
+                ->test(ViewUser::class, ['record' => $ssoGuru->getRouteKey()])
+                ->assertActionHidden(EditAction::class);
+
+            // 3. Tabel Daftar Pengguna menampilkan Lihat (tanpa Ubah/Reset Password) untuk SSO, & Bulk Delete tidak menghapus akun SSO
             Livewire::actingAs($admin)
                 ->test(ListUsers::class)
                 ->assertTableActionHidden('resetPassword', $ssoGuru)
+                ->assertTableActionHidden(EditAction::class, $ssoGuru)
+                ->assertTableActionVisible(ViewAction::class, $ssoGuru)
                 ->assertTableActionVisible('resetPassword', $otherAdmin)
+                ->assertTableActionVisible(EditAction::class, $otherAdmin)
+                ->assertTableActionHidden(ViewAction::class, $otherAdmin)
                 ->callTableBulkAction(DeleteBulkAction::class, [$ssoGuru, $otherAdmin]);
 
             $this->assertDatabaseHas('users', ['id' => $ssoGuru->id, 'sso_user_id' => 88101]);
@@ -202,15 +221,10 @@ class UserManagementPolicyTest extends TestCase
                 'sso_synced_at' => now(),
             ]);
 
-            // Upaya mengubah peran akun Guru SSO menjadi admin atau mengganti email/password tetap ditolak/diabaikan
-            Livewire::actingAs($admin)
-                ->test(EditUser::class, ['record' => $ssoGuru->getRouteKey()])
-                ->set('data.name', 'Guru Asli SSO, M.Pd.')
-                ->set('data.email', 'hijacked.email@smpn2lemahabang.sch.id')
-                ->set('data.password', 'hackedPassword123')
-                ->set('data.role', 'admin')
-                ->call('save')
-                ->assertHasNoErrors();
+            // Akses EditUser terhadap akun Guru SSO langsung ditolak 403 Forbidden (Read-Only penuh)
+            $this->actingAs($admin)
+                ->get('/admin/users/' . $ssoGuru->getRouteKey() . '/edit')
+                ->assertStatus(403);
 
             $ssoGuru->refresh();
             $this->assertSame('guru', $ssoGuru->role);
@@ -218,7 +232,7 @@ class UserManagementPolicyTest extends TestCase
             $this->assertSame($originalPasswordHash, $ssoGuru->password);
             $this->assertSame(88102, (int) $ssoGuru->sso_user_id);
 
-            // Upaya menurunkan peran akun Admin menjadi guru juga diabaikan
+            // Upaya menurunkan peran akun Admin lokal menjadi guru pada EditUser tetap diabaikan
             Livewire::actingAs($admin)
                 ->test(EditUser::class, ['record' => $admin->getRouteKey()])
                 ->set('data.role', 'guru')

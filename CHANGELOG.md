@@ -12,6 +12,16 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.1] — 2026-12-25
+
+Pembaruan *patch* penguatan proteksi akun SSO (*Read-Only* penuh pada Panel Admin Website Utama):
+
+### Perubahan
+- **Akun `Tertaut SSO` Bersifat Hanya Lihat (*Read-Only*) (`UserPolicy`, `UserResource`, `UsersTable`, `ViewUser`, `UserForm`)**: Admin Utama Website kini tidak dapat mengubah akun pengguna yang berstatus **`Tertaut SSO`** — `UserPolicy::update()` & `UserResource::canEdit()` menolak mutlak (`403 Forbidden` pada `/admin/users/{id}/edit`), tombol **`Ubah`** pada tabel diganti menjadi tombol **`Lihat`** menuju halaman `ViewUser` baca-saja tanpa tombol simpan/ubah/hapus.
+- **Sinkronisasi Guide Book (`docs/GUIDEBOOK_PORTAL_ADMIN.*`)**: Menyelaraskan catatan proteksi *Read-Only* akun `Tertaut SSO` pada buku panduan Portal Admin Website Utama dan JurnalGuru.
+
+---
+
 ## [v1.2.0] — 2026-12-25
 
 Penambahan fitur minor baru (*backward-compatible*): **Buku Panduan Resmi (Guide Book) & Menu Panduan Terintegrasi di Portal Admin dan Portal Guru Website Utama**.

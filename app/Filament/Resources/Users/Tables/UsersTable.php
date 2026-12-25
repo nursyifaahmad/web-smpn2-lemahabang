@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -105,7 +106,11 @@ class UsersTable
                             ->success()
                             ->send();
                     }),
-                EditAction::make(),
+                ViewAction::make()
+                    ->label('Lihat')
+                    ->visible(fn (User $record): bool => $record->isSsoLinked()),
+                EditAction::make()
+                    ->visible(fn (User $record): bool => UserResource::canEdit($record)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

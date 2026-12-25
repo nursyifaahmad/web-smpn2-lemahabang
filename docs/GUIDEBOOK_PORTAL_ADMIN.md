@@ -149,9 +149,9 @@ Menu **`Manajemen Akun Pengguna`** (`/admin/users`) menerapkan aturan keamanan k
 - Seluruh akun Guru dibuat, dikelola, direset kata sandinya, dinonaktifkan (`Off`), atau dihapus secara terpusat di menu **`Master Guru`** pada **Portal Administrasi Guru (JurnalGuru)**.
 - Saat guru pertama kali login melalui `/guru/login` atau SSO dari JurnalGuru, akun Guru otomatis disinkronkan ke Website Utama dengan lencana **`Tertaut SSO`**.
 - Di halaman `/admin/users` Website Utama, untuk setiap akun **`Tertaut SSO`**:
-  - **Tidak dapat dihapus** (tombol Hapus di halaman Ubah disembunyikan, checkbox Hapus Massal dinonaktifkan, dan diblokir penuh di sisi server).
+  - **Bersifat Hanya Lihat (*Read-Only*) & tidak dapat diubah:** Tombol **`Ubah`** disembunyikan dan diganti tombol **`Lihat`** (akses langsung ke `/edit` diblokir `403 Forbidden`).
+  - **Tidak dapat dihapus:** Checkbox Hapus Massal dinonaktifkan, tombol Hapus disembunyikan, dan diblokir penuh di sisi server.
   - **Tombol `Reset Password` disembunyikan** (karena kata sandi diverifikasi langsung ke JurnalGuru).
-  - Field **`Email`**, **`Password`**, dan **`Peran`** dikunci pada halaman Ubah.
 
 ### 3. Perlindungan Admin Aktif & Admin Tunggal
 - Anda tidak dapat menghapus **akun Anda sendiri yang sedang login** maupun menghapus **satu-satunya akun Admin yang tersisa**, sehingga panel Admin tidak akan pernah terkunci.
