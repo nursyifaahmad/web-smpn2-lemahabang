@@ -12,6 +12,16 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.5.1] — 2026-12-25
+
+Pembaruan *patch* perbaikan rasio favicon tab browser agar tidak gepeng (*stretched*) serta pengisian `favicon.ico`:
+
+### Perbaikan
+- **Favicon Persegi 1:1 Proporsional (`public/favicon.ico`, `public/favicon-32x32.png`, `public/favicon-192x192.png`, `public/apple-touch-icon.png`)**: Menghasilkan aset favicon berkanvas transparan 1:1 dari `logo-xpendala.png` (`2111×2473` px, 1,42 MB) tanpa merusak proporsi perisai sekaligus memperbaiki `favicon.ico` yang sebelumnya kosong (`0 bytes`).
+- **Tautan Favicon Terpadu (`resources/views/layouts/app.blade.php`, `resources/views/cbt/layout.blade.php`, `AdminPanelProvider`, `GuruPanelProvider`)**: Memperbarui seluruh tag favicon pada halaman publik, Portal CBT, Portal Admin, dan Portal Guru memakai aset 1:1 dengan parameter `?v=2` agar cache browser langsung diperbarui.
+
+---
+
 ## [v1.5.0] — 2026-12-25
 
 Penambahan fitur minor (*backward-compatible*): **Unggah Foto Background Header Halaman (Banner) di Portal Admin dengan Editor Crop**.

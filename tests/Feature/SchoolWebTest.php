@@ -383,4 +383,30 @@ class SchoolWebTest extends TestCase
             ->assertSee('SMP Negeri 2 Lemahabang')
             ->assertSee($versionLabel);
     }
+
+    public function test_square_favicons_exist_and_are_referenced_across_portals(): void
+    {
+        $png32 = getimagesize(public_path('favicon-32x32.png'));
+        $this->assertNotFalse($png32);
+        $this->assertSame(32, $png32[0]);
+        $this->assertSame(32, $png32[1]);
+
+        $png192 = getimagesize(public_path('favicon-192x192.png'));
+        $this->assertNotFalse($png192);
+        $this->assertSame(192, $png192[0]);
+        $this->assertSame(192, $png192[1]);
+
+        $apple = getimagesize(public_path('apple-touch-icon.png'));
+        $this->assertNotFalse($apple);
+        $this->assertSame(180, $apple[0]);
+        $this->assertSame(180, $apple[1]);
+
+        $this->assertFileExists(public_path('favicon.ico'));
+        $this->assertGreaterThan(500, filesize(public_path('favicon.ico')));
+
+        $this->get('/')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
+        $this->get('/cbt')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
+        $this->get('/admin/login')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
+        $this->get('/guru/login')->assertStatus(200)->assertSee('favicon-32x32.png?v=2', false);
+    }
 }

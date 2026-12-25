@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('SMPN 2 Lemahabang')
             ->brandLogo(asset('assets/img/logo-xpendala.png'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(asset('assets/img/logo-xpendala.png'))
+            ->favicon(asset('favicon-32x32.png') . '?v=2')
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([
