@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.5] — 2026-12-25
+
+Pembaruan *patch* perapian tata letak form **Kepala Sekolah (Masa ke Masa)** di Portal Admin:
+
+### Perbaikan
+- **Tata Letak Form `HeadmasterForm` (`app/Filament/Resources/Headmasters/Schemas/HeadmasterForm.php`)**: Menjadikan keempat seksi form berlebar penuh (`columnSpanFull()`) agar tidak ada lagi ruang kosong besar di sisi kanan maupun placeholder terpotong, menggabungkan *Urutan Kepemimpinan* dan *Sedang Menjabat Saat Ini* ke seksi **Masa Bhakti & Status Kepemimpinan**, menambahkan `imageEditor()` pada unggah foto, serta menyejajarkan 2 kolom seimbang pada seksi **Capaian & Rekam Jejak (Legacy)**.
+
+---
+
 ## [v1.2.4] — 2026-12-25
 
 Pembaruan *patch* penyesuaian teks lokasi pada Hero Beranda:
