@@ -91,6 +91,7 @@ class SchoolWebTest extends TestCase
                 ->assertSee($material->title)
                 ->assertSee('Lihat PDF')
                 ->assertSee('Unduh PDF')
+                ->assertSee('.btn.btn-light.text-primary:hover', false)
                 ->assertDontSee('btn-lg rounded-pill px-4 fw-bold text-nowrap');
         }
     }

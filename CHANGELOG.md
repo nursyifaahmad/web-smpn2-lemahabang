@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.3] — 2026-12-25
+
+Pembaruan *patch* perbaikan kontras hover tombol `.btn-light`:
+
+### Perbaikan
+- **Kontras Hover Tombol `.btn-light` (`resources/views/layouts/app.blade.php`)**: Memperbaiki aturan `.btn.btn-light:hover` agar tidak lagi mewarisi latar `var(--bs-primary)` yang menyatu dengan teks `.text-primary` dan kartu `bg-primary` (termasuk tombol **Lihat Modul Lainnya** pada Pojok Belajar Siswa dan tombol putih di beranda), kini menggunakan latar `#e0f2fe` dan teks `#0c4a6e` yang kontras jelas saat disentuh kursor.
+
+---
+
 ## [v1.2.2] — 2026-12-25
 
 Pembaruan *patch* penyesuaian ukuran UI pada halaman Detail Materi Portal Akademik:

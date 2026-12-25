@@ -266,6 +266,23 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(14, 116, 144, 0.25);
         }
+        .btn.btn-light {
+            background-color: #ffffff !important;
+            color: #0e7490 !important;
+            border: 1px solid rgba(15, 23, 42, 0.08) !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        .btn.btn-light:hover,
+        .btn.btn-light:focus,
+        .btn.btn-light:active,
+        .btn.btn-light.text-primary:hover,
+        .btn.btn-light.text-primary:focus {
+            background-color: #e0f2fe !important;
+            color: #0c4a6e !important;
+            border-color: rgba(12, 74, 110, 0.18) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+        }
         .btn-teacher-admin {
             background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
             border: none !important;
