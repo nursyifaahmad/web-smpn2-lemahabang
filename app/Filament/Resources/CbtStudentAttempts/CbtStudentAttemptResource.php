@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\CbtStudentAttempts;
 
-use App\Filament\Resources\CbtStudentAttempts\Pages\CreateCbtStudentAttempt;
-use App\Filament\Resources\CbtStudentAttempts\Pages\EditCbtStudentAttempt;
 use App\Filament\Resources\CbtStudentAttempts\Pages\ListCbtStudentAttempts;
 use App\Filament\Resources\CbtStudentAttempts\Schemas\CbtStudentAttemptForm;
 use App\Filament\Resources\CbtStudentAttempts\Tables\CbtStudentAttemptsTable;
@@ -15,6 +13,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class CbtStudentAttemptResource extends Resource
 {
@@ -36,6 +35,16 @@ class CbtStudentAttemptResource extends Resource
     {
         return (bool) auth()->user()?->isGuru()
             && Filament::getCurrentPanel()?->getId() === 'guru';
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
     }
 
     public static function getEloquentQuery(): Builder
@@ -65,8 +74,6 @@ class CbtStudentAttemptResource extends Resource
     {
         return [
             'index' => ListCbtStudentAttempts::route('/'),
-            'create' => CreateCbtStudentAttempt::route('/create'),
-            'edit' => EditCbtStudentAttempt::route('/{record}/edit'),
         ];
     }
 }

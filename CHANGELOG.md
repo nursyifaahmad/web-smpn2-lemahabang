@@ -12,6 +12,22 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.9.0] — 2026-12-25
+
+Penambahan fitur minor (*backward-compatible*): **Export Rekapitulasi Nilai CBT ke Excel (`.xlsx`) & PDF Berkop Resmi Sekolah, Filter Kelas, serta Pembersihan Tombol `Buat Pengerjaan Ujian`**.
+
+### Fitur Baru & Peningkatan Keamanan
+- **Export Nilai Excel (`.xlsx`) & PDF Berkop Resmi (`CbtScoreExportService`, `CbtScoreExportController`, `resources/views/exports/cbt-scores-pdf.blade.php`, `routes/web.php`)**:
+  - Menambahkan tombol **`Export Excel`** (format `.xlsx` asli via `openspout/openspout` dengan header berwarna, lebar kolom proporsional, format numerik nilai `0.0`, proteksi *Excel Formula Injection*, dan tabel ringkasan statistik) dan **`Export PDF`** (format A4 berkop resmi SMP Negeri 2 Lemahabang via `barryvdh/laravel-dompdf` lengkap dengan logo Pemda & sekolah, tabel berulang per halaman, statistik kelas, dan kolom tanda tangan Guru Mata Pelajaran).
+  - Dilengkapi modal pilihan filter yang ramah guru: **Paket Ujian**, **Kelas / Rombel**, **Status Pengerjaan**, **Urutan Data**, serta opsi **Sertakan Siswa Kelas yang Belum Mengerjakan** (muncul sebagai `Belum Mulai` untuk memudahkan pengecekan ujian susulan).
+  - Endpoint ekspor `/guru/cbt-export/excel` dan `/guru/cbt-export/pdf` dilindungi autentikasi khusus `role = guru` dan isolasi kepemilikan bank soal (anti-IDOR `403 Forbidden`).
+- **Pembersihan Monitoring & Filter Kelas (`CbtStudentAttemptResource`, `ListCbtStudentAttempts`, `CbtStudentAttemptsTable`)**:
+  - Menghapus tombol & rute **`Buat Pengerjaan Ujian`** (`canCreate() => false`) serta rute edit manual (`canEdit() => false`) karena data pengerjaan siswa dibuat otomatis oleh sistem saat siswa masuk ke `/cbt` dengan token ujian (aksi aman **`Buka Kunci`** dan **`Reset Sesi`** tetap tersedia).
+  - Menambahkan filter **Kelas / Rombel** langsung pada tabel **Monitoring & Nilai CBT**.
+- **Sinkronisasi Buku Panduan (`docs/GUIDEBOOK_PORTAL_GURU.*`)**: Memperbarui Bab 5 dan Lampiran A dengan panduan filter kelas serta langkah ekspor nilai CBT ke Excel dan PDF.
+
+---
+
 ## [v1.8.0] — 2026-12-25
 
 Penambahan fitur minor (*backward-compatible*): **Text Editor Bergaya Microsoft Word (TinyMCE) pada Form Pertanyaan Soal & Pilihan Jawaban (A–E) CBT**.

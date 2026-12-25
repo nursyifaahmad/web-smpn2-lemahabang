@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademicController;
+use App\Http\Controllers\CbtScoreExportController;
 use App\Http\Controllers\GuidebookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
@@ -43,6 +44,12 @@ Route::prefix('sso')->name('sso.')->group(function () {
 Route::prefix('panduan')->name('guide.')->group(function () {
     Route::get('/guru/cetak', [GuidebookController::class, 'printGuru'])->name('guru.print');
     Route::get('/admin/cetak', [GuidebookController::class, 'printAdmin'])->name('admin.print');
+});
+
+// Export Rekapitulasi Nilai CBT (Excel .xlsx & PDF berkop resmi) — Khusus Guru
+Route::prefix('guru/cbt-export')->name('guru.cbt-export.')->group(function () {
+    Route::get('/excel', [CbtScoreExportController::class, 'excel'])->name('excel');
+    Route::get('/pdf', [CbtScoreExportController::class, 'pdf'])->name('pdf');
 });
 
 // SPMB / PPDB

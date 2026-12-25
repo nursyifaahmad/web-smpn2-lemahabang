@@ -808,4 +808,278 @@ class CbtSystemTest extends TestCase
         $this->assertSame('', $q2->question_text);
         $this->assertSame('empty', $q2->completionStatus());
     }
+
+    /**
+     * Test penghapusan tombol/rute Buat & Edit Pengerjaan Ujian serta kehadiran tombol Export Excel & PDF
+     */
+    public function test_cbt_student_attempt_create_and_edit_are_disabled_and_export_buttons_visible(): void
+    {
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'MON-EXP'],
+            ['name' => 'Informatika Monitoring']
+        );
+        $guru = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.monitor.' . uniqid() . '@example.com',
+        ]);
+
+        $bank = CbtQuestionBank::create([
+            'subject_id' => $subject->id,
+            'user_id' => $guru->id,
+            'title' => 'Bank Monitoring Export',
+            'grade' => 'VII',
+        ]);
+
+        $exam = CbtExam::create([
+            'subject_id' => $subject->id,
+            'question_bank_id' => $bank->id,
+            'title' => 'Ujian Monitoring 1',
+            'exam_type' => 'Kuis',
+            'grade' => 'VII',
+            'duration_minutes' => 45,
+            'start_time' => now()->subHour(),
+            'end_time' => now()->addHour(),
+            'is_active' => true,
+        ]);
+
+        $student = CbtStudent::create([
+            'nisn' => '9981' . random_int(100000, 999999),
+            'name' => 'Siswa Monitoring Test',
+            'grade' => 'VII',
+            'classroom' => 'VII-A',
+            'is_active' => true,
+            'password' => \Illuminate\Support\Facades\Hash::make('test'),
+        ]);
+
+        $attempt = CbtStudentAttempt::create([
+            'exam_id' => $exam->id,
+            'student_id' => $student->id,
+            'started_at' => now()->subMinutes(20),
+            'submitted_at' => now()->subMinutes(5),
+            'status' => 'submitted',
+            'violation_count' => 1,
+            'score' => 88.0,
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('guru'));
+        $this->actingAs($guru);
+
+        $this->assertFalse(\App\Filament\Resources\CbtStudentAttempts\CbtStudentAttemptResource::canCreate());
+        $this->assertFalse(\App\Filament\Resources\CbtStudentAttempts\CbtStudentAttemptResource::canEdit($attempt));
+
+        // Rute /create tidak lagi tersedia (404/403)
+        $createResponse = $this->get('/guru/cbt-student-attempts/create');
+        $this->assertContains($createResponse->getStatusCode(), [403, 404]);
+
+        // Halaman daftar Monitoring & Nilai CBT menampilkan tombol Export Excel & Export PDF, bukan Buat Pengerjaan Ujian
+        $component = \Livewire\Livewire::test(\App\Filament\Resources\CbtStudentAttempts\Pages\ListCbtStudentAttempts::class)
+            ->assertDontSee('Buat Pengerjaan Ujian')
+            ->assertActionExists('exportExcel')
+            ->assertActionExists('exportPdf');
+
+        $component->callAction('exportExcel', data: [
+            'exam_id' => $exam->id,
+            'classroom' => 'VII-A',
+            'status' => 'all',
+            'include_unstarted' => true,
+            'sort' => 'name_asc',
+        ])->assertRedirect(route('guru.cbt-export.excel', [
+            'status' => 'all',
+            'sort' => 'name_asc',
+            'include_unstarted' => 1,
+            'exam_id' => $exam->id,
+            'classroom' => 'VII-A',
+        ]));
+    }
+
+    /**
+     * Test Export Nilai CBT Excel (.xlsx), PDF (.pdf), opsi belum mengerjakan, sanitasi formula, dan isolasi keamanan guru
+     */
+    public function test_cbt_score_export_excel_and_pdf_with_stats_unstarted_and_security_isolation(): void
+    {
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'EXP-VAL'],
+            ['name' => 'Matematika Export']
+        );
+
+        $guruA = User::factory()->create([
+            'role' => 'guru',
+            'name' => 'Ahmad Nursyifa, S.Kom.',
+            'nip' => '199101012022011001',
+            'email' => 'guru.export.a.' . uniqid() . '@example.com',
+        ]);
+        $guruB = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.export.b.' . uniqid() . '@example.com',
+        ]);
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'admin.export.' . uniqid() . '@example.com',
+        ]);
+
+        $uniqueClass = 'VII-EXP' . random_int(10, 99);
+
+        \App\Models\CbtTeacherClassroom::create([
+            'user_id' => $guruA->id,
+            'idp_school_class_id' => random_int(10000, 99999),
+            'grade' => 'VII',
+            'classroom' => $uniqueClass,
+            'subject_name' => 'Matematika Export',
+            'academic_year_label' => 'TA 2026/2027',
+            'synced_at' => now(),
+        ]);
+
+        $bankA = CbtQuestionBank::create([
+            'subject_id' => $subject->id,
+            'user_id' => $guruA->id,
+            'title' => 'Bank Soal Export A',
+            'grade' => 'VII',
+        ]);
+
+        $examA = CbtExam::create([
+            'subject_id' => $subject->id,
+            'question_bank_id' => $bankA->id,
+            'title' => 'Ujian BAB 1 Export',
+            'exam_type' => 'Kuis',
+            'grade' => 'VII',
+            'duration_minutes' => 60,
+            'start_time' => now()->subHours(2),
+            'end_time' => now()->addHours(2),
+            'is_active' => true,
+        ]);
+
+        CbtExamSession::create([
+            'exam_id' => $examA->id,
+            'name' => 'Sesi Kelas ' . $uniqueClass,
+            'classroom' => $uniqueClass,
+            'token' => 'EXP' . random_int(100, 999),
+            'proctor_pin' => '1234',
+            'is_active' => true,
+        ]);
+
+        $studentDone1 = CbtStudent::create([
+            'nisn' => '9971' . random_int(100000, 999999),
+            'name' => 'AKBAR NURDAFFA PRATAMA',
+            'grade' => 'VII',
+            'classroom' => $uniqueClass,
+            'is_active' => true,
+            'password' => \Illuminate\Support\Facades\Hash::make('test'),
+        ]);
+
+        $studentFormula = CbtStudent::create([
+            'nisn' => '9972' . random_int(100000, 999999),
+            'name' => '=SUM(A1:A5)',
+            'grade' => 'VII',
+            'classroom' => $uniqueClass,
+            'is_active' => true,
+            'password' => \Illuminate\Support\Facades\Hash::make('test'),
+        ]);
+
+        $studentNotStarted = CbtStudent::create([
+            'nisn' => '9973' . random_int(100000, 999999),
+            'name' => 'CITRA BELUM MULAI',
+            'grade' => 'VII',
+            'classroom' => $uniqueClass,
+            'is_active' => true,
+            'password' => \Illuminate\Support\Facades\Hash::make('test'),
+        ]);
+
+        CbtStudentAttempt::create([
+            'exam_id' => $examA->id,
+            'student_id' => $studentDone1->id,
+            'started_at' => now()->subMinutes(40),
+            'submitted_at' => now()->subMinutes(10),
+            'status' => 'submitted',
+            'violation_count' => 2,
+            'score' => 85.5,
+        ]);
+
+        CbtStudentAttempt::create([
+            'exam_id' => $examA->id,
+            'student_id' => $studentFormula->id,
+            'started_at' => now()->subMinutes(35),
+            'submitted_at' => now()->subMinutes(12),
+            'status' => 'submitted',
+            'violation_count' => 0,
+            'score' => 64.5,
+        ]);
+
+        // 1. Keamanan: Tamu, Admin, dan Guru lain (Anti-IDOR) harus ditolak
+        $this->get(route('guru.cbt-export.excel', ['exam_id' => $examA->id]))
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->get(route('guru.cbt-export.excel', ['exam_id' => $examA->id]))
+            ->assertStatus(403);
+
+        $this->actingAs($admin)
+            ->get(route('guru.cbt-export.pdf', ['exam_id' => $examA->id]))
+            ->assertStatus(403);
+
+        $this->actingAs($guruB)
+            ->get(route('guru.cbt-export.excel', ['exam_id' => $examA->id]))
+            ->assertStatus(403);
+
+        $this->actingAs($guruB)
+            ->get(route('guru.cbt-export.pdf', ['exam_id' => $examA->id]))
+            ->assertStatus(403);
+
+        // 2. Uji Export Excel (.xlsx) oleh Guru A dengan include_unstarted=1
+        $excelResponse = $this->actingAs($guruA)->get(route('guru.cbt-export.excel', [
+            'exam_id' => $examA->id,
+            'classroom' => $uniqueClass,
+            'status' => 'all',
+            'include_unstarted' => 1,
+            'sort' => 'name_asc',
+        ]));
+
+        $excelResponse->assertStatus(200);
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $excelResponse->headers->get('Content-Type')
+        );
+        $this->assertStringContainsString('.xlsx', (string) $excelResponse->headers->get('Content-Disposition'));
+
+        // Verifikasi isi file .xlsx asli menggunakan OpenSpout Reader
+        $binaryResponse = $excelResponse->baseResponse;
+        $this->assertInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $binaryResponse);
+        $xlsxPath = $binaryResponse->getFile()->getPathname();
+        $this->assertFileExists($xlsxPath);
+
+        $reader = new \OpenSpout\Reader\XLSX\Reader();
+        $reader->open($xlsxPath);
+        $allCells = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $allCells[] = $row->toArray();
+            }
+        }
+        $reader->close();
+        @unlink($xlsxPath);
+
+        $flattened = collect($allCells)->flatten()->map(fn ($v) => (string) $v)->all();
+        $this->assertContains('AKBAR NURDAFFA PRATAMA', $flattened);
+        $this->assertContains("'=SUM(A1:A5)", $flattened); // Terproteksi dari formula injection
+        $this->assertNotContains('=SUM(A1:A5)', $flattened);
+        $this->assertContains('CITRA BELUM MULAI', $flattened);
+        $this->assertContains('Belum Mulai', $flattened);
+        $this->assertContains('75', $flattened); // Rata-rata (85.5 + 64.5) / 2 = 75
+
+        // 3. Uji Export PDF (.pdf) berkop resmi oleh Guru A
+        $pdfResponse = $this->actingAs($guruA)->get(route('guru.cbt-export.pdf', [
+            'exam_id' => $examA->id,
+            'classroom' => $uniqueClass,
+            'status' => 'all',
+            'include_unstarted' => 1,
+            'sort' => 'score_desc',
+        ]));
+
+        $pdfResponse->assertStatus(200);
+        $this->assertSame('application/pdf', (string) $pdfResponse->headers->get('Content-Type'));
+        $this->assertStringContainsString('.pdf', (string) $pdfResponse->headers->get('Content-Disposition'));
+
+        $pdfBytes = (string) $pdfResponse->getContent();
+        $this->assertStringStartsWith('%PDF-', $pdfBytes);
+        $this->assertGreaterThan(1000, strlen($pdfBytes));
+    }
 }

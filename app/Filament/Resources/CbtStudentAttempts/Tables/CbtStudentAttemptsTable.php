@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\CbtStudentAttempts\Tables;
 
 use App\Models\CbtExam;
+use App\Models\CbtStudent;
 use App\Models\CbtStudentAttempt;
+use App\Services\CbtScoreExportService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -11,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CbtStudentAttemptsTable
 {
@@ -84,10 +87,34 @@ class CbtStudentAttemptsTable
             ->filters([
                 SelectFilter::make('exam_id')
                     ->label('Pilih Ujian')
-                    ->relationship('exam', 'title', function (\Illuminate\Database\Eloquent\Builder $query): void {
+                    ->relationship('exam', 'title', function (Builder $query): void {
                         if (auth()->user()?->isGuru()) {
                             $query->whereHas('questionBank', fn ($q) => $q->where('user_id', auth()->id()));
                         }
+                    }),
+
+                SelectFilter::make('classroom')
+                    ->label('Kelas / Rombel')
+                    ->options(function (): array {
+                        $user = auth()->user();
+
+                        return $user ? CbtScoreExportService::classroomOptionsForTeacher($user) : [];
+                    })
+                    ->query(function (Builder $query, array $data): Builder {
+                        $selected = trim((string) ($data['value'] ?? ''));
+                        if ($selected === '') {
+                            return $query;
+                        }
+
+                        $targetKey = CbtStudent::normalizeClassroomKey($selected);
+                        $matchingStudentIds = CbtStudent::query()
+                            ->select(['id', 'classroom'])
+                            ->get()
+                            ->filter(fn (CbtStudent $s): bool => CbtStudent::normalizeClassroomKey($s->classroom) === $targetKey)
+                            ->pluck('id')
+                            ->all();
+
+                        return $query->whereIn('student_id', $matchingStudentIds);
                     }),
 
                 SelectFilter::make('status')

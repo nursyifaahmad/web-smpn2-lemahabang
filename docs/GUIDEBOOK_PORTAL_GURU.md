@@ -129,7 +129,11 @@ Selama ujian berlangsung, Bapak/Ibu dapat memantau seluruh peserta secara langsu
 - **2 Tombol Tindakan Cepat Pengawas:**
   - **`Buka Kunci`** *(kuning — muncul saat status `TERKUNCI`)*: Membuka kembali ujian siswa agar dapat melanjutkan pengerjaan tanpa kehilangan jawaban yang sudah tersimpan.
   - **`Reset Sesi`** *(merah — gunakan hati-hati)*: Menghapus seluruh jawaban & pelanggaran siswa lalu memulai ulang waktu pengerjaan dari awal jika perangkat siswa mengalami gangguan fatal.
-- Gunakan **Filter Pilih Ujian** dan **Filter Status** di kanan atas tabel untuk fokus memantau ujian kelas Anda.
+- Gunakan **Filter Pilih Ujian**, **Filter Kelas / Rombel**, dan **Filter Status** di kanan atas tabel untuk fokus memantau ujian kelas Anda.
+- **Export Rekapitulasi Nilai (Excel `.xlsx` & PDF Resmi):**
+  - Klik tombol **`Export Excel`** (hijau) atau **`Export PDF`** (merah) di kanan atas halaman **Monitoring & Nilai CBT**.
+  - Pilih **Paket Ujian**, **Kelas / Rombel**, **Filter Status**, dan **Urutan Data** (dapat mengaktifkan opsi ***Sertakan siswa kelas yang belum mengerjakan*** agar siswa yang belum ikut ujian langsung terdata sebagai `Belum Mulai`).
+  - Klik **Unduh Excel (`.xlsx`)** untuk file siap olah di MS Excel / Google Sheets, atau **Unduh PDF (`.pdf`)** untuk dokumen resmi A4 berkop SMP Negeri 2 Lemahabang lengkap dengan statistik rata-rata, tertinggi, terendah, dan blok tanda tangan Guru Mata Pelajaran.
 
 ---
 
@@ -147,7 +151,7 @@ Selama ujian berlangsung, Bapak/Ibu dapat memantau seluruh peserta secara langsu
 ### 3. Persiapan & Pelaksanaan Ujian CBT (`/cbt`)
 1. **`Bank & Butir Soal`** → buat paket → tambah butir soal PilGan (centang 1 **`Kunci Benar?`** + bobot poin) / Esai → simpan.
 2. **`Jadwal & Sesi Ujian`** → pilih Bank Soal → atur waktu, durasi, batas pelanggaran (`3x`), acak soal/opsi → catat **Token Ujian** & **PIN Pengawas** → simpan.
-3. **`Monitoring & Nilai Siswa`** → pantau live (refresh 5 detik) → klik **`Buka Kunci`** bila ada siswa berstatus **`TERKUNCI`** → cek **Nilai Akhir** otomatis saat **`Selesai`**.
+3. **`Monitoring & Nilai Siswa`** → pantau live (refresh 5 detik) → klik **`Buka Kunci`** bila ada siswa berstatus **`TERKUNCI`** → cek **Nilai Akhir** otomatis saat **`Selesai`** → unduh rekap lewat **`Export Excel`** / **`Export PDF`**.
 
 ---
 
