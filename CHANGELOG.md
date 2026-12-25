@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.4] — 2026-12-25
+
+Pembaruan *patch* penyesuaian teks lokasi pada Hero Beranda:
+
+### Perubahan
+- **Lokasi Hero Beranda (`resources/views/pages/home.blade.php`)**: Mengubah keterangan lokasi di bawah nama sekolah pada foto utama beranda dari `Sindanglaut, Lemahabang, Cirebon` menjadi **`Cipeujeuh Kulon, Lemahabang, Cirebon`**.
+
+---
+
 ## [v1.2.3] — 2026-12-25
 
 Pembaruan *patch* perbaikan kontras hover tombol `.btn-light`:

@@ -17,6 +17,8 @@ class SchoolWebTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('SMPN 2 LEMAHABANG');
         $response->assertSee('SMP Negeri 2 Lemahabang');
+        $response->assertSee('Cipeujeuh Kulon, Lemahabang, Cirebon');
+        $response->assertDontSee('Sindanglaut, Lemahabang, Cirebon');
         $response->assertDontSee('Prestasi Juara');
         $response->assertDontSee('Eco School');
         $response->assertDontSee('hero-highlight-card');

@@ -86,7 +86,7 @@
                              style="background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.58) 45%, rgba(15, 23, 42, 0.92) 100%);">
                             <span class="badge bg-warning text-dark fw-bold rounded-pill mb-2">Xpendala</span>
                             <h5 class="text-white fw-bold mb-1">{{ $profile->school_name ?? 'SMP Negeri 2 Lemahabang' }}</h5>
-                            <small class="text-white-50 d-block">Sindanglaut, Lemahabang, Cirebon</small>
+                            <small class="text-white-50 d-block">Cipeujeuh Kulon, Lemahabang, Cirebon</small>
                         </div>
                     </div>
                 </div>
