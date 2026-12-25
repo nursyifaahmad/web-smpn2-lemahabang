@@ -734,6 +734,10 @@
                             : 'body { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 13.5px; line-height: 1.5; padding: 4px 6px; } p { margin: 0 0 0.25rem 0; } p:last-child { margin-bottom: 0; } img { max-width: 100%; max-height: 160px; height: auto; border-radius: 6px; }',
                         paste_data_images: true,
                         automatic_uploads: true,
+                        relative_urls: false,
+                        remove_script_host: true,
+                        convert_urls: false,
+                        image_uploadtab: true,
                         images_upload_url: self.uploadUrl,
                         file_picker_types: 'image',
                         file_picker_callback: (cb) => {
@@ -762,7 +766,7 @@
                                 self.registry[elId] = { wire, wireProp };
                             });
 
-                            editor.on('input change keyup undo redo SetContent blur', pushState);
+                            editor.on('input change keyup undo redo SetContent ExecCommand ObjectResized NodeChange blur', pushState);
                         },
                     });
                 },

@@ -259,14 +259,14 @@ class CbtController extends Controller
                 'number' => $index + 1,
                 'id' => $q->id,
                 'text' => RichTextSanitizer::clean($q->question_text),
-                'image' => $q->question_image ? asset('storage/' . $q->question_image) : null,
+                'image' => $this->normalizePublicStorageUrl($q->question_image),
                 'type' => $q->type,
                 'options' => $options->values()->map(function ($opt) {
                     return [
                         'id' => $opt->id,
                         'label' => $opt->option_label,
                         'text' => RichTextSanitizer::clean($opt->option_text),
-                        'image' => $opt->option_image ? asset('storage/' . $opt->option_image) : null,
+                        'image' => $this->normalizePublicStorageUrl($opt->option_image),
                     ];
                 }),
             ];
@@ -529,6 +529,27 @@ class CbtController extends Controller
         ]);
 
         return redirect()->route('cbt.login');
+    }
+
+    /**
+     * Helper: Normalisasi path gambar lampiran soal/opsi ke root-relative "/storage/..."
+     */
+    private function normalizePublicStorageUrl(?string $path): ?string
+    {
+        $trimmed = trim((string) $path);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (preg_match('/^https?:\/\//i', $trimmed) === 1 || str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+
+        if (str_starts_with($trimmed, 'storage/')) {
+            return '/' . $trimmed;
+        }
+
+        return '/storage/' . ltrim($trimmed, '/');
     }
 
     /**

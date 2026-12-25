@@ -204,8 +204,13 @@ class RichTextSanitizer
             $value = trim($element->getAttribute($name));
 
             if ($lower === 'href' || $lower === 'src') {
-                if (! self::isSafeUrl($value, allowDataImage: $lower === 'src' && $tag === 'img')) {
+                $isImageSrc = $lower === 'src' && $tag === 'img';
+                $normalizedUrl = self::normalizeStorageUrl($value, $isImageSrc);
+
+                if (! self::isSafeUrl($normalizedUrl, allowDataImage: $isImageSrc)) {
                     $element->removeAttribute($name);
+                } elseif ($normalizedUrl !== $value) {
+                    $element->setAttribute($name, $normalizedUrl);
                 }
 
                 continue;
@@ -230,6 +235,41 @@ class RichTextSanitizer
         if ($tag === 'a' && $element->getAttribute('target') === '_blank') {
             $element->setAttribute('rel', 'noopener noreferrer');
         }
+    }
+
+    /**
+     * Normalisasi URL gambar relatif hasil konversi TinyMCE (mis. "../../storage/...", "storage/...",
+     * atau "http://localhost:8000/storage/...") menjadi path root-relatif "/storage/..." agar
+     * selalu tampil di halaman mana pun (/guru maupun /cbt/exam/{id}/room) serta aman di HTTP/HTTPS.
+     */
+    private static function normalizeStorageUrl(string $url, bool $isImageSrc): string
+    {
+        $trimmed = trim($url);
+        if (! $isImageSrc || $trimmed === '') {
+            return $trimmed;
+        }
+
+        // Tangani path relatif seperti "../../storage/materials/editor-images/abc.png" atau "./storage/..."
+        if (preg_match('#^(?:\.\.?/)+storage/(.+)$#i', $trimmed, $m) === 1) {
+            return '/storage/' . ltrim($m[1], '/');
+        }
+
+        // Tangani path tanpa slash awal seperti "storage/materials/editor-images/abc.png"
+        if (preg_match('#^storage/(.+)$#i', $trimmed, $m) === 1) {
+            return '/storage/' . ltrim($m[1], '/');
+        }
+
+        // Tangani URL absolut localhost/127.0.0.1 atau host APP_URL yang mengarah ke /storage/...
+        if (preg_match('#^https?://([^/]+)(/storage/.+)$#i', $trimmed, $m) === 1) {
+            $host = strtolower(preg_replace('/:\d+$/', '', $m[1]) ?? $m[1]);
+            $appHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+            if (in_array($host, ['localhost', '127.0.0.1'], true) || ($appHost !== '' && $host === $appHost)) {
+                return $m[2];
+            }
+        }
+
+        return $trimmed;
     }
 
     private static function isSafeUrl(string $url, bool $allowDataImage = false): bool

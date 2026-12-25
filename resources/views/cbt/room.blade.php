@@ -49,10 +49,67 @@
         font-weight: 700;
     }
     .cbt-rich-content img {
+        max-width: 100% !important;
+        max-height: 220px !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain;
+        border-radius: 0.75rem;
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+        margin: 0.4rem 0;
+        cursor: zoom-in;
+        display: block;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cbt-rich-content img:hover {
+        border-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+    }
+    #optionsContainer .cbt-rich-content img {
+        max-height: 120px !important;
+        border-radius: 0.6rem;
+        margin: 0.25rem 0;
+    }
+    .cbt-zoom-wrap {
+        position: relative;
+        display: inline-block;
         max-width: 100%;
-        height: auto;
-        border-radius: 0.5rem;
-        margin: 0.35rem 0;
+        cursor: zoom-in;
+        vertical-align: top;
+    }
+    .cbt-zoom-badge {
+        position: absolute;
+        right: 0.4rem;
+        bottom: 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 9999px;
+        background: rgba(15, 23, 42, 0.76);
+        color: #ffffff;
+        font-size: 0.65rem;
+        font-weight: 700;
+        line-height: 1.2;
+        backdrop-filter: blur(4px);
+        pointer-events: none;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+    #optionsContainer .cbt-zoom-badge {
+        bottom: 0.45rem;
+        padding: 0.15rem 0.42rem;
+        font-size: 0.6rem;
+    }
+    #lightboxStage {
+        touch-action: none;
+        overscroll-behavior: contain;
+    }
+    #lightboxImage {
+        transform-origin: center center;
+        will-change: transform;
+        user-select: none;
+        -webkit-user-drag: none;
     }
     .cbt-rich-content blockquote {
         border-left: 3px solid #94a3b8;
@@ -144,8 +201,11 @@
             <!-- Teks Pertanyaan & Gambar -->
             <div class="prose max-w-none text-slate-800 text-sm sm:text-base leading-relaxed mb-6">
                 <div id="questionText" class="font-medium cbt-rich-content">Memuat soal...</div>
-                <div id="questionImageContainer" class="mt-3 hidden">
-                    <img id="questionImage" src="" alt="Gambar Soal" class="max-h-64 rounded-xl border border-slate-200 shadow-sm mx-auto">
+                <div id="questionImageContainer" class="mt-3 hidden text-center">
+                    <div class="cbt-zoom-wrap mx-auto" onclick="openImageLightbox(document.getElementById('questionImage').src, 'Gambar Soal No. ' + (currentIdx + 1))">
+                        <img id="questionImage" src="" alt="Gambar Soal" class="max-h-56 w-auto max-w-full object-contain rounded-xl border border-slate-200 bg-slate-50 shadow-sm mx-auto cursor-zoom-in">
+                        <span class="cbt-zoom-badge">🔍 Perbesar</span>
+                    </div>
                 </div>
             </div>
 
@@ -372,6 +432,75 @@
         </div>
     </div>
 </div>
+
+<!-- ================= MODAL PERBESAR & ZOOM GAMBAR (LIGHTBOX) ================= -->
+<div id="imageLightboxModal" class="fixed inset-0 z-[60] hidden bg-slate-950/92 backdrop-blur-md flex flex-col" role="dialog" aria-modal="true" aria-label="Perbesar Gambar Soal">
+    <!-- Bar Atas Lightbox -->
+    <div class="flex items-center justify-between gap-2 px-3 sm:px-5 py-3 bg-slate-900/80 border-b border-white/10 text-white flex-shrink-0">
+        <div class="min-w-0">
+            <div id="lightboxCaption" class="text-xs sm:text-sm font-bold truncate">Gambar Soal</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-300 truncate">
+                Ketuk tombol +/-, scroll, atau cubit 2 jari untuk zoom &bull; Geser saat diperbesar
+            </div>
+        </div>
+        <button
+            type="button"
+            onclick="closeImageLightbox()"
+            class="flex-shrink-0 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5"
+        >
+            <span>✕</span>
+            <span>Tutup</span>
+        </button>
+    </div>
+
+    <!-- Area Kanvas Gambar Interaktif -->
+    <div id="lightboxStage" class="flex-1 relative overflow-hidden flex items-center justify-center p-3 sm:p-6">
+        <img id="lightboxImage" src="" alt="Perbesar Gambar" draggable="false" class="max-w-[92vw] max-h-[72vh] object-contain rounded-xl shadow-2xl bg-white/5">
+    </div>
+
+    <!-- Bar Kontrol Zoom Bawah -->
+    <div class="flex items-center justify-center px-3 py-3.5 bg-slate-900/80 border-t border-white/10 flex-shrink-0">
+        <div class="inline-flex items-center gap-1.5 sm:gap-2 bg-slate-800/95 border border-white/15 rounded-2xl p-1.5 shadow-xl">
+            <button
+                type="button"
+                id="btnZoomOut"
+                onclick="lightboxZoomOut()"
+                title="Perkecil Gambar"
+                class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:cursor-not-allowed text-white font-black text-lg flex items-center justify-center transition active:scale-95"
+            >
+                &minus;
+            </button>
+            <button
+                type="button"
+                id="lightboxZoomLabel"
+                onclick="lightboxResetZoom()"
+                title="Ketuk untuk kembalikan ke 100%"
+                class="min-w-[60px] h-9 px-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-emerald-300 font-mono font-bold text-xs sm:text-sm flex items-center justify-center transition"
+            >
+                100%
+            </button>
+            <button
+                type="button"
+                id="btnZoomIn"
+                onclick="lightboxZoomIn()"
+                title="Perbesar Gambar"
+                class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:cursor-not-allowed text-white font-black text-lg flex items-center justify-center transition active:scale-95"
+            >
+                +
+            </button>
+            <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+            <button
+                type="button"
+                id="btnZoomReset"
+                onclick="lightboxResetZoom()"
+                class="h-9 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1 transition active:scale-95"
+            >
+                <span>↺</span>
+                <span>Reset</span>
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -483,7 +612,9 @@
         const q = questions[idx];
 
         document.getElementById('currentQuestionNumber').textContent = idx + 1;
-        document.getElementById('questionText').innerHTML = q.text;
+        const questionTextEl = document.getElementById('questionText');
+        questionTextEl.innerHTML = q.text;
+        enhanceZoomableImages(questionTextEl, `Gambar Soal No. ${idx + 1}`);
 
         const imgContainer = document.getElementById('questionImageContainer');
         const imgEl = document.getElementById('questionImage');
@@ -530,9 +661,10 @@
                 </div>
                 <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug flex-grow cbt-rich-content">
                     ${opt.text}
-                    ${opt.image ? `<img src="${opt.image}" class="mt-2 max-h-40 rounded-lg">` : ''}
+                    ${opt.image ? `<img src="${opt.image}" alt="Gambar Pilihan ${optLetter}" class="mt-2 max-h-32 rounded-lg">` : ''}
                 </div>
             `;
+            enhanceZoomableImages(btn, `Gambar Pilihan ${optLetter}`);
             container.appendChild(btn);
         });
 
@@ -853,5 +985,252 @@
         alert('Waktu ujian telah habis! Jawaban Anda sedang dikumpulkan secara otomatis.');
         submitFinishExam();
     }
+
+    // ================= PERBESAR & ZOOM GAMBAR (LIGHTBOX) =================
+    const lightboxState = {
+        scale: 1,
+        minScale: 0.5,
+        maxScale: 4,
+        step: 0.25,
+        tx: 0,
+        ty: 0,
+        isDragging: false,
+        didMove: false,
+        startX: 0,
+        startY: 0,
+        pinchStartDist: 0,
+        pinchStartScale: 1,
+        lastTapTime: 0,
+    };
+
+    function enhanceZoomableImages(rootEl, defaultLabel) {
+        if (!rootEl) return;
+        const images = rootEl.querySelectorAll('img');
+        images.forEach((img, index) => {
+            if (!img.getAttribute('src') || img.closest('.cbt-zoom-wrap')) return;
+
+            const wrap = document.createElement('span');
+            wrap.className = 'cbt-zoom-wrap';
+            wrap.title = 'Ketuk untuk memperbesar gambar';
+
+            img.parentNode.insertBefore(wrap, img);
+            wrap.appendChild(img);
+
+            const badge = document.createElement('span');
+            badge.className = 'cbt-zoom-badge';
+            badge.textContent = '🔍 Perbesar';
+            wrap.appendChild(badge);
+
+            const caption = images.length > 1
+                ? `${defaultLabel} (#${index + 1})`
+                : defaultLabel;
+
+            wrap.addEventListener('click', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                const src = img.currentSrc || img.getAttribute('src');
+                if (src) {
+                    openImageLightbox(src, caption);
+                }
+            });
+        });
+    }
+
+    function applyLightboxTransform() {
+        const img = document.getElementById('lightboxImage');
+        const label = document.getElementById('lightboxZoomLabel');
+        const btnOut = document.getElementById('btnZoomOut');
+        const btnIn = document.getElementById('btnZoomIn');
+        if (!img) return;
+
+        // Batasi area geser agar gambar tidak hilang dari layar
+        const maxPan = Math.max(0, (lightboxState.scale - 1) * 420);
+        if (lightboxState.scale <= 1) {
+            lightboxState.tx = 0;
+            lightboxState.ty = 0;
+        } else {
+            lightboxState.tx = Math.max(-maxPan, Math.min(maxPan, lightboxState.tx));
+            lightboxState.ty = Math.max(-maxPan, Math.min(maxPan, lightboxState.ty));
+        }
+
+        img.style.transform = `translate3d(${lightboxState.tx}px, ${lightboxState.ty}px, 0) scale(${lightboxState.scale})`;
+        img.style.cursor = lightboxState.scale > 1
+            ? (lightboxState.isDragging ? 'grabbing' : 'grab')
+            : 'zoom-in';
+
+        if (label) {
+            label.textContent = `${Math.round(lightboxState.scale * 100)}%`;
+        }
+        if (btnOut) {
+            btnOut.disabled = lightboxState.scale <= lightboxState.minScale + 0.001;
+        }
+        if (btnIn) {
+            btnIn.disabled = lightboxState.scale >= lightboxState.maxScale - 0.001;
+        }
+    }
+
+    function setLightboxScale(nextScale) {
+        const clamped = Math.max(lightboxState.minScale, Math.min(lightboxState.maxScale, nextScale));
+        lightboxState.scale = Math.round(clamped * 100) / 100;
+        applyLightboxTransform();
+    }
+
+    function openImageLightbox(src, caption = 'Gambar Soal') {
+        if (!src) return;
+        const modal = document.getElementById('imageLightboxModal');
+        const img = document.getElementById('lightboxImage');
+        const cap = document.getElementById('lightboxCaption');
+
+        img.src = src;
+        if (cap) cap.textContent = caption || 'Gambar Soal';
+
+        lightboxState.scale = 1;
+        lightboxState.tx = 0;
+        lightboxState.ty = 0;
+        lightboxState.isDragging = false;
+        lightboxState.didMove = false;
+        applyLightboxTransform();
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+        const modal = document.getElementById('imageLightboxModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function lightboxZoomIn() {
+        setLightboxScale(lightboxState.scale + lightboxState.step);
+    }
+
+    function lightboxZoomOut() {
+        setLightboxScale(lightboxState.scale - lightboxState.step);
+    }
+
+    function lightboxResetZoom() {
+        lightboxState.scale = 1;
+        lightboxState.tx = 0;
+        lightboxState.ty = 0;
+        applyLightboxTransform();
+    }
+
+    // Inisialisasi interaksi mouse, wheel, drag, double-tap, dan pinch-to-zoom di Lightbox
+    (function initLightboxInteractions() {
+        const stage = document.getElementById('lightboxStage');
+        const img = document.getElementById('lightboxImage');
+        if (!stage || !img) return;
+
+        // Scroll wheel di laptop/PC untuk zoom in/out
+        stage.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.15 : -0.15;
+            setLightboxScale(lightboxState.scale + delta);
+        }, { passive: false });
+
+        // Klik area gelap di luar gambar untuk menutup lightbox
+        stage.addEventListener('click', (e) => {
+            if (lightboxState.didMove) {
+                lightboxState.didMove = false;
+                return;
+            }
+            if (e.target === stage) {
+                closeImageLightbox();
+            }
+        });
+
+        // Double-click pada gambar di desktop: toggle 100% <-> 200%
+        img.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (lightboxState.scale > 1.1) {
+                lightboxResetZoom();
+            } else {
+                setLightboxScale(2);
+            }
+        });
+
+        // Drag menggunakan mouse saat gambar diperbesar
+        img.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || lightboxState.scale <= 1) return;
+            e.preventDefault();
+            lightboxState.isDragging = true;
+            lightboxState.didMove = false;
+            lightboxState.startX = e.clientX - lightboxState.tx;
+            lightboxState.startY = e.clientY - lightboxState.ty;
+            applyLightboxTransform();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!lightboxState.isDragging) return;
+            lightboxState.tx = e.clientX - lightboxState.startX;
+            lightboxState.ty = e.clientY - lightboxState.startY;
+            lightboxState.didMove = true;
+            applyLightboxTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!lightboxState.isDragging) return;
+            lightboxState.isDragging = false;
+            applyLightboxTransform();
+        });
+
+        // Sentuh di HP/Tablet: 1 jari geser/double-tap, 2 jari pinch-to-zoom
+        stage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                lightboxState.isDragging = false;
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                lightboxState.pinchStartDist = Math.hypot(dx, dy);
+                lightboxState.pinchStartScale = lightboxState.scale;
+            } else if (e.touches.length === 1) {
+                const now = Date.now();
+                if (e.target === img && now - lightboxState.lastTapTime < 280) {
+                    e.preventDefault();
+                    if (lightboxState.scale > 1.1) {
+                        lightboxResetZoom();
+                    } else {
+                        setLightboxScale(2);
+                    }
+                    lightboxState.lastTapTime = 0;
+                    return;
+                }
+                lightboxState.lastTapTime = now;
+
+                if (lightboxState.scale > 1) {
+                    lightboxState.isDragging = true;
+                    lightboxState.didMove = false;
+                    lightboxState.startX = e.touches[0].clientX - lightboxState.tx;
+                    lightboxState.startY = e.touches[0].clientY - lightboxState.ty;
+                }
+            }
+        }, { passive: false });
+
+        stage.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && lightboxState.pinchStartDist > 0) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const dist = Math.hypot(dx, dy);
+                const ratio = dist / lightboxState.pinchStartDist;
+                setLightboxScale(lightboxState.pinchStartScale * ratio);
+                lightboxState.didMove = true;
+            } else if (e.touches.length === 1 && lightboxState.isDragging) {
+                e.preventDefault();
+                lightboxState.tx = e.touches[0].clientX - lightboxState.startX;
+                lightboxState.ty = e.touches[0].clientY - lightboxState.startY;
+                lightboxState.didMove = true;
+                applyLightboxTransform();
+            }
+        }, { passive: false });
+
+        stage.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) {
+                lightboxState.pinchStartDist = 0;
+            }
+            if (e.touches.length === 0) {
+                lightboxState.isDragging = false;
+            }
+        });
+    })();
 </script>
 @endpush

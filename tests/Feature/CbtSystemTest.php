@@ -1082,4 +1082,121 @@ class CbtSystemTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $pdfBytes);
         $this->assertGreaterThan(1000, strlen($pdfBytes));
     }
+
+    /**
+     * Test perbaikan bug gambar soal/opsi tidak tampil (normalisasi URL relatif TinyMCE & root-relative /storage)
+     * serta ketersediaan fitur Lightbox Perbesar Gambar & Zoom In/Out di ruang ujian siswa
+     */
+    public function test_cbt_uploaded_images_normalize_relative_urls_and_room_renders_zoom_lightbox(): void
+    {
+        // 1. Endpoint upload gambar TinyMCE wajib mengembalikan URL root-relative "/storage/..."
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $guru = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.imgzoom.' . uniqid() . '@example.com',
+        ]);
+
+        $uploadRes = $this->actingAs($guru)->postJson('/admin/upload-editor-image', [
+            'file' => \Illuminate\Http\UploadedFile::fake()->image('grafik-soal.png', 400, 300),
+        ]);
+        $uploadRes->assertStatus(200);
+        $uploadedLocation = (string) $uploadRes->json('location');
+        $this->assertStringStartsWith('/storage/materials/editor-images/', $uploadedLocation);
+
+        // 2. RichTextSanitizer otomatis memperbaiki path relatif TinyMCE (../../storage/...) & localhost
+        //    sementara tetap memblokir path traversal non-storage dan javascript:
+        $cases = [
+            '<p><img src="../../storage/materials/editor-images/grafik.png" alt="Grafik"></p>' => '/storage/materials/editor-images/grafik.png',
+            '<p><img src="../../../storage/materials/editor-images/opsi.png" alt="Opsi"></p>' => '/storage/materials/editor-images/opsi.png',
+            '<p><img src="storage/materials/editor-images/bagan.png" alt="Bagan"></p>' => '/storage/materials/editor-images/bagan.png',
+            '<p><img src="http://127.0.0.1:8000/storage/materials/editor-images/local.png" alt="Lokal"></p>' => '/storage/materials/editor-images/local.png',
+        ];
+        foreach ($cases as $rawHtml => $expectedSrc) {
+            $cleaned = \App\Support\RichTextSanitizer::clean($rawHtml);
+            $this->assertStringContainsString('src="' . $expectedSrc . '"', $cleaned);
+            $this->assertTrue(\App\Support\RichTextSanitizer::hasMeaningfulContent($cleaned));
+        }
+
+        $unsafePath = \App\Support\RichTextSanitizer::clean('<p>A <img src="../../etc/passwd"> <img src="javascript:alert(1)"></p>');
+        $this->assertStringNotContainsString('etc/passwd', $unsafePath);
+        $this->assertStringNotContainsString('javascript:', $unsafePath);
+
+        // 3. Wizard Bank Soal mematikan relative_urls TinyMCE agar gambar tidak lagi dikonversi ke ../../storage/...
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'IMG-ZOOM'],
+            ['name' => 'IPA Gambar & Zoom']
+        );
+        Filament::setCurrentPanel(Filament::getPanel('guru'));
+        \Livewire\Livewire::test(\App\Filament\Resources\CbtQuestionBanks\Pages\CreateCbtQuestionBank::class)
+            ->assertSee('relative_urls: false', false)
+            ->assertSee('convert_urls: false', false);
+
+        // 4. Ruang ujian siswa (/cbt/exam/{id}/room) merender gambar soal & opsi dengan URL /storage/... yang valid
+        //    serta memuat Lightbox Perbesar & Zoom In/Out
+        $bank = CbtQuestionBank::create([
+            'subject_id' => $subject->id,
+            'user_id' => $guru->id,
+            'title' => 'Bank Gambar & Zoom',
+            'grade' => 'VII',
+        ]);
+
+        $question = CbtQuestion::create([
+            'question_bank_id' => $bank->id,
+            'sort_order' => 1,
+            'type' => 'pilihan_ganda',
+            'question_text' => '<p>Perhatikan gambar berikut:</p><p><img src="../../../storage/materials/editor-images/grafik-soal.png" alt="Grafik"></p>',
+            'question_image' => 'cbt-soal/lampiran-lama.png',
+            'score_weight' => 10,
+        ]);
+
+        \App\Models\CbtQuestionOption::create([
+            'question_id' => $question->id,
+            'option_label' => 'A',
+            'option_text' => '<p><img src="../../storage/materials/editor-images/opsi-a.png" alt="Opsi A"></p>',
+            'is_correct' => true,
+        ]);
+
+        $exam = CbtExam::create([
+            'subject_id' => $subject->id,
+            'question_bank_id' => $bank->id,
+            'title' => 'Ujian Gambar Zoom',
+            'exam_type' => 'Kuis',
+            'grade' => 'VII',
+            'duration_minutes' => 45,
+            'start_time' => now()->subHour(),
+            'end_time' => now()->addHour(),
+            'is_active' => true,
+        ]);
+
+        $student = CbtStudent::create([
+            'nisn' => '9961' . random_int(100000, 999999),
+            'name' => 'Siswa Uji Gambar Zoom',
+            'grade' => 'VII',
+            'classroom' => 'VII-A',
+            'is_active' => true,
+            'password' => \Illuminate\Support\Facades\Hash::make('test'),
+        ]);
+
+        CbtStudentAttempt::create([
+            'exam_id' => $exam->id,
+            'student_id' => $student->id,
+            'started_at' => now(),
+            'remaining_seconds' => 2700,
+            'status' => 'in_progress',
+        ]);
+
+        $roomRes = $this->withSession(['cbt_student_id' => $student->id])
+            ->get(route('cbt.room', $exam->id));
+
+        $roomRes->assertStatus(200);
+        // JSON payload meng-escape '/' menjadi '\/'
+        $roomRes->assertSee('\/storage\/materials\/editor-images\/grafik-soal.png', false);
+        $roomRes->assertSee('\/storage\/materials\/editor-images\/opsi-a.png', false);
+        $roomRes->assertSee('\/storage\/cbt-soal\/lampiran-lama.png', false);
+        $roomRes->assertSee('imageLightboxModal', false);
+        $roomRes->assertSee('lightboxZoomIn()', false);
+        $roomRes->assertSee('lightboxZoomOut()', false);
+        $roomRes->assertSee('lightboxResetZoom()', false);
+        $roomRes->assertSee('enhanceZoomableImages', false);
+    }
 }

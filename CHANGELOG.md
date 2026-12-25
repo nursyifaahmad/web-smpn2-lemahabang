@@ -12,6 +12,23 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.0] — 2026-12-25
+
+Perbaikan bug gambar soal CBT tidak tampil di layar siswa serta penambahan fitur minor (*backward-compatible*): **Perbesar Gambar (*Tap-to-Enlarge*) & Zoom In / Zoom Out di Ruang Ujian Siswa**.
+
+### Perbaikan Bug (*Bugfix*)
+- **Perbaikan Gambar Unggahan TinyMCE Hilang di Ruang Ujian Siswa (`cbt-question-bank-wizard.blade.php`, `tiny-editor.blade.php`, `AcademicController`, `RichTextSanitizer`, `CbtController`)**:
+  - Mematikan konversi path relatif bawaan TinyMCE (`relative_urls: false`, `remove_script_host: true`, `convert_urls: false`, `image_uploadtab: true`) serta menyinkronkan event `ExecCommand`, `ObjectResized`, dan `NodeChange` agar gambar hasil unggah/paste tidak lagi diubah menjadi `../../storage/...` (yang sebelumnya terhapus `src`-nya oleh sanitizer keamanan atau gagal dimuat karena beda kedalaman URL antara `/guru` dan `/cbt/exam/{id}/room`).
+  - Mengubah respons `uploadEditorImage` dan lampiran gambar soal/opsi di `CbtController::room()` menjadi URL *root-relative* `/storage/...` sehingga stabil di HTTP, HTTPS, localhost, maupun domain produksi.
+  - Menambahkan normalisasi otomatis di `RichTextSanitizer::normalizeStorageUrl()` agar gambar lama dengan path relatif (`../../storage/...`, `storage/...`, atau `http://localhost:8000/storage/...`) otomatis dipulihkan menjadi `/storage/...`.
+
+### Fitur Baru
+- **Perbesar Gambar & Zoom In / Zoom Out untuk Murid (`resources/views/cbt/room.blade.php`)**:
+  - Gambar pada teks pertanyaan maupun pilihan jawaban A–E tampil rapi berukuran kompak dengan lencana **`🔍 Perbesar`**; mengetuk/klik sekali pada gambar (tanpa sengaja mengubah pilihan jawaban) langsung membuka **Lightbox Perbesar Gambar** yang aman terhadap *anti-cheat fullscreen*.
+  - Dilengkapi kontrol **Zoom Out (`−`)**, indikator persentase (**`50%`–`400%`**), **Zoom In (`+`)**, **Reset (`↺`)**, **Cubit 2 Jari (*Pinch-to-Zoom*)**, **Geser (*Drag/Pan*)** saat diperbesar, **Double-Tap / Double-Click** (`100%` ↔ `200%`), serta **Scroll Wheel** di laptop/PC.
+
+---
+
 ## [v1.9.0] — 2026-12-25
 
 Penambahan fitur minor (*backward-compatible*): **Export Rekapitulasi Nilai CBT ke Excel (`.xlsx`) & PDF Berkop Resmi Sekolah, Filter Kelas, serta Pembersihan Tombol `Buat Pengerjaan Ujian`**.

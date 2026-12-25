@@ -121,7 +121,7 @@ class AcademicController extends Controller
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('materials/editor-images', 'public');
             return response()->json([
-                'location' => asset('storage/' . $path),
+                'location' => '/storage/' . ltrim($path, '/'),
             ]);
         }
 
