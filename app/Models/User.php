@@ -13,6 +13,8 @@ class User extends Authenticatable implements FilamentUser
 {
     use HasFactory, Notifiable;
 
+    public const MAX_ADMIN_ACCOUNTS = 3;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -58,6 +60,21 @@ class User extends Authenticatable implements FilamentUser
     public function isSsoLinked(): bool
     {
         return $this->sso_user_id !== null;
+    }
+
+    public static function adminCount(): int
+    {
+        return static::query()->where('role', 'admin')->count();
+    }
+
+    public static function canCreateMoreAdmins(): bool
+    {
+        return static::adminCount() < self::MAX_ADMIN_ACCOUNTS;
+    }
+
+    public static function remainingAdminSlots(): int
+    {
+        return max(0, self::MAX_ADMIN_ACCOUNTS - static::adminCount());
     }
 
     public function canAccessPanel(Panel $panel): bool

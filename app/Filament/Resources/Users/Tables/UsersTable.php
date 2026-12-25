@@ -2,18 +2,25 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Hash;
 
 class UsersTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->checkIfRecordIsSelectableUsing(fn (User $record): bool => UserResource::canDelete($record))
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama Pengguna')
@@ -27,6 +34,11 @@ class UsersTable
                 TextColumn::make('role')
                     ->label('Peran')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'admin' => 'Admin Utama',
+                        'guru' => 'Guru',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'admin' => 'danger',
                         'guru' => 'success',
@@ -53,28 +65,41 @@ class UsersTable
                 SelectFilter::make('role')
                     ->label('Filter Peran')
                     ->options([
-                        'admin' => 'Administrator',
+                        'admin' => 'Admin Utama Website',
                         'guru' => 'Guru',
                     ]),
             ])
             ->recordActions([
-                \Filament\Actions\Action::make('resetPassword')
+                Action::make('resetPassword')
                     ->label('Reset Password')
                     ->icon('heroicon-o-key')
                     ->color('warning')
+                    ->visible(fn (User $record): bool => ! $record->isSsoLinked())
+                    ->authorize(fn (User $record): bool => ! $record->isSsoLinked())
                     ->form([
-                        \Filament\Forms\Components\TextInput::make('new_password')
+                        TextInput::make('new_password')
                             ->label('Password Baru')
                             ->password()
                             ->required()
                             ->minLength(6)
                             ->placeholder('Ketik password baru...'),
                     ])
-                    ->action(function (\App\Models\User $record, array $data): void {
+                    ->action(function (User $record, array $data): void {
+                        if ($record->isSsoLinked()) {
+                            Notification::make()
+                                ->title('Tidak Diizinkan')
+                                ->body('Password akun tertaut SSO hanya dapat diubah melalui Portal Administrasi Guru.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
                         $record->update([
-                            'password' => \Illuminate\Support\Facades\Hash::make($data['new_password']),
+                            'password' => Hash::make($data['new_password']),
                         ]);
-                        \Filament\Notifications\Notification::make()
+
+                        Notification::make()
                             ->title('Password Berhasil Direset')
                             ->body('Password untuk ' . $record->name . ' berhasil diperbarui.')
                             ->success()
@@ -84,7 +109,8 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }

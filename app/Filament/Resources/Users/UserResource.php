@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class UserResource extends Resource
 {
@@ -31,6 +32,42 @@ class UserResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
     public static function canViewAny(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) && User::canCreateMoreAdmins();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        $authUser = auth()->user();
+
+        if (! $authUser?->isAdmin() || ! ($record instanceof User)) {
+            return false;
+        }
+
+        // Akun tertaut SSO tidak dapat dihapus oleh Admin Website Utama
+        if ($record->isSsoLinked()) {
+            return false;
+        }
+
+        // Mencegah Admin menghapus akunnya sendiri yang sedang aktif login
+        if ($authUser->getKey() === $record->getKey()) {
+            return false;
+        }
+
+        // Mencegah menghapus satu-satunya akun Admin yang tersisa
+        if ($record->isAdmin() && User::adminCount() <= 1) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public static function canDeleteAny(): bool
     {
         return auth()->user()?->isAdmin() ?? false;
     }
@@ -61,4 +98,3 @@ class UserResource extends Resource
         ];
     }
 }
-

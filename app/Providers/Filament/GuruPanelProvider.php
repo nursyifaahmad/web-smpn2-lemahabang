@@ -55,6 +55,7 @@ class GuruPanelProvider extends PanelProvider
             ])
             ->pages([
                 Dashboard::class,
+                \App\Filament\Pages\GuidebookGuru::class,
             ])
             ->resources([
                 AcademicMaterialResource::class,

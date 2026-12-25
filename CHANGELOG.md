@@ -12,6 +12,34 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.0] — 2026-12-25
+
+Penambahan fitur minor baru (*backward-compatible*): **Buku Panduan Resmi (Guide Book) & Menu Panduan Terintegrasi di Portal Admin dan Portal Guru Website Utama**.
+
+### Fitur Baru
+- **Berkas Guide Book Resmi (`docs/`)**: Menambahkan dokumentasi lengkap dalam format Markdown (`.md`) dan HTML Siap Cetak PDF (`.html`) di `docs/`:
+  - `docs/GUIDEBOOK_PORTAL_ADMIN.md` & `docs/GUIDEBOOK_PORTAL_ADMIN.html` (Profil & Hero Beranda, Kepala Sekolah, PTK, Berita, Galeri, Sarana/Kesiswaan/SPMB, Materi PDF, CBT, Kebijakan Maks. 3 Admin & Proteksi Akun SSO, Backup & Restore, Checklist 1 Halaman, FAQ).
+  - `docs/GUIDEBOOK_PORTAL_GURU.md` & `docs/GUIDEBOOK_PORTAL_GURU.html` (Login SSO 2-Arah Email/NIP, Materi & Modul Ajar PDF, Bank & Butir Soal CBT, Jadwal & Token Ujian, Live Monitoring & Buka Kunci, Cheat Sheet 1 Halaman, FAQ).
+  - `docs/README.md` panduan penggunaan & cetak PDF.
+- **Menu Panduan Terintegrasi Filament 5 (`GuidebookAdmin`, `GuidebookGuru`, `GuidebookService`, `GuidebookController`)**:
+  - **Portal Admin (`/admin/panduan-admin`)**: Menu **`Panduan Admin`** pada kelompok sidebar *Bantuan & Panduan* lengkap dengan *tab switcher* ke **Panduan Portal Admin** & **Panduan Portal Guru**, pencarian topik cepat (*live filter*), daftar isi klik langsung, dan tombol **`Versi Cetak / Simpan PDF`** (`/panduan/admin/cetak` & `/panduan/guru/cetak`).
+  - **Portal Guru (`/guru/panduan-guru`)**: Menu **`Panduan Guru`** pada kelompok sidebar *Bantuan & Panduan* dengan pencarian topik cepat dan tombol **`Versi Cetak / Simpan PDF`** (`/panduan/guru/cetak`); rute cetak/halaman Panduan Admin diproteksi `403 Forbidden` bagi non-Admin.
+  - **Sinkronisasi Otomatis**: Alamat website, nama & kontak sekolah dari `SchoolProfile`, serta versi aplikasi `v{{ config('app.version') }}` otomatis terisi pada tampilan panduan dan versi cetak PDF.
+
+---
+
+## [v1.1.0] — 2026-12-25
+
+Penambahan fitur minor tata kelola akun (*backward-compatible*): **Proteksi Akun Tertaut SSO & Pembatasan Kuota Admin Utama Website (Maksimal 3 Akun)**.
+
+### Fitur Baru & Peningkatan Keamanan
+- **Proteksi Penghapusan Akun Tertaut SSO (`UserPolicy` & `UserResource`)**: Admin Website Utama tidak lagi dapat menghapus akun pengguna yang berstatus **`Tertaut SSO`** (`sso_user_id !== null`) — tombol **Hapus** di halaman Ubah, checkbox **Hapus Massal** di tabel daftar, serta aksi **Reset Password** disembunyikan dan diblokir di sisi server. Pada halaman Ubah akun SSO, field `Email`, `Password`, dan `Peran` dikunci dengan keterangan bahwa akun dikelola terpusat di Portal Administrasi Guru.
+- **Pembuatan Akun Khusus Admin Utama Website**: Halaman pembuatan akun (`/admin/users/create`) dikunci khusus untuk peran **`Admin Utama Website`** (tidak dapat membuat akun berperan `guru`, karena seluruh akun Guru dibuat dan dikelola terpusat di Portal Administrasi Guru). Pada halaman Ubah, perubahan peran (`guru` ↔ `admin`) juga dikunci penuh di UI maupun backend.
+- **Batas Maksimal 3 Akun Admin Website (`User::MAX_ADMIN_ACCOUNTS = 3`)**: Jumlah akun berperan `admin` dibatasi maksimal 3 akun secara ketat (termasuk penyembunyian tombol **Buat Akun Admin**, pemblokiran HTTP `403` pada `/admin/users/create` saat kuota penuh, pengecekan transaksional `lockForUpdate()`, serta indikator kuota real-time pada subheading `/admin/users`).
+- **Perlindungan Tambahan Admin**: Admin tidak dapat menghapus akunnya sendiri yang sedang aktif login maupun menghapus satu-satunya akun Admin yang tersisa.
+
+---
+
 ## [v1.0.1] — 2026-12-25
 
 Pembaruan *patch* kesiapan deployment produksi (**Docker Compose Unified** di VPS Ubuntu 24.04 + Nginx reverse proxy HTTPS):

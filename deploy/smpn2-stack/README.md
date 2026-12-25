@@ -16,16 +16,19 @@ Panduan ini men-deploy **Website Utama (`smpn2lemahabang.sch.id`)** dan **Jurnal
    git -C "d:\Antigravity Project\Web SMPN 2 Lemahabang" remote set-url origin https://github.com/nursyifaahmad/web-smpn2-lemahabang.git
    ```
 3. **Commit & push** kedua repo ke branch `main` di GitHub (pastikan tidak ada `.env`, `.sql`, `.zip` ter-stage).
-4. **DNS RumahWeb** — pada panel DNS `smpn2lemahabang.sch.id`, arahkan 3 `A Record` ke `<IP_PUBLIK_VPS>`:
-   - `@` → `<IP_PUBLIK_VPS>`
-   - `www` → `<IP_PUBLIK_VPS>`
-   - `jurnalguru` → `<IP_PUBLIK_VPS>`
+4. **DNS RumahWeb** — pada menu *Manajemen DNS* `smpn2lemahabang.sch.id`, tambahkan 3 `A Record` (TTL `3600` atau `14400`) mengarah ke `<IP_PUBLIK_VPS>`:
+   - Kolom Domain **dikosongkan** *(atau `@` bila form menolak kosong)* → `<IP_PUBLIK_VPS>`
+   - Kolom Domain **`www`** → `<IP_PUBLIK_VPS>`
+   - Kolom Domain **`jurnalguru`** → `<IP_PUBLIK_VPS>`
+   *(Hapus/edit record lama `@`/`www` jika sebelumnya mengarah ke IP hosting lama.)*
 5. **Siapkan SSH Key di Windows** (jika belum ada):
    ```powershell
    Get-ChildItem "$HOME\.ssh\*.pub" -ErrorAction SilentlyContinue
-   ssh-keygen -t ed25519 -C "deploy-smpn2"   # jalankan hanya jika belum punya
+   ssh-keygen -t ed25519 -C "deploy-smpn2"   # jalankan hanya jika belum punya (Enter 3x bila tanpa passphrase)
+   Get-Content "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
    Get-Content "$HOME\.ssh\id_ed25519.pub"
    ```
+   *(Cukup salin file `.pub` — jangan pernah membagikan file `id_ed25519` tanpa `.pub`.)*
 
 **Verifikasi Langkah 0:**
 ```powershell
@@ -50,56 +53,66 @@ apt install -y unattended-upgrades curl git unzip ufw fail2ban chrony logrotate 
 timedatectl set-timezone Asia/Jakarta
 systemctl enable --now chrony
 
-# Cek jenis disk (ROTA=0 berarti SSD/NVMe)
+# Cek jenis disk (ROTA=1 pada KVM virtio bisa tetap SSD/NVMe di sisi host)
 lsblk -d -o name,rota,size,model
 
 # Swap 2 GB (pengaman build Docker & lonjakan CBT)
+# Catatan: VPS RumahWeb Ubuntu 24.04 biasanya sudah punya /swapfile 256M aktif.
+swapon --show && grep swap /etc/fstab
+# Jika sudah ada /swapfile < 2G, ganti ke 2G:
+swapoff /swapfile && rm -f /swapfile
 fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-echo '/swapfile none swap sw 0 0' >> /etc/fstab
+# Pastikan hanya ada 1 baris /swapfile di /etc/fstab (tambahkan hanya jika belum ada):
+grep -q '^/swapfile ' /etc/fstab || echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
 sysctl -w vm.swappiness=10
 echo 'vm.swappiness=10' > /etc/sysctl.d/99-swap.conf
 
-# Buat user non-root `deploy`
-adduser deploy
-usermod -aG sudo deploy
+# Buat user non-root `nursyifa` (tekan Enter untuk melewati Room Number, Work Phone, dll., lalu Y)
+adduser nursyifa
+usermod -aG sudo nursyifa
 
-# Pasang SSH public key laptop ke user deploy
-mkdir -p /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
-nano /home/deploy/.ssh/authorized_keys   # paste 1 baris isi id_ed25519.pub
-chmod 600 /home/deploy/.ssh/authorized_keys
-chown -R deploy:deploy /home/deploy/.ssh
+# Pasang SSH public key laptop ke user nursyifa
+mkdir -p /home/nursyifa/.ssh && chmod 700 /home/nursyifa/.ssh
+nano /home/nursyifa/.ssh/authorized_keys   # paste 1 baris isi id_ed25519.pub
+chmod 600 /home/nursyifa/.ssh/authorized_keys
+chown -R nursyifa:nursyifa /home/nursyifa/.ssh
 
 # UFW & Fail2ban
 ufw default deny incoming && ufw default allow outgoing
 ufw allow OpenSSH
-ufw allow 'Nginx Full'
+ufw allow 80/tcp
+ufw allow 443/tcp
 ufw enable
 systemctl enable --now fail2ban
 ```
 
-Uji login `ssh deploy@<IP_VPS>` di **terminal kedua** terlebih dahulu. Setelah berhasil, matikan login password & root:
+Uji login `ssh nursyifa@<IP_VPS>` di **terminal kedua** terlebih dahulu. Setelah berhasil, matikan login password & root:
 
 ```bash
-sudo tee /etc/ssh/sshd_config.d/99-hardening.conf >/dev/null <<'EOF'
+# Gunakan prefix 00- agar dibaca lebih dulu dari 50-cloud-init.conf (OpenSSH memakai aturan first-match wins)
+sudo tee /etc/ssh/sshd_config.d/00-hardening.conf >/dev/null <<'EOF'
 PermitRootLogin no
 PasswordAuthentication no
 PubkeyAuthentication yes
 EOF
-sudo systemctl reload ssh
+sudo rm -f /etc/ssh/sshd_config.d/99-hardening.conf
+sudo sshd -t && sudo systemctl reload ssh
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication) '
 ```
 
 **Verifikasi Langkah 1:**
 ```bash
 timedatectl status
-swapon --show && cat /proc/sys/vm/swappiness && free -h
-id deploy
+swapon --show && cat /proc/sys/vm/swappiness && free -h && grep swap /etc/fstab
+id nursyifa
+ls -la /home/nursyifa/.ssh && wc -l /home/nursyifa/.ssh/authorized_keys
 sudo ufw status verbose
 sudo systemctl is-active fail2ban
 # Dari terminal baru di Windows:
-ssh -o PubkeyAuthentication=no deploy@<IP_VPS>
+ssh -o PubkeyAuthentication=no nursyifa@<IP_VPS>
 ssh root@<IP_VPS>
 ```
-- **Harapan:** `Time zone: Asia/Jakarta (WIB, +0700)` & `System clock synchronized: yes`; `/swapfile` `2G` aktif & swappiness `10`; `id deploy` menampilkan grup `sudo`; `ufw` berstatus `active` (`deny incoming`, hanya `OpenSSH` & `Nginx Full` `ALLOW IN`); `fail2ban` = `active`; login tanpa SSH key & login `root` sama-sama ditolak (`Permission denied (publickey)`), sementara `ssh deploy@<IP_VPS>` berhasil dan `sudo whoami` = `root`.
+- **Harapan:** `Time zone: Asia/Jakarta (WIB, +0700)` & `System clock synchronized: yes`; `/swapfile` `2G` aktif, swappiness `10`, hanya **1 baris** `/swapfile` di `/etc/fstab`; `id nursyifa` menampilkan grup `sudo`; `authorized_keys` = `-rw-------` berisi `1` baris; `ufw` berstatus `active` (`deny incoming`, hanya `OpenSSH`, `80/tcp`, `443/tcp` `ALLOW IN`); `fail2ban` = `active`; login tanpa SSH key & login `root` sama-sama ditolak (`Permission denied (publickey)`), sementara `ssh nursyifa@<IP_VPS>` berhasil dan `sudo whoami` = `root`.
 
 ---
 
@@ -113,20 +126,20 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
 
 apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin nginx certbot python3-certbot-nginx
-usermod -aG docker deploy
+usermod -aG docker nursyifa
 ```
 
-*(Logout lalu login kembali sebagai `deploy` agar grup `docker` aktif.)*
+*(Logout lalu login kembali sebagai `nursyifa` agar grup `docker` aktif.)*
 
 **Verifikasi Langkah 2:**
 ```bash
-groups deploy
+groups nursyifa
 docker --version && docker compose version
 docker run --rm hello-world
 sudo systemctl is-active nginx
 certbot --version
 ```
-- **Harapan:** `groups deploy` mengandung `docker`; `docker compose version` menampilkan `v2.x`; `hello-world` berjalan **tanpa `sudo`** dan mencetak `Hello from Docker!`; `nginx` = `active`; versi `certbot` tampil.
+- **Harapan:** `groups nursyifa` mengandung `docker`; `docker compose version` menampilkan `v2.x`; `hello-world` berjalan **tanpa `sudo`** dan mencetak `Hello from Docker!`; `nginx` = `active`; versi `certbot` tampil.
 
 ---
 
@@ -134,7 +147,7 @@ certbot --version
 
 ```bash
 sudo mkdir -p /srv/smpn2-stack/{apps,data/mariadb,data/web-utama/{storage,backups,logs},data/jurnalguru/{storage,backups,logs},mariadb/conf.d,mariadb/initdb,scripts}
-sudo chown -R deploy:deploy /srv/smpn2-stack
+sudo chown -R nursyifa:nursyifa /srv/smpn2-stack
 
 git clone --branch main https://github.com/nursyifaahmad/web-smpn2-lemahabang.git /srv/smpn2-stack/apps/web-utama
 git clone --branch main https://github.com/nursyifaahmad/web-administrasi-guru.git /srv/smpn2-stack/apps/administrasi-guru
@@ -173,11 +186,22 @@ cp /srv/smpn2-stack/apps/web-utama/deploy/smpn2-stack/web-utama.env.production.e
 cp /srv/smpn2-stack/apps/web-utama/deploy/smpn2-stack/jurnalguru.env.production.example /srv/smpn2-stack/apps/administrasi-guru/.env
 
 chmod 600 /srv/smpn2-stack/.env
+# 4. Edit satu per satu (isi password DB yang cocok & SSO_SHARED_SECRET identik)
 nano /srv/smpn2-stack/.env
 nano /srv/smpn2-stack/apps/web-utama/.env
 nano /srv/smpn2-stack/apps/administrasi-guru/.env
+
+# 5. Isi APP_KEY acak langsung di host (aman jika .env dikunci chmod 640)
+MAIN_KEY="base64:$(openssl rand -base64 32)"
+GURU_KEY="base64:$(openssl rand -base64 32)"
+sed -i "s|^APP_KEY=.*|APP_KEY=${MAIN_KEY}|" /srv/smpn2-stack/apps/web-utama/.env
+sed -i "s|^APP_KEY=.*|APP_KEY=${GURU_KEY}|" /srv/smpn2-stack/apps/administrasi-guru/.env
+unset MAIN_KEY GURU_KEY
+
+# 6. Kunci izin .env app (tetap bisa dibaca www-data UID 33 di container)
+sudo chown nursyifa:33 /srv/smpn2-stack/apps/web-utama/.env /srv/smpn2-stack/apps/administrasi-guru/.env
+chmod 640 /srv/smpn2-stack/apps/web-utama/.env /srv/smpn2-stack/apps/administrasi-guru/.env
 ```
-*(Biarkan `APP_KEY=` kosong; entrypoint container akan mengisinya otomatis saat startup pertama.)*
 
 **Verifikasi Langkah 4:**
 ```bash
@@ -209,11 +233,11 @@ docker compose exec -T -e MYSQL_PWD="$MARIADB_ROOT_PASSWORD" db mariadb -u root 
 ```
 - **Harapan:** `smpn2-mariadb` berstatus `Up ... (healthy)`; kedua database (`db_smpn2lemahabang`, `db_administrasi_guru`) dan kedua user (`u_smpn2_web`, `u_jurnalguru`) tampil.
 
-Di **Windows PowerShell** lokal (pastikan MySQL XAMPP menyala):
+Di **Windows PowerShell** lokal (pastikan MySQL XAMPP menyala — gunakan `--result-file=` agar encoding murni UTF-8, **jangan** pakai `>` karena PowerShell 5.1 mengubah output ke UTF-16 LE!):
 ```powershell
 New-Item -ItemType Directory -Force D:\migration_tmp
-& "C:\xampp\mysql\bin\mysqldump.exe" -u root --single-transaction --routines --triggers --default-character-set=utf8mb4 db_smpn2lemahabang > D:\migration_tmp\db_smpn2lemahabang.sql
-& "C:\xampp\mysql\bin\mysqldump.exe" -u root --single-transaction --routines --triggers --default-character-set=utf8mb4 db_administrasi_guru > D:\migration_tmp\db_administrasi_guru.sql
+& "C:\xampp\mysql\bin\mysqldump.exe" -u root --single-transaction --routines --triggers --default-character-set=utf8mb4 --result-file="D:\migration_tmp\db_smpn2lemahabang.sql" db_smpn2lemahabang
+& "C:\xampp\mysql\bin\mysqldump.exe" -u root --single-transaction --routines --triggers --default-character-set=utf8mb4 --result-file="D:\migration_tmp\db_administrasi_guru.sql" db_administrasi_guru
 
 tar --exclude="livewire-tmp" -czf D:\migration_tmp\main_storage_public.tar.gz -C "d:\Antigravity Project\Web SMPN 2 Lemahabang\storage\app" public
 tar -czf D:\migration_tmp\guru_storage_public.tar.gz -C "d:\Antigravity Project\Web Administrasi Guru\storage\app" public
@@ -221,13 +245,14 @@ tar -czf D:\migration_tmp\guru_storage_public.tar.gz -C "d:\Antigravity Project\
 
 **Verifikasi Arsip Lokal (Sebelum Upload):**
 ```powershell
-Get-ChildItem D:\migration_tmp | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,2)}}
+Get-ChildItem D:\migration_tmp | Select-Object Name, Length
+[System.IO.File]::ReadAllBytes("D:\migration_tmp\db_smpn2lemahabang.sql")[0..2] | ForEach-Object { '{0:X2}' -f $_ }
 ```
-- **Harapan:** Keempat file ada, tidak ada yang `0 MB` (`main_storage_public.tar.gz` ±30–40 MB).
+- **Harapan:** Keempat file ada dan ukuran > 0 byte (`main_storage_public.tar.gz` ±39–40 MB; `guru_storage_public.tar.gz` ±457 byte jika belum ada file upload di JurnalGuru — itu normal). Tiga byte pertama `.sql` adalah **`2D 2D 20`** (`-- ` UTF-8), **bukan** `FF FE` (UTF-16).
 
 Upload ke VPS:
 ```powershell
-scp D:\migration_tmp\* deploy@<IP_VPS>:/tmp/migration/
+scp D:\migration_tmp\* nursyifa@<IP_VPS>:/tmp/migration/
 ```
 
 Kembali di **VPS** — normalisasi collation (jika perlu), import DB & ekstrak storage:

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademicController;
+use App\Http\Controllers\GuidebookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\SsoController;
@@ -36,6 +37,12 @@ Route::prefix('sso')->name('sso.')->group(function () {
     Route::get('/callback', [SsoController::class, 'callback'])->name('callback');
     Route::get('/to-idp', [SsoController::class, 'toIdp'])->name('to-idp');
     Route::get('/logout', [SsoController::class, 'logout'])->name('logout');
+});
+
+// Cetak / Simpan PDF Buku Panduan Portal Guru & Portal Admin
+Route::prefix('panduan')->name('guide.')->group(function () {
+    Route::get('/guru/cetak', [GuidebookController::class, 'printGuru'])->name('guru.print');
+    Route::get('/admin/cetak', [GuidebookController::class, 'printAdmin'])->name('admin.print');
 });
 
 // SPMB / PPDB

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Panduan Portal Admin — Website Resmi SMP Negeri 2 Lemahabang (v1.2.0)</title>
+    <style>
+        :root {
+            --ink: #0f172a;
+            --text: #1e293b;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --bg: #f1f5f9;
+            --paper: #ffffff;
+            --primary: #0e7490;
+            --primary-dark: #155e75;
+            --primary-soft: #ecfeff;
+            --primary-line: #a5f3fc;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-line: #a7f3d0;
+            --indigo: #4338ca;
+            --indigo-soft: #eef2ff;
+            --indigo-line: #c7d2fe;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --amber-line: #fde68a;
+            --rose: #be123c;
+            --rose-soft: #fff1f2;
+            --rose-line: #fecdd3;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            padding: 24px 16px 80px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 14.5px;
+            line-height: 1.68;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .book {
+            max-width: 880px;
+            margin: 0 auto;
+            background: var(--paper);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+        }
+
+        .cover {
+            background: linear-gradient(145deg, #0f172a 0%, #164e63 55%, #0e7490 100%);
+            color: #ffffff;
+            padding: 56px 48px 44px;
+            min-height: 620px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+            break-after: page;
+        }
+        .cover-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cover-school {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .cover-version {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #38bdf8;
+            color: #082f49;
+            font-size: 12px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .cover-main { margin: 44px 0 36px; }
+        .cover-kicker {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #67e8f9;
+            margin-bottom: 12px;
+        }
+        .cover h1 {
+            margin: 0 0 14px;
+            font-size: 36px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .cover-sub {
+            margin: 0;
+            font-size: 16px;
+            color: #cffafe;
+            max-width: 660px;
+            line-height: 1.55;
+        }
+        .cover-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 20px 22px;
+            font-size: 13px;
+        }
+        .cover-meta-item strong {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #a5f3fc;
+            margin-bottom: 3px;
+        }
+        .cover-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+
+        .content { padding: 36px 46px 48px; }
+
+        .toc-section {
+            page-break-after: always;
+            break-after: page;
+        }
+        .toc-title { margin: 0 0 6px; font-size: 24px; color: var(--ink); font-weight: 800; }
+        .toc-desc { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+        .toc-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 22px; }
+        .toc-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--ink);
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .toc-link:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary-line);
+            color: var(--primary-dark);
+        }
+        .toc-num {
+            display: inline-block;
+            min-width: 82px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary-dark);
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-line);
+            border-radius: 6px;
+            padding: 2px 8px;
+            text-align: center;
+        }
+        .toc-text { flex: 1; }
+
+        .flow-card {
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin: 16px 0 22px;
+            break-inside: avoid;
+        }
+        .flow-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary-dark);
+            margin: 0 0 12px;
+        }
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .flow-step {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px 11px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .flow-step b {
+            display: block;
+            color: var(--primary-dark);
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .chapter {
+            padding-top: 12px;
+            margin-top: 28px;
+            border-top: 2px solid var(--line);
+        }
+        .chapter:first-of-type { border-top: none; margin-top: 0; }
+        .chapter-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            break-after: avoid;
+        }
+        .chapter-pill {
+            background: #0f172a;
+            color: #67e8f9;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 5px 11px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        h2 { margin: 0; font-size: 20.5px; line-height: 1.25; color: var(--ink); font-weight: 800; }
+        h3 { margin: 20px 0 8px; font-size: 15.5px; color: var(--primary-dark); font-weight: 800; break-after: avoid; }
+        p { margin: 0 0 11px; }
+        ul, ol { margin: 0 0 14px; padding-left: 22px; }
+        li { margin-bottom: 6px; }
+
+        .ui-btn {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .ui-btn-cyan { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-dark); }
+        .ui-btn-emerald { background: var(--emerald-soft); border-color: #6ee7b7; color: #065f46; }
+        .ui-btn-indigo { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+        .ui-btn-amber { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+        .ui-btn-rose { background: var(--rose-soft); border-color: #fda4af; color: #9f1239; }
+        .ui-btn-dark { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 1px 5px;
+            color: #0f172a;
+        }
+
+        .callout {
+            border-radius: 12px;
+            padding: 13px 16px;
+            margin: 14px 0;
+            font-size: 13.5px;
+            break-inside: avoid;
+        }
+        .callout-title { font-weight: 800; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+        .callout-tip { background: var(--primary-soft); border: 1px solid var(--primary-line); border-left: 4px solid var(--primary); color: #164e63; }
+        .callout-info { background: var(--indigo-soft); border: 1px solid var(--indigo-line); border-left: 4px solid var(--indigo); color: #312e81; }
+        .callout-warn { background: var(--amber-soft); border: 1px solid var(--amber-line); border-left: 4px solid #d97706; color: #78350f; }
+        .callout-danger { background: var(--rose-soft); border: 1px solid var(--rose-line); border-left: 4px solid var(--rose); color: #881337; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px;
+            font-size: 13.5px;
+            break-inside: avoid;
+        }
+        th, td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; vertical-align: top; }
+        th { background: #f1f5f9; color: var(--ink); font-weight: 800; font-size: 12.5px; }
+
+        .checklist-page {
+            page-break-before: always;
+            break-before: page;
+            padding-top: 8px;
+        }
+        .cl-banner {
+            background: linear-gradient(135deg, #0f172a, #0e7490);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .cl-banner h2 { color: #ffffff; font-size: 18px; }
+        .cl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+        .cl-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            font-size: 13px;
+            line-height: 1.5;
+            break-inside: avoid;
+        }
+        .cl-box { font-size: 16px; line-height: 1.1; color: var(--primary-dark); font-weight: 800; flex-shrink: 0; }
+
+        .book-footer {
+            margin-top: 28px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border-top: 2px solid var(--line);
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .print-fab {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 99;
+            background: #0e7490;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-weight: 800;
+            font-size: 13.5px;
+            cursor: pointer;
+            box-shadow: 0 12px 28px -8px rgba(14, 116, 144, 0.55);
+        }
+        .print-fab:hover { background: #155e75; }
+
+        @page { size: A4; margin: 14mm; }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .book { max-width: none; box-shadow: none; border-radius: 0; }
+            .content { padding: 14px 8px 20px; }
+            .print-fab { display: none !important; }
+        }
+        @media (max-width: 700px) {
+            .cover { padding: 36px 24px; min-height: auto; }
+            .cover h1 { font-size: 26px; }
+            .cover-meta { grid-template-columns: 1fr; }
+            .content { padding: 24px 20px; }
+            .flow-steps { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <button type="button" class="print-fab" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+
+    <div class="book">
+        <!-- COVER -->
+        <header class="cover">
+            <div class="cover-badge-row">
+                <span class="cover-school">🏫 SMP Negeri 2 Lemahabang (Xpendala)</span>
+                <span class="cover-version">v1.2.0</span>
+            </div>
+
+            <div class="cover-main">
+                <span class="cover-kicker">Buku Panduan Resmi • Portal Admin Website Utama</span>
+                <h1>Panduan Pengelolaan Website Sekolah &amp; CBT</h1>
+                <p class="cover-sub">
+                    Panduan lengkap Administrator Utama &amp; Operator Sekolah untuk mengelola Profil Sekolah, Kepala Sekolah, Berita, Galeri, SPMB, Materi Ajar PDF, Ujian CBT, Kebijakan Akun (Maks. 3 Admin &amp; Proteksi SSO), serta Backup &amp; Restore Sistem.
+                </p>
+            </div>
+
+            <div>
+                <div class="cover-meta">
+                    <div class="cover-meta-item">
+                        <strong>Sasaran Pembaca</strong>
+                        Administrator Utama Website &amp; Operator Sekolah
+                    </div>
+                    <div class="cover-meta-item">
+                        <strong>Alamat Website Utama</strong>
+                        <code>[URL Website]</code>
+                    </div>
+                    <div class="cover-meta-item">
+                        <strong>Login Portal Admin</strong>
+                        <code>[URL Website]/admin/login</code>
+                    </div>
+                    <div class="cover-meta-item">
+                        <strong>Kontak Pengelola</strong>
+                        [Kontak Admin]
+                    </div>
+                </div>
+                <div class="cover-footer">
+                    <span>&copy; 2026 Website Resmi SMP Negeri 2 Lemahabang (Xpendala). All rights reserved.</span>
+                    <span>Edisi Resmi Portal Admin • v1.2.0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- DAFTAR ISI -->
+            <section class="toc-section" id="daftar-isi">
+                <h2 class="toc-title">Daftar Isi</h2>
+                <p class="toc-desc">Klik bab mana saja untuk langsung melompat ke materi yang dibutuhkan.</p>
+                <div class="toc-grid">
+                    <a class="toc-link" href="#pembuka"><span class="toc-num">Pembuka</span><span class="toc-text">Peran Admin Utama, Login Terpisah, &amp; Peta Menu Sidebar</span></a>
+                    <a class="toc-link" href="#bab-1"><span class="toc-num">Bab 1</span><span class="toc-text">Kepegawaian &amp; Profil Sekolah (Hero Banner, Kepala Sekolah, Guru/TU)</span></a>
+                    <a class="toc-link" href="#bab-2"><span class="toc-num">Bab 2</span><span class="toc-text">Publikasi &amp; Informasi (Berita, Lencana BARU, &amp; Galeri)</span></a>
+                    <a class="toc-link" href="#bab-3"><span class="toc-num">Bab 3</span><span class="toc-text">Sarana, Kesiswaan, &amp; Informasi SPMB / PPDB</span></a>
+                    <a class="toc-link" href="#bab-4"><span class="toc-num">Bab 4</span><span class="toc-text">Akademik &amp; Pembelajaran (Materi TinyMCE &amp; Modul PDF)</span></a>
+                    <a class="toc-link" href="#bab-5"><span class="toc-num">Bab 5</span><span class="toc-text">CBT &amp; Evaluasi Siswa (Mapel, Peserta, Bank Soal, Token, Live Monitoring)</span></a>
+                    <a class="toc-link" href="#bab-6"><span class="toc-num">Bab 6</span><span class="toc-text">Manajemen Akun Pengguna (Maks. 3 Admin &amp; Proteksi Akun Tertaut SSO)</span></a>
+                    <a class="toc-link" href="#bab-7"><span class="toc-num">Bab 7</span><span class="toc-text">Pemeliharaan Sistem — Backup &amp; Restore (.SQL &amp; .ZIP)</span></a>
+                    <a class="toc-link" href="#lampiran-a"><span class="toc-num">Lampiran A</span><span class="toc-text">Checklist Setup &amp; Rutinitas Admin Website (1 Halaman)</span></a>
+                    <a class="toc-link" href="#lampiran-b"><span class="toc-num">Lampiran B</span><span class="toc-text">Tanya Jawab &amp; Solusi Masalah Admin (FAQ)</span></a>
+                </div>
+
+                <div class="flow-card">
+                    <div class="flow-title">🧭 Urutan Kerja Utama Admin Website Sekolah</div>
+                    <div class="flow-steps">
+                        <div class="flow-step"><b>1. Profil &amp; Hero</b>Atur identitas sekolah, foto Hero, 2 kartu highlight, &amp; URL JurnalGuru.</div>
+                        <div class="flow-step"><b>2. PTK &amp; Kepsek</b>Aktifkan Kepala Sekolah menjabat &amp; lengkapi direktori Guru/TU.</div>
+                        <div class="flow-step"><b>3. Konten Publik</b>Terbitkan Berita, Galeri, Fasilitas, Ekskul, Prestasi, &amp; SPMB.</div>
+                        <div class="flow-step"><b>4. Akademik &amp; CBT</b>Pantau Materi PDF serta siapkan Mapel, Siswa, Bank Soal, &amp; Sesi CBT.</div>
+                        <div class="flow-step"><b>5. Tata Kelola Akun</b>Atur maks. 3 Admin Website; akun Guru terpusat di JurnalGuru.</div>
+                        <div class="flow-step"><b>6. Backup Berkala</b>Buat &amp; unduh cadangan database `.sql` / penuh `.zip` rutin.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PEMBUKA -->
+            <section class="chapter" id="pembuka">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Pembuka</span>
+                    <h2>Peran Admin Utama &amp; Peta Struktur Panel</h2>
+                </div>
+                <p>Portal Admin Website Utama (<code>[URL Website]/admin/login</code>) adalah pusat kendali seluruh halaman publik, Portal Akademik, CBT Siswa, dan pemeliharaan sistem Website Resmi SMP Negeri 2 Lemahabang.</p>
+                <div class="callout callout-info">
+                    <div class="callout-title">🔐 Pemisahan Keamanan Akun Admin (Non-SSO)</div>
+                    Akun <strong>Admin Utama Website</strong> login secara terpisah di <code>[URL Website]/admin/login</code> dan <strong>tidak terhubung ke SSO JurnalGuru</strong>. Tautan login Admin juga sengaja disembunyikan dari halaman publik agar lebih aman.
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Kelompok Menu Sidebar</th><th>Menu Tersedia</th><th>Fungsi Utama</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Kepegawaian &amp; Profil</strong></td><td><code>Kepala Sekolah (Masa ke Masa)</code>, <code>Dewan Guru &amp; Staf TU</code>, <code>Profil &amp; Pengaturan Sekolah</code></td><td>Identitas sekolah, Foto Hero, sambutan, biodata Kepsek, &amp; direktori PTK</td></tr>
+                        <tr><td><strong>Publikasi &amp; Informasi</strong></td><td><code>Berita &amp; Pengumuman</code>, <code>Galeri Foto &amp; Video</code></td><td>Publikasi berita (otomatis badge <strong>BARU</strong>) &amp; galeri dokumentasi</td></tr>
+                        <tr><td><strong>Sarana &amp; Kesiswaan</strong></td><td><code>Fasilitas &amp; Sarana</code>, <code>Ekstrakurikuler</code>, <code>Prestasi Siswa &amp; Sekolah</code></td><td>Katalog fasilitas kampus, ekskul, &amp; prestasi siswa/sekolah</td></tr>
+                        <tr><td><strong>Kesiswaan &amp; SPMB</strong></td><td><code>Informasi SPMB / PPDB</code></td><td>Pengumuman jadwal, kuota, dan persyaratan SPMB/PPDB</td></tr>
+                        <tr><td><strong>Akademik &amp; Pembelajaran</strong></td><td><code>Materi &amp; Modul Ajar (PDF)</code></td><td>Moderasi &amp; publikasi materi ajar TinyMCE + PDF (`/akademik`)</td></tr>
+                        <tr><td><strong>CBT &amp; Evaluasi Siswa</strong></td><td><code>Jadwal &amp; Sesi Ujian</code>, <code>Monitoring &amp; Nilai Siswa</code>, <code>Bank &amp; Butir Soal</code>, <code>Data Siswa CBT</code>, <code>Mata Pelajaran CBT</code></td><td>Pengelolaan penuh sistem ujian komputer (`/cbt`) &amp; pengawasan live</td></tr>
+                        <tr><td><strong>Pengaturan Sistem</strong></td><td><code>Manajemen Akun Pengguna</code>, <code>Backup &amp; Restore</code></td><td>Atur maks. 3 akun Admin, pantau status SSO, &amp; cadangan sistem</td></tr>
+                        <tr><td><strong>Bantuan &amp; Panduan</strong></td><td><code>Panduan Admin</code></td><td>Buku panduan interaktif Portal Admin &amp; Portal Guru + cetak PDF</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- BAB 1 -->
+            <section class="chapter" id="bab-1">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 1</span>
+                    <h2>Kepegawaian &amp; Profil Sekolah</h2>
+                </div>
+                <h3>1. Mengatur <code>Profil &amp; Pengaturan Sekolah</code></h3>
+                <ul>
+                    <li><strong>Identitas Utama Sekolah:</strong> Ubah nama sekolah, NPSN, akreditasi, visi, misi, dan profil singkat.</li>
+                    <li><strong>Foto Utama &amp; Kartu Beranda (Hero Banner):</strong> Unggah foto utama halaman beranda serta sesuaikan <strong>Judul/Subjudul Kartu Highlight 1 (Kiri)</strong> (default: <em>Prestasi Juara</em>) dan <strong>Kartu Highlight 2 (Kanan)</strong> (default: <em>Eco School</em>). Kedua kartu tersusun sejajar bersih di bawah foto utama tanpa pernah menutupi tulisan nama sekolah.</li>
+                    <li><strong>Tombol Administrasi Guru (Menu Atas):</strong> Isi <strong>URL / Tautan Administrasi Guru</strong> agar tombol <em>Login Portal Web Administrasi</em> pada pop-up <span class="ui-btn ui-btn-emerald">Portal Guru</span> selalu menuju domain JurnalGuru aktif.</li>
+                    <li><strong>Sekretariat &amp; Media Sosial:</strong> Perbarui alamat, telepon, email resmi, serta tautan Facebook, Instagram, dan YouTube sekolah.</li>
+                </ul>
+                <h3>2. Mengelola <code>Kepala Sekolah (Masa ke Masa)</code></h3>
+                <ul>
+                    <li>Tandai Kepala Sekolah aktif dengan status <strong>Sedang Menjabat Saat Ini</strong> agar foto, nama, dan sambutannya otomatis tersinkronisasi ke halaman Beranda dan Spotlight <code>/profil/kepala-sekolah</code>.</li>
+                    <li>Isi <strong>Biodata Resmi</strong> (NIP otomatis diformat spasi rapi di tampilan HP/desktop), tulis <strong>Riwayat Pendidikan</strong> satu jenjang per baris agar tampil berdaftar ke bawah, serta isi kolom <strong>Quotes &amp; Pesan Inspiratif</strong>.</li>
+                </ul>
+                <h3>3. Mengelola <code>Dewan Guru &amp; Staf TU</code></h3>
+                <p>Menampilkan direktori profil publik pada halaman <code>/profil/guru</code> dan <code>/profil/staf-tu</code>. Menu ini khusus untuk profil publik, <em>bukan</em> akun login (akun login Guru terpusat di JurnalGuru).</p>
+            </section>
+
+            <!-- BAB 2 -->
+            <section class="chapter" id="bab-2">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 2</span>
+                    <h2>Publikasi &amp; Informasi (Berita &amp; Galeri)</h2>
+                </div>
+                <ul>
+                    <li><strong><code>Berita &amp; Pengumuman</code>:</strong> Klik <span class="ui-btn ui-btn-cyan">Buat Berita / Pengumuman</span>, unggah foto sampul, tulis isi berita, lalu publikasikan. Berita terbaru otomatis mendapat lencana <strong>BARU</strong> di halaman publik <code>/berita</code> dan Beranda.</li>
+                    <li><strong><code>Galeri Foto &amp; Video</code>:</strong> Tambahkan dokumentasi kegiatan sekolah beserta keterangan agar tampil rapi pada halaman <code>/galeri</code>.</li>
+                </ul>
+            </section>
+
+            <!-- BAB 3 -->
+            <section class="chapter" id="bab-3">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 3</span>
+                    <h2>Sarana, Kesiswaan, &amp; Informasi SPMB / PPDB</h2>
+                </div>
+                <ul>
+                    <li><strong><code>Fasilitas &amp; Sarana</code>:</strong> Kelola foto dan deskripsi ruang kelas, laboratorium, perpustakaan, serta sarana kampus (tampil di <code>/fasilitas</code>).</li>
+                    <li><strong><code>Ekstrakurikuler</code>:</strong> Tambah/edit daftar ekstrakurikuler, pembina, jadwal, dan dokumentasi (<code>/ekstrakurikuler</code>).</li>
+                    <li><strong><code>Prestasi Siswa &amp; Sekolah</code>:</strong> Catat prestasi akademik &amp; non-akademik sekolah (<code>/prestasi</code>).</li>
+                    <li><strong><code>Informasi SPMB / PPDB</code>:</strong> Perbarui alur, syarat, dan jadwal pendaftaran siswa baru setiap tahun ajaran (<code>/spmb</code>).</li>
+                </ul>
+            </section>
+
+            <!-- BAB 4 -->
+            <section class="chapter" id="bab-4">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 4</span>
+                    <h2>Akademik &amp; Pembelajaran (Materi &amp; Modul Ajar PDF)</h2>
+                </div>
+                <ol>
+                    <li>Buka menu <span class="ui-btn">Materi &amp; Modul Ajar (PDF)</span> → klik <span class="ui-btn ui-btn-cyan">Buat Materi Ajar</span> (atau <span class="ui-btn">Ubah</span> untuk moderasi materi guru).</li>
+                    <li>Pilih <strong>Guru Pengampu</strong>, isi <strong>Judul</strong>, <strong>Mata Pelajaran</strong>, dan <strong>Tingkat / Kelas</strong> (<code>Semua Tingkat</code> / <code>VII</code> / <code>VIII</code> / <code>IX</code>).</li>
+                    <li>Tulis isi materi dengan <strong>TinyMCE Editor</strong> (mendukung tabel, format lengkap, dan sisip gambar langsung).</li>
+                    <li><em>(Opsional)</em> Unggah berkas <strong>PDF Modul Ajar</strong> (maksimal <code>30 MB</code>) agar siswa dapat langsung <strong>Lihat PDF</strong> maupun <strong>Unduh PDF</strong> di <code>/akademik</code>.</li>
+                    <li>Aktifkan sakelar <span class="ui-btn ui-btn-emerald">Publikasikan ke Website Sekarang</span> lalu simpan.</li>
+                </ol>
+            </section>
+
+            <!-- BAB 5 -->
+            <section class="chapter" id="bab-5">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 5</span>
+                    <h2>CBT &amp; Evaluasi Siswa (<code>/cbt</code>)</h2>
+                </div>
+                <p>Portal ujian siswa dapat dibuka pada alamat <code>[URL Website]/cbt</code>. Ikuti 5 langkah berurutan berikut saat menyiapkan ujian:</p>
+                <ol>
+                    <li><strong><code>Mata Pelajaran CBT</code>:</strong> Daftarkan seluruh mata pelajaran yang diujikan.</li>
+                    <li><strong><code>Data Siswa CBT</code>:</strong> Masukkan <strong>NISN</strong> (login siswa), <strong>Nama Lengkap</strong>, <strong>Tingkat (`VII/VIII/IX`)</strong>, <strong>Rombel</strong>, <strong>Ruang Ujian</strong>, dan <strong>Password / PIN Login</strong> (mis. <code>123456</code>).</li>
+                    <li><strong><code>Bank &amp; Butir Soal</code>:</strong> Buat paket bank soal, lalu tambahkan butir soal <strong>Pilihan Ganda (A–E + kunci benar + bobot poin)</strong> atau <strong>Uraian/Esai</strong>, lengkap dengan gambar/bagan soal bila perlu.</li>
+                    <li><strong><code>Jadwal &amp; Sesi Ujian</code>:</strong> Pilih paket bank soal, tipe evaluasi (<code>UTS</code>/<code>UAS</code>/<code>Kuis</code>/<code>TryOut</code>), durasi menit, waktu buka–tutup, <strong>Batas Pelanggaran Layar</strong> (default <code>3x</code>), acak soal/opsi, serta buat <strong>Sesi Ujian</strong> lengkap dengan <strong>Token Ujian</strong> dan <strong>PIN Buka Kunci Pengawas</strong>.</li>
+                    <li><strong><code>Monitoring &amp; Nilai Siswa</code> (Live 5 Detik):</strong> Tabel menyegarkan otomatis tiap 5 detik untuk memantau status <span class="ui-btn ui-btn-cyan">Mengerjakan</span>, <span class="ui-btn ui-btn-rose">TERKUNCI</span>, dan <span class="ui-btn ui-btn-emerald">Selesai</span> (nilai Pilihan Ganda otomatis dihitung). Gunakan <span class="ui-btn ui-btn-amber">Buka Kunci</span> untuk membuka siswa yang ter-lock atau <span class="ui-btn ui-btn-rose">Reset Sesi</span> bila perangkat siswa bermasalah fatal.</li>
+                </ol>
+            </section>
+
+            <!-- BAB 6 -->
+            <section class="chapter" id="bab-6">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 6</span>
+                    <h2>Manajemen Akun Pengguna &amp; Kebijakan SSO</h2>
+                </div>
+                <div class="callout callout-warn">
+                    <div class="callout-title">⚖️ Aturan Baku Kuota &amp; Pemisahan Akun (Mulai v1.1.0)</div>
+                    <ul>
+                        <li><strong>Khusus Peran Admin Utama (Maksimal 3 Akun):</strong> Di Website Utama, Admin <strong>hanya dapat membuat akun berperan Admin Utama Website</strong> dengan batas keras maksimal <strong>3 akun</strong>. Saat kuota penuh (<code>3 / 3</code>), tombol <span class="ui-btn ui-btn-cyan">Buat Akun Admin</span> otomatis hilang dan akses <code>/admin/users/create</code> diblokir <code>403 Forbidden</code>.</li>
+                        <li><strong>Tidak Bisa Membuat Akun Guru di Website Utama:</strong> Seluruh akun Guru dibuat dan dikelola terpusat melalui menu <strong>Master Guru</strong> pada <strong>Portal Administrasi Guru (JurnalGuru)</strong>, lalu tersinkronisasi otomatis saat guru masuk via SSO.</li>
+                    </ul>
+                </div>
+                <div class="callout callout-danger">
+                    <div class="callout-title">🛡️ Proteksi Mutlak Akun Tertaut SSO &amp; Admin Aktif</div>
+                    <ul>
+                        <li><strong>Akun berstatus <code>Tertaut SSO</code> tidak dapat dihapus</strong> oleh Admin Website Utama (checkbox Hapus Massal dinonaktifkan, tombol Hapus di halaman Ubah disembunyikan, dan diblokir penuh di server).</li>
+                        <li><strong>Tombol <code>Reset Password</code> disembunyikan</strong> untuk akun <code>Tertaut SSO</code>, dan field <code>Email</code>, <code>Password</code>, serta <code>Peran</code> dikunci di halaman Ubah. Pengubahan sandi atau penonaktifan (<code>Off</code>) akun Guru dilakukan langsung di JurnalGuru.</li>
+                        <li>Peran (<code>Admin Utama</code> &harr; <code>Guru</code>) tidak dapat ditukar pada halaman Ubah, dan Admin tidak dapat menghapus akunnya sendiri maupun satu-satunya Admin yang tersisa.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- BAB 7 -->
+            <section class="chapter" id="bab-7">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Bab 7</span>
+                    <h2>Pemeliharaan Sistem — Backup &amp; Restore</h2>
+                </div>
+                <ol>
+                    <li>Buka menu <span class="ui-btn">Backup &amp; Restore</span> di kelompok <em>Pengaturan Sistem</em>.</li>
+                    <li>Pilih <span class="ui-btn ui-btn-cyan">Backup Database (.sql)</span> untuk mencadangkan seluruh data tabel, atau <span class="ui-btn ui-btn-emerald">Backup Lengkap (.zip)</span> untuk mencadangkan database beserta seluruh foto &amp; file PDF unggahan.</li>
+                    <li>Klik tombol <span class="ui-btn">Unduh</span> untuk menyimpan cadangan aman di komputer lokal / Google Drive sekolah.</li>
+                    <li>Untuk memulihkan data, gunakan tombol <span class="ui-btn ui-btn-amber">Restore</span> dari daftar cadangan server atau unggah berkas <code>.sql</code> / <code>.zip</code> (maksimal <code>200 MB</code>).</li>
+                </ol>
+                <div class="callout callout-tip">
+                    <div class="callout-title">💡 Rekomendasi Jadwal Backup</div>
+                    Lakukan backup database minimal <strong>1 kali setiap minggu</strong> dan buat <strong>Backup Lengkap (.zip)</strong> setiap menjelang ujian CBT atau akhir semester.
+                </div>
+            </section>
+
+            <!-- LAMPIRAN A -->
+            <section class="checklist-page" id="lampiran-a">
+                <div class="cl-banner">
+                    <div>
+                        <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#a5f3fc;">Lampiran A &bull; Siap Cetak 1 Lembar Kontrol Admin</div>
+                        <h2>Checklist Setup &amp; Rutinitas Admin Website</h2>
+                    </div>
+                    <div style="font-size:12px;font-weight:700;text-align:right;">
+                        SMP Negeri 2 Lemahabang<br>Portal Admin v1.2.0
+                    </div>
+                </div>
+                <ul class="cl-list">
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>1. Profil &amp; Hero Beranda:</strong> Cek NPSN, Akreditasi, Foto Utama Hero, 2 Kartu Highlight Beranda, Kontak, Medsos, &amp; <strong>URL Web Administrasi Guru</strong>.</div></li>
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>2. Kepala Sekolah &amp; PTK:</strong> Pastikan Kepala Sekolah aktif berstatus <strong>Sedang Menjabat Saat Ini</strong> lengkap dengan foto, biodata, riwayat pendidikan berbaris, &amp; quotes; lengkapi direktori <strong>Dewan Guru &amp; Staf TU</strong>.</div></li>
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>3. Publikasi &amp; SPMB:</strong> Perbarui Berita, Galeri, Fasilitas, Ekstrakurikuler, Prestasi, dan Informasi SPMB / PPDB.</div></li>
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>4. Kesiapan CBT:</strong> Verifikasi Mata Pelajaran CBT, Data Siswa CBT (NISN &amp; PIN), Bank Soal, dan Jadwal/Token Sesi Ujian sebelum hari-H.</div></li>
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>5. Audit Akun Admin (Maks. 3):</strong> Cek <code>Manajemen Akun Pengguna</code> — pastikan maksimal 3 akun Admin Utama Website aktif &amp; seluruh akun Guru berstatus <code>Tertaut SSO</code>.</div></li>
+                    <li class="cl-item"><span class="cl-box">☐</span><div><strong>6. Backup Berkala:</strong> Buat &amp; unduh cadangan <code>.sql</code> / <code>.zip</code> dari menu <code>Backup &amp; Restore</code> ke penyimpanan di luar server.</div></li>
+                </ul>
+            </section>
+
+            <!-- LAMPIRAN B -->
+            <section class="chapter" id="lampiran-b">
+                <div class="chapter-head">
+                    <span class="chapter-pill">Lampiran B</span>
+                    <h2>Tanya Jawab &amp; Solusi Masalah Admin (FAQ)</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th style="width:36%;">Kendala / Pertanyaan</th><th>Solusi Cepat</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Tidak bisa membuat akun Guru di Website Utama?</strong></td><td>Akun Guru dikelola terpusat di <strong>JurnalGuru (menu Master Guru)</strong>. Setelah dibuat di sana, guru langsung login di <code>/guru/login</code> memakai Email/NIP &amp; sandi JurnalGuru — akun otomatis terbentuk (<code>Tertaut SSO</code>).</td></tr>
+                        <tr><td><strong>Akun <code>Tertaut SSO</code> tidak bisa dihapus atau direset sandi?</strong></td><td>Sesuai kebijakan keamanan SSO, penghapusan, penonaktifan (<code>Off</code>), dan reset sandi akun Guru dilakukan dari <strong>Master Guru</strong> di JurnalGuru agar kedua portal selalu sinkron.</td></tr>
+                        <tr><td><strong>Tombol Buat Akun Admin hilang / muncul 403?</strong></td><td>Kuota maksimal <strong>3 akun Admin Utama Website</strong> sudah penuh (<code>3 / 3</code>). Hapus salah satu akun Admin cadangan lain terlebih dahulu jika perlu mengganti pengelola.</td></tr>
+                        <tr><td><strong>Siswa CBT berstatus <code>TERKUNCI</code> saat ujian?</strong></td><td>Buka <code>Monitoring &amp; Nilai Siswa</code> lalu klik <span class="ui-btn ui-btn-amber">Buka Kunci</span> pada baris siswa terkait (atau gunakan PIN Pengawas sesi ujian).</td></tr>
+                        <tr><td><strong>Guru gagal login di <code>/guru/login</code>?</strong></td><td>Pastikan di JurnalGuru akun guru berstatus <strong>On (Aktif)</strong> dan berperan <strong>Guru</strong> (bukan Admin JurnalGuru), serta Email/NIP diketik benar.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="book-footer">
+                    <span>&copy; 2026 Website Resmi SMP Negeri 2 Lemahabang (Xpendala). All rights reserved.</span>
+                    <span>Kontak: [Kontak Admin] &bull; v1.2.0</span>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>
