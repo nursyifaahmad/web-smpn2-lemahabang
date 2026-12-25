@@ -11,6 +11,7 @@ class SchoolProfile extends Model
         'npsn',
         'accreditation',
         'hero_image',
+        'page_banner_image',
         'hero_badge_1_title',
         'hero_badge_1_subtitle',
         'hero_badge_2_title',
@@ -62,6 +63,20 @@ class SchoolProfile extends Model
                 return asset($this->hero_image);
             }
             return asset('storage/' . $this->hero_image);
+        }
+
+        return asset('assets/img/carousel-1.jpg');
+    }
+
+    public function getPageBannerImageUrlAttribute(): string
+    {
+        $path = trim((string) $this->page_banner_image);
+        if ($path !== '') {
+            if (str_starts_with($path, 'http') || str_starts_with($path, 'assets/')) {
+                return asset($path);
+            }
+
+            return asset('storage/' . $path);
         }
 
         return asset('assets/img/carousel-1.jpg');

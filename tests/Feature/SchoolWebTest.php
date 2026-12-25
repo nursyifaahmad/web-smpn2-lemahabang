@@ -175,6 +175,7 @@ class SchoolWebTest extends TestCase
             $response->assertStatus(200);
             $response->assertSee('Identitas Utama Sekolah');
             $response->assertSee('Foto Utama Beranda (Hero Banner)');
+            $response->assertSee('Foto Background Header Halaman (Banner)');
             $response->assertSee('Kartu Statistik Beranda (3 Kartu Highlight)');
             $response->assertSee('Kartu 1 — Judul (Akreditasi)');
             $response->assertSee('Kartu 2 — Judul (Guru & Staf)');
@@ -233,6 +234,35 @@ class SchoolWebTest extends TestCase
             $customHome->assertSee('Berpengalaman & Profesional');
             $customHome->assertSee('Sekolah Ramah Anak');
             $customHome->assertSee('Adiwiyata Nasional');
+        } finally {
+            \Illuminate\Support\Facades\DB::rollBack();
+        }
+    }
+
+    public function test_page_banner_background_is_configurable_with_default_fallback(): void
+    {
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            $profile = \App\Models\SchoolProfile::first();
+            $this->assertNotNull($profile);
+
+            // 1. Default fallback when empty
+            $profile->update(['page_banner_image' => null]);
+
+            $defaultBerita = $this->get('/berita');
+            $defaultBerita->assertStatus(200);
+            $defaultBerita->assertSee('assets/img/carousel-1.jpg', false);
+
+            // 2. Custom uploaded banner image applies across public subpages
+            $profile->update(['page_banner_image' => 'profiles/banner-header-sekolah.jpg']);
+
+            $customBerita = $this->get('/berita');
+            $customBerita->assertStatus(200);
+            $customBerita->assertSee('storage/profiles/banner-header-sekolah.jpg', false);
+
+            $customFasilitas = $this->get('/fasilitas');
+            $customFasilitas->assertStatus(200);
+            $customFasilitas->assertSee('storage/profiles/banner-header-sekolah.jpg', false);
         } finally {
             \Illuminate\Support\Facades\DB::rollBack();
         }

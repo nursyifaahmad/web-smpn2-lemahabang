@@ -38,7 +38,9 @@ class SchoolProfileForm
                     ]),
 
                 Section::make('Foto Utama Beranda (Hero Banner)')
-                    ->description('Pengaturan foto gedung/kegiatan sekolah pada halaman depan.')
+                    ->description('Pengaturan foto gedung/kegiatan sekolah pada halaman depan dan background banner header sub-halaman.')
+                    ->columnSpanFull()
+                    ->columns(2)
                     ->schema([
                         FileUpload::make('hero_image')
                             ->label('Foto Utama Gedung / Sampul Sekolah')
@@ -46,8 +48,20 @@ class SchoolProfileForm
                             ->disk('public')
                             ->directory('profiles')
                             ->imageEditor()
-                            ->columnSpanFull()
                             ->helperText('Format JPG/PNG, rekomendasi resolusi minimal 800x600 px. Jika belum diunggah, foto bawaan akan digunakan.'),
+                        FileUpload::make('page_banner_image')
+                            ->label('Foto Background Header Halaman (Banner)')
+                            ->image()
+                            ->disk('public')
+                            ->directory('profiles')
+                            ->imageEditor()
+                            ->imageEditorAspectRatios([
+                                '16:5',
+                                '16:9',
+                                '3:1',
+                                null,
+                            ])
+                            ->helperText('Background banner header pada semua sub-halaman (Berita, Profil, Fasilitas, Galeri, SPMB, dll.). Gunakan editor potong gambar (crop) rasio lebar agar proporsional. Jika kosong, otomatis memakai gambar bawaan.'),
                     ]),
 
                 Section::make('Kartu Statistik Beranda (3 Kartu Highlight)')

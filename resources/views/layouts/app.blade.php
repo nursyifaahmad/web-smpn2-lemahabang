@@ -586,10 +586,15 @@
             line-height: 1.2;
         }
 
+        @php
+            $layoutProfile = $profile ?? \App\Models\SchoolProfile::first();
+            $pageBannerUrl = $layoutProfile ? $layoutProfile->page_banner_image_url : asset('assets/img/carousel-1.jpg');
+        @endphp
+
         /* Breadcrumb banner */
         .bg-breadcrumb {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(14, 116, 144, 0.85) 100%), 
-                        url('{{ asset("assets/img/carousel-1.jpg") }}') center center no-repeat;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(14, 116, 144, 0.85) 100%),
+                        url('{{ $pageBannerUrl }}') center center no-repeat;
             background-size: cover;
             border-bottom: 1px solid #e2e8f0;
         }

@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.5.0] — 2026-12-25
+
+Penambahan fitur minor (*backward-compatible*): **Unggah Foto Background Header Halaman (Banner) di Portal Admin dengan Editor Crop**.
+
+### Fitur Baru
+- **Kolom Background Banner Header (`database/migrations/2026_12_25_171500_add_page_banner_image_to_school_profiles_table.php`, `app/Models/SchoolProfile.php`)**: Menambahkan kolom `page_banner_image` dan accessor `page_banner_image_url` dengan fallback otomatis ke gambar bawaan (`assets/img/carousel-1.jpg`) apabila kosong.
+- **Editor Crop di Portal Admin (`app/Filament/Resources/SchoolProfiles/Schemas/SchoolProfileForm.php`)**: Menambahkan field unggah **Foto Background Header Halaman (Banner)** pada menu **Profil & Pengaturan Sekolah** lengkap dengan editor potong gambar (`imageEditor`) dan preset rasio lebar (`16:5`, `16:9`, `3:1`, serta bebas).
+- **Banner Sub-Halaman Dinamis (`resources/views/layouts/app.blade.php`)**: Menghubungkan background `.bg-breadcrumb` pada seluruh sub-halaman publik (*Berita, Profil, Fasilitas, Ekstrakurikuler, Prestasi, Galeri, Akademik, SPMB, Kontak*) ke `page_banner_image_url`.
+
+---
+
 ## [v1.4.0] — 2026-12-25
 
 Penambahan fitur minor (*backward-compatible*): **Pengaturan Dinamis 3 Kartu Statistik Beranda di Portal Admin**.
