@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.2] — 2026-12-25
+
+Penyesuaian UI ringan (*patch*): **Menghaluskan Gaya Sidebar Portal Admin & Guru (Tanpa Outline Kaku & Teks Lebih Ringan)**.
+
+### Perubahan UI
+- **Sidebar Halus & Modern (`resources/views/filament/components/sidebar-styles.blade.php`)**: Menghapus border/outline dan garis aksen kiri tebal pada header dropdown maupun menu aktif, mengganti label grup dari kapital tebal menjadi semi-tebal natural (`font-weight: 600`) dengan latar warna tipis lembut, serta menipiskan garis pemandu sub-menu menjadi `1px` halus agar tampilan jauh lebih luwes di Tema Terang maupun Tema Gelap.
+
+---
+
 ## [v1.10.1] — 2026-12-25
 
 Penyesuaian UI ringan (*patch*): **Pembeda Warna Halus antara Dropdown Grup Menu & Sub-Menu pada Sidebar Portal Admin dan Portal Guru**.
