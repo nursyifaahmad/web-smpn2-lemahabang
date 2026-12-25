@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.8.0] — 2026-12-25
+
+Penambahan fitur minor (*backward-compatible*): **Text Editor Bergaya Microsoft Word (TinyMCE) pada Form Pertanyaan Soal & Pilihan Jawaban (A–E) CBT**.
+
+### Fitur Baru & Peningkatan Keamanan
+- **Editor MS Word di Wizard Bank Soal (`resources/views/filament/pages/cbt-question-bank-wizard.blade.php`, `InteractsWithQuestionBankWizard`)**: Mengganti input teks polos pada **Teks Pertanyaan Soal** (toolbar lengkap MS Word) dan seluruh **Pilihan Jawaban A–E** (toolbar ringkas MS Word) dengan **TinyMCE 7 lokal berbahasa Indonesia**, mendukung pangkat (`x²`), indeks (`H₂O`), simbol Matematika/IPA (`charmap`), tabel, daftar, warna teks, tulisan Arab (RTL/LTR), sisip/tempel gambar langsung (`Ctrl + V`), serta sinkronisasi instan (`CbtTiny.flush`) sebelum perpindahan nomor.
+- **Sanitasi HTML Aman & Deteksi Konten Kaya (`app/Support/RichTextSanitizer.php`, `CbtQuestion`, `AcademicController`)**: Menambahkan sanitasi HTML berbasis DOM untuk mempertahankan format MS Word sembari membersihkan tag/atribut XSS (`<script>`, `on*=`, `javascript:`), mendeteksi editor kosong `<p><br></p>` vs soal/opsi berisi gambar saja, serta menonaktifkan unggah SVG pada `uploadEditorImage`.
+- **Tampilan Lembar Ujian Siswa & Panduan Guru (`resources/views/cbt/room.blade.php`, `CbtController`, `docs/GUIDEBOOK_PORTAL_GURU.*`)**: Menambahkan styling `.cbt-rich-content` agar tabel, daftar bernomor/bullet, pangkat/indeks, dan gambar inline tampil rapi di layar HP maupun desktop siswa, serta menyinkronkan Bab 3 Buku Panduan Guru.
+
+---
+
 ## [v1.7.0] — 2026-12-25
 
 Penambahan fitur minor (*backward-compatible*): **Wizard 3 Langkah (*Step-by-Step*) Pembuatan & Pengelolaan Bank & Butir Soal CBT dengan Peta Tombol Angka Soal**.

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\RichTextSanitizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,7 +51,8 @@ class CbtQuestion extends Model
      */
     public function completionStatus(): string
     {
-        $hasText = trim((string) $this->question_text) !== '';
+        $hasText = RichTextSanitizer::hasMeaningfulContent($this->question_text)
+            || trim((string) $this->question_image) !== '';
 
         if ($this->type === 'uraian') {
             return $hasText ? 'complete' : 'empty';
@@ -60,7 +62,10 @@ class CbtQuestion extends Model
             ? $this->options
             : $this->options()->get();
 
-        $filledOptions = $options->filter(fn (CbtQuestionOption $opt): bool => trim((string) $opt->option_text) !== '');
+        $filledOptions = $options->filter(fn (CbtQuestionOption $opt): bool => (
+            RichTextSanitizer::hasMeaningfulContent($opt->option_text)
+            || trim((string) $opt->option_image) !== ''
+        ));
         $hasCorrect = $filledOptions->contains(fn (CbtQuestionOption $opt): bool => (bool) $opt->is_correct);
 
         if ($hasText && $filledOptions->count() >= 2 && $hasCorrect) {

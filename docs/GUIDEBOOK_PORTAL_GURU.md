@@ -92,8 +92,9 @@ Menu **`Bank & Butir Soal`** dirancang bertahap 3 langkah agar sangat mudah digu
    - Pilih salah satu jenis soal: **`Pilihan Ganda Semua`**, **`Esai / Uraian Semua`**, atau **`Kombinasi (PG + Esai)`**.
    - Tentukan **Jumlah Soal** (tersedia tombol cepat `10` / `20` / `30` / `40` / `50`) dan **Bobot Nilai Default** (bisa memakai tombol bantu **`Hitung Bobot Otomatis = 100`**). Bobot nilai tetap dapat diubah satuan per soal di Langkah 3.
    - Klik **`Mulai Buat Soal (Langkah 3)`**.
-3. **Langkah 3 — Membuat Soal Satu per Satu dengan Peta Tombol Angka:**
-   - Ketik **Teks Pertanyaan**, unggah **Gambar/Bagan** (opsional), ubah **Bobot Poin** soal ini bila perlu, dan untuk Pilihan Ganda isi opsi **A–D** *(atau klik `+ Tambah Opsi E`)* lalu klik tombol **`Jadikan Kunci`** tepat pada 1 jawaban benar.
+3. **Langkah 3 — Membuat Soal Satu per Satu dengan Editor MS Word & Peta Tombol Angka:**
+   - Ketik **Teks Pertanyaan** menggunakan **Text Editor bergaya Microsoft Word (TinyMCE)** — mendukung tebal/miring/garis bawah, pangkat (`x²`), indeks (`H₂O`), simbol Matematika/IPA, daftar bernomor, tabel, tulisan Arab (RTL), serta sisip atau tempel gambar langsung (`Ctrl + V`).
+   - Ubah **Bobot Poin** soal ini bila perlu; untuk Pilihan Ganda isi opsi **A–D** *(atau klik `+ Tambah Opsi E`)* juga dengan **editor bergaya Word** (bisa rumus, simbol, maupun gambar jawaban) lalu klik tombol **`Jadikan Kunci`** tepat pada 1 jawaban benar.
    - Untuk berpindah nomor setelah selesai 1 soal, cukup klik **tombol angka soal (`1`, `2`, `3`, ..., `N`)** pada **Peta Nomor Soal** di kanan atau tekan **`Simpan & Lanjut ke No. Berikutnya`** — setiap perpindahan **otomatis menyimpan soal** ke server sehingga aman bila koneksi terputus.
    - Warna tombol angka membantu memantau progres: **Hijau** (lengkap), **Kuning** (belum lengkap/belum ada kunci), **Abu-abu** (kosong). Klik **`Simpan & Selesai`** setelah beres.
 

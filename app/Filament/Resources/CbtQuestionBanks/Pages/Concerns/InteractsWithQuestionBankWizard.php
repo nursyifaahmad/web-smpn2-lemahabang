@@ -8,6 +8,7 @@ use App\Models\CbtQuestionBank;
 use App\Models\CbtQuestionOption;
 use App\Models\CbtSubject;
 use App\Models\CbtTeacherClassroom;
+use App\Support\RichTextSanitizer;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -691,11 +692,14 @@ trait InteractsWithQuestionBankWizard
             ? $this->activeQuestionType
             : 'pilihan_ganda';
 
-        DB::transaction(function () use ($question, $type, $weight, $imagePath): void {
+        $cleanQuestionHtml = RichTextSanitizer::clean($this->activeQuestionText);
+        $this->activeQuestionText = $cleanQuestionHtml;
+
+        DB::transaction(function () use ($question, $type, $weight, $imagePath, $cleanQuestionHtml): void {
             $question->update([
                 'type' => $type,
                 'score_weight' => round($weight, 2),
-                'question_text' => trim($this->activeQuestionText),
+                'question_text' => $cleanQuestionHtml,
                 'question_image' => $imagePath,
             ]);
 
@@ -706,6 +710,7 @@ trait InteractsWithQuestionBankWizard
 
                 foreach (array_values($this->activeOptions) as $idx => $opt) {
                     $label = $labels[$idx] ?? chr(65 + $idx);
+                    $cleanOptionHtml = RichTextSanitizer::clean((string) ($opt['text'] ?? ''));
                     $isCorrect = ! empty($opt['is_correct']) && ! $correctAssigned;
                     if ($isCorrect) {
                         $correctAssigned = true;
@@ -721,7 +726,7 @@ trait InteractsWithQuestionBankWizard
                     if ($optModel) {
                         $optModel->update([
                             'option_label' => $label,
-                            'option_text' => trim((string) ($opt['text'] ?? '')),
+                            'option_text' => $cleanOptionHtml,
                             'is_correct' => $isCorrect,
                         ]);
                         $keptIds[] = $optModel->id;
@@ -729,13 +734,14 @@ trait InteractsWithQuestionBankWizard
                         $created = CbtQuestionOption::query()->create([
                             'question_id' => $question->id,
                             'option_label' => $label,
-                            'option_text' => trim((string) ($opt['text'] ?? '')),
+                            'option_text' => $cleanOptionHtml,
                             'is_correct' => $isCorrect,
                         ]);
                         $keptIds[] = $created->id;
                         $this->activeOptions[$idx]['id'] = $created->id;
                     }
                     $this->activeOptions[$idx]['label'] = $label;
+                    $this->activeOptions[$idx]['text'] = $cleanOptionHtml;
                     $this->activeOptions[$idx]['is_correct'] = $isCorrect;
                 }
 

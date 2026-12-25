@@ -10,7 +10,7 @@
 
     <style>
         .qb-shell {
-            max-width: 72rem;
+            max-width: 74rem;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -228,6 +228,23 @@
             color: #dc2626;
         }
 
+        /* TinyMCE Wrapper Polish */
+        .qb-tiny-wrap .tox-tinymce {
+            border-radius: 0.7rem !important;
+            border: 1.5px solid #cbd5e1 !important;
+            overflow: hidden;
+        }
+        .dark .qb-tiny-wrap .tox-tinymce {
+            border-color: #3f3f46 !important;
+        }
+        .qb-tiny-wrap .tox-editor-header {
+            box-shadow: none !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .dark .qb-tiny-wrap .tox-editor-header {
+            border-bottom-color: #27272a !important;
+        }
+
         /* Mode Cards (Step 2) */
         .qb-mode-grid {
             display: grid;
@@ -332,7 +349,7 @@
         /* Step 3 Layout (2 Columns: Left Active Editor, Right Number Grid) */
         .qb-step3-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 19rem;
+            grid-template-columns: minmax(0, 1fr) 18.5rem;
             gap: 1.25rem;
             align-items: start;
         }
@@ -442,58 +459,61 @@
             display: inline-block;
         }
 
-        /* Option Rows (Pilihan Ganda) */
+        /* Option Cards (Pilihan Ganda dengan TinyMCE Penuh) */
         .qb-opt-list {
             display: flex;
             flex-direction: column;
-            gap: 0.65rem;
+            gap: 0.85rem;
         }
-        .qb-opt-row {
+        .qb-opt-card {
             display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.65rem 0.75rem;
-            border-radius: 0.75rem;
+            flex-direction: column;
+            gap: 0.6rem;
+            padding: 0.85rem;
+            border-radius: 0.85rem;
             border: 1.5px solid #e2e8f0;
             background: #f8fafc;
             transition: all 0.15s ease;
         }
-        .dark .qb-opt-row {
+        .dark .qb-opt-card {
             border-color: #27272a;
             background: #09090b;
         }
-        .qb-opt-row.is-correct {
+        .qb-opt-card.is-correct {
             border-color: #10b981;
             background: #ecfdf5;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12);
         }
-        .dark .qb-opt-row.is-correct {
+        .dark .qb-opt-card.is-correct {
             border-color: #10b981;
-            background: rgba(16, 185, 129, 0.14);
+            background: rgba(16, 185, 129, 0.12);
         }
-        @media (max-width: 640px) {
-            .qb-opt-row {
-                flex-wrap: wrap;
-            }
+        .qb-opt-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
         }
         .qb-opt-letter {
-            width: 2rem;
-            height: 2rem;
-            border-radius: 0.55rem;
+            width: 1.9rem;
+            height: 1.9rem;
+            border-radius: 0.5rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             background: #e2e8f0;
             color: #334155;
             flex-shrink: 0;
         }
-        .qb-opt-row.is-correct .qb-opt-letter {
+        .qb-opt-card.is-correct .qb-opt-letter {
             background: #059669;
             color: #ffffff;
         }
         .qb-key-btn {
-            padding: 0.42rem 0.75rem;
+            padding: 0.38rem 0.8rem;
             border-radius: 0.55rem;
             border: 1.5px solid #cbd5e1;
             background: #ffffff;
@@ -572,8 +592,8 @@
             background: #fef2f2;
             border-color: #fecaca;
             color: #b91c1c;
-            padding: 0.42rem 0.75rem;
-            font-size: 0.76rem;
+            padding: 0.38rem 0.7rem;
+            font-size: 0.74rem;
         }
         .dark .qb-btn-danger-soft {
             background: rgba(220, 38, 38, 0.14);
@@ -597,13 +617,187 @@
             color: #6ee7b7;
             border-color: rgba(16, 185, 129, 0.35);
         }
+        .qb-weight-box {
+            margin-top: 0.85rem;
+            padding: 0.75rem;
+            border-radius: 0.7rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            color: #64748b;
+        }
+        .dark .qb-weight-box {
+            background: #09090b;
+            border-color: #27272a;
+            color: #a1a1aa;
+        }
     </style>
+
+    {{-- Helper JS Terpadu untuk TinyMCE Bergaya MS Word + Sinkronisasi Instan Livewire --}}
+    <script>
+        if (!window.CbtTiny) {
+            window.CbtTiny = {
+                registry: {},
+                uploadUrl: @js(route('admin.upload-editor-image')),
+                langUrl: @js(asset('vendor/tinymce/langs/id.js')),
+                getCsrf() {
+                    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @js(csrf_token());
+                },
+                mount(elId, wire, wireProp, initialHtml, mode, attempt = 0) {
+                    if (typeof window.tinymce === 'undefined') {
+                        if (attempt < 50) {
+                            setTimeout(() => this.mount(elId, wire, wireProp, initialHtml, mode, attempt + 1), 80);
+                        }
+                        return;
+                    }
+
+                    const targetEl = document.getElementById(elId);
+                    if (!targetEl) {
+                        return;
+                    }
+
+                    const existing = window.tinymce.get(elId);
+                    if (existing) {
+                        try { existing.remove(); } catch (e) {}
+                    }
+
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const isQuestion = mode === 'question';
+                    const self = this;
+
+                    const uploadImageBlob = (blob, filename, progress) => new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', self.uploadUrl);
+                        xhr.setRequestHeader('X-CSRF-TOKEN', self.getCsrf());
+                        xhr.setRequestHeader('Accept', 'application/json');
+
+                        if (progress) {
+                            xhr.upload.onprogress = (e) => {
+                                if (e.lengthComputable) {
+                                    progress((e.loaded / e.total) * 100);
+                                }
+                            };
+                        }
+
+                        xhr.onload = () => {
+                            if (xhr.status < 200 || xhr.status >= 300) {
+                                reject('Gagal mengunggah gambar (HTTP ' + xhr.status + ').');
+                                return;
+                            }
+                            try {
+                                const json = JSON.parse(xhr.responseText);
+                                if (json && typeof json.location === 'string') {
+                                    resolve(json.location);
+                                } else {
+                                    reject('Respons server gambar tidak valid.');
+                                }
+                            } catch (e) {
+                                reject('Format respons unggah gambar tidak dikenali.');
+                            }
+                        };
+
+                        xhr.onerror = () => reject('Koneksi terputus saat mengunggah gambar.');
+
+                        const formData = new FormData();
+                        formData.append('file', blob, filename);
+                        formData.append('_token', self.getCsrf());
+                        xhr.send(formData);
+                    });
+
+                    window.tinymce.init({
+                        selector: '#' + elId,
+                        license_key: 'gpl',
+                        language: 'id',
+                        language_url: self.langUrl,
+                        promotion: false,
+                        branding: false,
+                        menubar: false,
+                        statusbar: isQuestion,
+                        skin: isDark ? 'oxide-dark' : 'oxide',
+                        content_css: isDark ? 'dark' : 'default',
+                        min_height: isQuestion ? 230 : 92,
+                        max_height: isQuestion ? 520 : 260,
+                        autoresize_bottom_margin: isQuestion ? 16 : 8,
+                        plugins: isQuestion
+                            ? 'advlist autolink lists link image charmap table directionality autoresize fullscreen searchreplace wordcount'
+                            : 'lists image charmap directionality autoresize',
+                        toolbar: isQuestion
+                            ? 'undo redo | fontsize fontfamily | bold italic underline strikethrough | superscript subscript | forecolor backcolor | alignleft aligncenter alignright alignjustify | rtl ltr | bullist numlist outdent indent | table image charmap | removeformat fullscreen'
+                            : 'bold italic underline | superscript subscript | forecolor backcolor | alignleft aligncenter alignright | rtl ltr | image charmap | removeformat',
+                        toolbar_mode: 'wrap',
+                        font_size_formats: '10pt 12pt 14pt 16pt 18pt 24pt 32pt',
+                        font_family_formats: 'Plus Jakarta Sans=Plus Jakarta Sans,sans-serif; Arial=arial,helvetica,sans-serif; Times New Roman=times new roman,times,serif; Georgia=georgia,palatino,serif; Courier New=courier new,courier,monospace; Tahoma=tahoma,sans-serif; Verdana=verdana,sans-serif',
+                        content_style: isQuestion
+                            ? 'body { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 14px; line-height: 1.6; padding: 6px 8px; } p { margin: 0 0 0.5rem 0; } img { max-width: 100%; height: auto; border-radius: 6px; } table { border-collapse: collapse; width: 100%; } table td, table th { border: 1px solid #cbd5e1; padding: 6px 8px; }'
+                            : 'body { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 13.5px; line-height: 1.5; padding: 4px 6px; } p { margin: 0 0 0.25rem 0; } p:last-child { margin-bottom: 0; } img { max-width: 100%; max-height: 160px; height: auto; border-radius: 6px; }',
+                        paste_data_images: true,
+                        automatic_uploads: true,
+                        images_upload_url: self.uploadUrl,
+                        file_picker_types: 'image',
+                        file_picker_callback: (cb) => {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp';
+                            input.onchange = () => {
+                                const file = input.files?.[0];
+                                if (!file) return;
+                                uploadImageBlob(file, file.name)
+                                    .then((url) => cb(url, { alt: file.name }))
+                                    .catch((msg) => alert(msg));
+                            };
+                            input.click();
+                        },
+                        images_upload_handler: (blobInfo, progress) => uploadImageBlob(blobInfo.blob(), blobInfo.filename(), progress),
+                        setup: (editor) => {
+                            const pushState = () => {
+                                try {
+                                    wire.$set(wireProp, editor.getContent(), false);
+                                } catch (e) {}
+                            };
+
+                            editor.on('init', () => {
+                                editor.setContent(initialHtml || '');
+                                self.registry[elId] = { wire, wireProp };
+                            });
+
+                            editor.on('input change keyup undo redo SetContent blur', pushState);
+                        },
+                    });
+                },
+                unmount(elId) {
+                    delete this.registry[elId];
+                    if (typeof window.tinymce !== 'undefined') {
+                        const ed = window.tinymce.get(elId);
+                        if (ed) {
+                            try { ed.remove(); } catch (e) {}
+                        }
+                    }
+                },
+                flush(wire) {
+                    if (typeof window.tinymce === 'undefined') {
+                        return;
+                    }
+                    Object.keys(this.registry).forEach((elId) => {
+                        const entry = this.registry[elId];
+                        const ed = window.tinymce.get(elId);
+                        if (ed && entry) {
+                            try {
+                                (wire || entry.wire).$set(entry.wireProp, ed.getContent(), false);
+                            } catch (e) {}
+                        }
+                    });
+                },
+            };
+        }
+    </script>
 
     <div class="qb-shell">
         {{-- ================= STEPPER 3 LANGKAH ================= --}}
         <div class="qb-stepper" role="tablist" aria-label="Tahapan Pembuatan Bank Soal">
             <button type="button"
-                    wire:click="goToStep(1)"
+                    x-on:click="window.CbtTiny?.flush($wire); $wire.goToStep(1)"
                     class="qb-step-btn {{ $currentStep === 1 ? 'is-active' : ($currentStep > 1 ? 'is-done' : '') }}">
                 <span class="qb-step-num">{{ $currentStep > 1 ? '✓' : '1' }}</span>
                 <div>
@@ -613,7 +807,7 @@
             </button>
 
             <button type="button"
-                    wire:click="goToStep(2)"
+                    x-on:click="window.CbtTiny?.flush($wire); $wire.goToStep(2)"
                     class="qb-step-btn {{ $currentStep === 2 ? 'is-active' : ($currentStep > 2 ? 'is-done' : '') }}">
                 <span class="qb-step-num">{{ $currentStep > 2 ? '✓' : '2' }}</span>
                 <div>
@@ -623,7 +817,7 @@
             </button>
 
             <button type="button"
-                    wire:click="goToStep(3)"
+                    x-on:click="window.CbtTiny?.flush($wire); $wire.goToStep(3)"
                     class="qb-step-btn {{ $currentStep === 3 ? 'is-active' : '' }}">
                 <span class="qb-step-num">3</span>
                 <div>
@@ -858,7 +1052,7 @@
             </div>
         @endif
 
-        {{-- ================= LANGKAH 3: EDITOR 1 SOAL + PETA TOMBOL ANGKA ================= --}}
+        {{-- ================= LANGKAH 3: EDITOR 1 SOAL (TINYMCE WORD) + PETA TOMBOL ANGKA ================= --}}
         @if($currentStep === 3)
             <div class="qb-step3-layout">
                 {{-- KOLOM KIRI: EDITOR 1 SOAL AKTIF --}}
@@ -874,12 +1068,13 @@
                                 </span>
                             </div>
                             <p class="qb-card-desc">
-                                Ketik pertanyaan di bawah ini. Soal otomatis tersimpan setiap kali Anda menekan tombol angka atau <strong>Simpan &amp; Lanjut</strong>.
+                                Ketik pertanyaan &amp; jawaban dengan format layaknya Microsoft Word. Progres otomatis tersimpan saat berpindah nomor.
                             </p>
                         </div>
 
                         @if($totalSlots > 1)
                             <button type="button"
+                                    x-on:click="window.CbtTiny?.flush($wire)"
                                     wire:click="deleteCurrentQuestion"
                                     wire:confirm="Hapus Soal Nomor {{ $activeQuestionIndex + 1 }}? Urutan nomor soal berikutnya akan otomatis dirapikan."
                                     class="qb-btn qb-btn-danger-soft">
@@ -891,7 +1086,10 @@
                     <div class="qb-grid-2">
                         <div class="qb-field">
                             <label for="qb-q-type" class="qb-label">Jenis Soal Nomor {{ $activeQuestionIndex + 1 }}</label>
-                            <select id="qb-q-type" wire:model.live="activeQuestionType" class="qb-select">
+                            <select id="qb-q-type"
+                                    x-on:change="window.CbtTiny?.flush($wire)"
+                                    wire:model.live="activeQuestionType"
+                                    class="qb-select">
                                 <option value="pilihan_ganda">Pilihan Ganda (A, B, C, D / E)</option>
                                 <option value="uraian">Esai / Uraian (Siswa Ketik Jawaban)</option>
                             </select>
@@ -911,54 +1109,61 @@
                         </div>
                     </div>
 
+                    {{-- EDITOR PERTANYAAN SOAL (TINYMCE BERGAYA MS WORD) --}}
+                    @php
+                        $qEditorId = 'cbt-tiny-q-' . ($activeQuestionId ?? 'new');
+                    @endphp
                     <div class="qb-field">
-                        <label for="qb-q-text" class="qb-label">Teks Pertanyaan Soal <span class="qb-req">*</span></label>
-                        <textarea id="qb-q-text"
-                                  wire:model="activeQuestionText"
-                                  rows="4"
-                                  placeholder="Tuliskan bunyi pertanyaan untuk Soal Nomor {{ $activeQuestionIndex + 1 }} di sini..."
-                                  class="qb-textarea"></textarea>
+                        <label for="{{ $qEditorId }}" class="qb-label">Teks Pertanyaan Soal <span class="qb-req">*</span></label>
+                        <div class="qb-tiny-wrap"
+                             wire:key="tiny-wrap-q-{{ $activeQuestionId }}"
+                             wire:ignore
+                             x-data="{
+                                 elId: @js($qEditorId),
+                                 initial: @js($activeQuestionText),
+                                 init() {
+                                     this.$nextTick(() => window.CbtTiny?.mount(this.elId, $wire, 'activeQuestionText', this.initial, 'question'));
+                                 },
+                                 destroy() {
+                                     window.CbtTiny?.unmount(this.elId);
+                                 }
+                             }">
+                            <textarea id="{{ $qEditorId }}"
+                                      rows="6"
+                                      placeholder="Tuliskan bunyi pertanyaan untuk Soal Nomor {{ $activeQuestionIndex + 1 }} di sini..."
+                                      class="qb-textarea">{{ $activeQuestionText }}</textarea>
+                        </div>
+                        <span class="qb-help">
+                            Mendukung format MS Word: tebal, miring, pangkat (x<sup>2</sup>), indeks (H<sub>2</sub>O), simbol Matematika/IPA, daftar, tabel, tulisan Arab (RTL), serta sisip atau tempel gambar langsung (<code>Ctrl + V</code>).
+                        </span>
                     </div>
 
-                    <div class="qb-field">
-                        <label class="qb-label">Gambar / Bagan Soal (Opsional)</label>
-                        @if($activeQuestionImage && ! $newQuestionImage)
-                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1; margin-bottom: 0.5rem;">
+                    {{-- Opsi 1: Tampilkan lampiran gambar lama hanya bila soal eksisting sudah memiliki question_image --}}
+                    @if($activeQuestionImage)
+                        <div class="qb-field">
+                            <label class="qb-label">Gambar Lampiran Soal Sebelumnya</label>
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1;">
                                 <img src="{{ asset('storage/' . $activeQuestionImage) }}"
                                      alt="Gambar Soal"
                                      style="max-height: 120px; border-radius: 0.5rem; object-fit: contain;">
-                                <button type="button" wire:click="removeQuestionImage" class="qb-btn qb-btn-danger-soft">
-                                    Hapus Gambar
+                                <button type="button"
+                                        x-on:click="window.CbtTiny?.flush($wire); $wire.removeQuestionImage()"
+                                        class="qb-btn qb-btn-danger-soft">
+                                    Hapus Gambar Lampiran
                                 </button>
                             </div>
-                        @elseif($newQuestionImage)
-                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #a7f3d0; background: #ecfdf5; margin-bottom: 0.5rem;">
-                                <img src="{{ $newQuestionImage->temporaryUrl() }}"
-                                     alt="Pratinjau Gambar"
-                                     style="max-height: 120px; border-radius: 0.5rem; object-fit: contain;">
-                                <button type="button" wire:click="removeQuestionImage" class="qb-btn qb-btn-danger-soft">
-                                    Batalkan Gambar
-                                </button>
-                            </div>
-                        @endif
+                        </div>
+                    @endif
 
-                        <input type="file"
-                               wire:model="newQuestionImage"
-                               accept="image/*"
-                               class="qb-input"
-                               style="padding: 0.45rem 0.65rem; font-size: 0.8rem;">
-                        <span wire:loading wire:target="newQuestionImage" class="qb-help" style="color: #059669; font-weight: 700;">
-                            Mengunggah pratinjau gambar...
-                        </span>
-                        @error('newQuestionImage') <span class="qb-error">{{ $message }}</span> @enderror
-                    </div>
-
+                    {{-- EDITOR PILIHAN JAWABAN A-E (TINYMCE RINGKAS BERGAYA MS WORD) --}}
                     @if($activeQuestionType === 'pilihan_ganda')
                         <div class="qb-field" style="margin-top: 1.25rem;">
                             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
                                 <label class="qb-label">Pilihan Jawaban &amp; Kunci Benar <span class="qb-req">*</span></label>
                                 @if(count($activeOptions) < 5)
-                                    <button type="button" wire:click="addOption" class="qb-preset-btn">
+                                    <button type="button"
+                                            x-on:click="window.CbtTiny?.flush($wire); $wire.addOption()"
+                                            class="qb-preset-btn">
                                         + Tambah Opsi {{ ['A', 'B', 'C', 'D', 'E'][count($activeOptions)] ?? 'E' }}
                                     </button>
                                 @endif
@@ -966,34 +1171,60 @@
 
                             <div class="qb-opt-list">
                                 @foreach($activeOptions as $optIdx => $opt)
-                                    <div class="qb-opt-row {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}" wire:key="opt-{{ $activeQuestionId }}-{{ $optIdx }}">
-                                        <span class="qb-opt-letter">{{ $opt['label'] }}</span>
+                                    @php
+                                        $optEditorId = 'cbt-tiny-opt-' . ($activeQuestionId ?? 'new') . '-' . $optIdx;
+                                    @endphp
+                                    <div class="qb-opt-card {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}" wire:key="opt-card-{{ $activeQuestionId }}-{{ $optIdx }}">
+                                        <div class="qb-opt-header">
+                                            <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                <span class="qb-opt-letter">{{ $opt['label'] }}</span>
+                                                <span class="qb-label" style="font-size: 0.8rem;">
+                                                    Pilihan Jawaban {{ $opt['label'] }}
+                                                </span>
+                                            </div>
 
-                                        <input type="text"
-                                               wire:model="activeOptions.{{ $optIdx }}.text"
-                                               placeholder="Tuliskan teks pilihan jawaban {{ $opt['label'] }}..."
-                                               class="qb-input"
-                                               style="flex: 1; min-width: 180px;">
+                                            <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                                                <button type="button"
+                                                        x-on:click="window.CbtTiny?.flush($wire); $wire.setCorrectOption({{ $optIdx }})"
+                                                        class="qb-key-btn {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}">
+                                                    {{ !empty($opt['is_correct']) ? '✓ Kunci Benar' : 'Jadikan Kunci' }}
+                                                </button>
 
-                                        <button type="button"
-                                                wire:click="setCorrectOption({{ $optIdx }})"
-                                                class="qb-key-btn {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}">
-                                            {{ !empty($opt['is_correct']) ? '✓ Kunci Benar' : 'Jadikan Kunci' }}
-                                        </button>
+                                                @if(count($activeOptions) > 2 && $optIdx >= 4)
+                                                    <button type="button"
+                                                            x-on:click="window.CbtTiny?.flush($wire); $wire.removeOption({{ $optIdx }})"
+                                                            class="qb-btn qb-btn-danger-soft"
+                                                            title="Hapus Opsi {{ $opt['label'] }}">
+                                                        ✕
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        </div>
 
-                                        @if(count($activeOptions) > 2 && $optIdx >= 4)
-                                            <button type="button"
-                                                    wire:click="removeOption({{ $optIdx }})"
-                                                    class="qb-btn qb-btn-danger-soft"
-                                                    title="Hapus Opsi {{ $opt['label'] }}">
-                                                ✕
-                                            </button>
-                                        @endif
+                                        <div class="qb-tiny-wrap"
+                                             wire:key="tiny-wrap-opt-{{ $activeQuestionId }}-{{ $optIdx }}"
+                                             wire:ignore
+                                             x-data="{
+                                                 elId: @js($optEditorId),
+                                                 prop: @js('activeOptions.' . $optIdx . '.text'),
+                                                 initial: @js($opt['text'] ?? ''),
+                                                 init() {
+                                                     this.$nextTick(() => window.CbtTiny?.mount(this.elId, $wire, this.prop, this.initial, 'option'));
+                                                 },
+                                                 destroy() {
+                                                     window.CbtTiny?.unmount(this.elId);
+                                                 }
+                                             }">
+                                            <textarea id="{{ $optEditorId }}"
+                                                      rows="2"
+                                                      placeholder="Tuliskan teks atau sisipkan gambar untuk pilihan {{ $opt['label'] }}..."
+                                                      class="qb-textarea">{{ $opt['text'] ?? '' }}</textarea>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
                             <span class="qb-help" style="margin-top: 0.35rem;">
-                                Klik tombol <strong>Jadikan Kunci</strong> pada tepat 1 jawaban yang benar (tombol berubah hijau bertanda <strong>✓ Kunci Benar</strong>).
+                                Klik tombol <strong>Jadikan Kunci</strong> pada tepat 1 jawaban benar (tombol berubah hijau bertanda <strong>✓ Kunci Benar</strong>). Tiap opsi mendukung pangkat, indeks, simbol, Arab (RTL), dan sisip/paste gambar.
                             </span>
                         </div>
                     @else
@@ -1005,7 +1236,7 @@
                     {{-- NAVIGASI BAWAH ANTAR NOMOR SOAL --}}
                     <div class="qb-actions-bar">
                         <button type="button"
-                                wire:click="saveAndPrevQuestion"
+                                x-on:click="window.CbtTiny?.flush($wire); $wire.saveAndPrevQuestion()"
                                 wire:loading.attr="disabled"
                                 @disabled($activeQuestionIndex === 0)
                                 class="qb-btn qb-btn-secondary">
@@ -1014,7 +1245,7 @@
 
                         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
                             <button type="button"
-                                    wire:click="saveCurrentQuestion"
+                                    x-on:click="window.CbtTiny?.flush($wire); $wire.saveCurrentQuestion()"
                                     wire:loading.attr="disabled"
                                     class="qb-btn qb-btn-secondary">
                                 💾 Simpan No. {{ $activeQuestionIndex + 1 }}
@@ -1022,14 +1253,14 @@
 
                             @if($activeQuestionIndex + 1 < $totalSlots)
                                 <button type="button"
-                                        wire:click="saveAndNextQuestion"
+                                        x-on:click="window.CbtTiny?.flush($wire); $wire.saveAndNextQuestion()"
                                         wire:loading.attr="disabled"
                                         class="qb-btn qb-btn-primary">
                                     Simpan &amp; Lanjut ke No. {{ $activeQuestionIndex + 2 }} &rarr;
                                 </button>
                             @else
                                 <button type="button"
-                                        wire:click="attemptFinishWizard"
+                                        x-on:click="window.CbtTiny?.flush($wire); $wire.attemptFinishWizard()"
                                         wire:loading.attr="disabled"
                                         class="qb-btn qb-btn-primary">
                                     ✓ Simpan &amp; Selesai
@@ -1052,7 +1283,7 @@
                     <div class="qb-num-grid" role="navigation" aria-label="Peta Nomor Soal">
                         @foreach($questionMap as $idx => $item)
                             <button type="button"
-                                    wire:click="selectQuestion({{ $idx }})"
+                                    x-on:click="window.CbtTiny?.flush($wire); $wire.selectQuestion({{ $idx }})"
                                     wire:key="map-num-{{ $item['id'] }}"
                                     title="Soal No. {{ $item['number'] }} ({{ $item['type'] === 'uraian' ? 'Esai' : 'Pilihan Ganda' }}, Bobot {{ $item['score_weight'] }})"
                                     class="qb-num-btn status-{{ $item['status'] }} {{ $idx === $activeQuestionIndex ? 'is-current' : '' }}">
@@ -1069,16 +1300,22 @@
                         <span class="qb-legend-item"><span class="qb-dot" style="background: #cbd5e1;"></span> Kosong</span>
                     </div>
 
-                    <div style="margin-top: 0.85rem; padding: 0.75rem; border-radius: 0.7rem; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.78rem; display: flex; justify-content: space-between;">
-                        <span style="color: #64748b; font-weight: 600;">Total Bobot Paket:</span>
+                    <div class="qb-weight-box">
+                        <span style="font-weight: 600;">Total Bobot Paket:</span>
                         <strong style="color: #059669;">{{ rtrim(rtrim(number_format($currentTotalWeight, 2, '.', ''), '0'), '.') }} Poin</strong>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.85rem;">
-                        <button type="button" wire:click="addQuestionSlot" class="qb-btn qb-btn-secondary" style="width: 100%; padding: 0.5rem 0.75rem; font-size: 0.78rem;">
+                        <button type="button"
+                                x-on:click="window.CbtTiny?.flush($wire); $wire.addQuestionSlot()"
+                                class="qb-btn qb-btn-secondary"
+                                style="width: 100%; padding: 0.5rem 0.75rem; font-size: 0.78rem;">
                             + Tambah 1 Nomor Soal
                         </button>
-                        <button type="button" wire:click="attemptFinishWizard" class="qb-btn qb-btn-primary" style="width: 100%; padding: 0.55rem 0.75rem; font-size: 0.82rem;">
+                        <button type="button"
+                                x-on:click="window.CbtTiny?.flush($wire); $wire.attemptFinishWizard()"
+                                class="qb-btn qb-btn-primary"
+                                style="width: 100%; padding: 0.55rem 0.75rem; font-size: 0.82rem;">
                             ✓ Simpan &amp; Selesai
                         </button>
                     </div>

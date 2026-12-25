@@ -734,4 +734,78 @@ class CbtSystemTest extends TestCase
         $this->assertEquals('submitted', $attempt->status);
         $this->assertEquals(100.00, (float) $attempt->score);
     }
+
+    /**
+     * Test Sanitasi Rich Text (MS Word HTML), Deteksi Draft <p><br></p>, Opsi Gambar, dan Integrasi TinyMCE
+     */
+    public function test_rich_text_word_editor_sanitization_and_wizard_integration(): void
+    {
+        // 1. Unit check RichTextSanitizer: pertahankan format Word, hapus XSS, deteksi kosong & gambar
+        $dirty = '<p>Hitung <strong>2<sup>3</sup></strong> + H<sub>2</sub>O</p><script>alert("xss")</script><img src="/storage/materials/editor-images/chart.png" onerror="alert(1)">';
+        $clean = \App\Support\RichTextSanitizer::clean($dirty);
+
+        $this->assertStringContainsString('<strong>2<sup>3</sup></strong>', $clean);
+        $this->assertStringContainsString('H<sub>2</sub>O', $clean);
+        $this->assertStringContainsString('chart.png', $clean);
+        $this->assertStringNotContainsString('<script', $clean);
+        $this->assertStringNotContainsString('onerror', $clean);
+
+        $this->assertSame('', \App\Support\RichTextSanitizer::clean('<p><br></p>'));
+        $this->assertSame('', \App\Support\RichTextSanitizer::clean('<p>&nbsp;   </p>'));
+        $this->assertFalse(\App\Support\RichTextSanitizer::hasMeaningfulContent('<p><br></p>'));
+        $this->assertTrue(\App\Support\RichTextSanitizer::hasMeaningfulContent('<p><img src="/storage/a.png"></p>'));
+
+        // 2. Uji Wizard Langkah 3 dengan HTML berformat Word & opsi berisi gambar saja
+        $subject = CbtSubject::firstOrCreate(
+            ['code' => 'WORD-INF'],
+            ['name' => 'IPA Editor Word']
+        );
+        $guru = User::factory()->create([
+            'role' => 'guru',
+            'email' => 'guru.word.' . uniqid() . '@example.com',
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('guru'));
+        $this->actingAs($guru);
+
+        $component = \Livewire\Livewire::test(\App\Filament\Resources\CbtQuestionBanks\Pages\CreateCbtQuestionBank::class)
+            ->set('bankTitle', 'Bank Soal Editor MS Word')
+            ->set('subjectId', $subject->id)
+            ->set('grade', 'VIII')
+            ->call('goToStep2')
+            ->set('pgCount', 2)
+            ->set('pgWeight', 5)
+            ->call('initializeQuestionsAndGoToStep3')
+            ->assertSee('window.CbtTiny', false)
+            ->assertSee('superscript subscript', false)
+            ->assertDontSee('Gambar / Bagan Soal (Opsional)');
+
+        $bankId = $component->get('bankId');
+
+        // Isi Soal No. 1 dengan format Word + tag script (harus dibersihkan) dan Opsi B berisi gambar saja
+        $component
+            ->set('activeQuestionText', '<p>Rumus air adalah <strong>H<sub>2</sub>O</strong><script>evil()</script></p>')
+            ->set('activeOptions.0.text', '<p>CO<sub>2</sub></p>')
+            ->set('activeOptions.1.text', '<p><img src="/storage/materials/editor-images/opsi-b.png" alt="Opsi B"></p>')
+            ->call('setCorrectOption', 1)
+            ->call('saveAndNextQuestion')
+            ->assertSet('activeQuestionIndex', 1);
+
+        // Isi Soal No. 2 dengan HTML kosong TinyMCE (<p><br></p>) -> harus dianggap kosong ('empty')
+        $component
+            ->set('activeQuestionText', '<p><br></p>')
+            ->call('saveCurrentQuestion');
+
+        $q1 = CbtQuestion::where('question_bank_id', $bankId)->where('sort_order', 1)->with('options')->first();
+        $q2 = CbtQuestion::where('question_bank_id', $bankId)->where('sort_order', 2)->with('options')->first();
+
+        $this->assertNotNull($q1);
+        $this->assertStringContainsString('<strong>H<sub>2</sub>O</strong>', $q1->question_text);
+        $this->assertStringNotContainsString('<script', $q1->question_text);
+        $this->assertSame('complete', $q1->completionStatus());
+
+        $this->assertNotNull($q2);
+        $this->assertSame('', $q2->question_text);
+        $this->assertSame('empty', $q2->completionStatus());
+    }
 }

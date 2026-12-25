@@ -3,6 +3,72 @@
 @section('title', 'Ruang Ujian: ' . $exam->title)
 
 @section('content')
+<style>
+    .cbt-rich-content p {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+    }
+    .cbt-rich-content p:last-child {
+        margin-bottom: 0;
+    }
+    .cbt-rich-content ul {
+        list-style-type: disc;
+        padding-left: 1.4rem;
+        margin: 0.4rem 0 0.6rem;
+    }
+    .cbt-rich-content ol {
+        list-style-type: decimal;
+        padding-left: 1.4rem;
+        margin: 0.4rem 0 0.6rem;
+    }
+    .cbt-rich-content li {
+        margin-bottom: 0.25rem;
+    }
+    .cbt-rich-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.65rem 0;
+        font-size: 0.875em;
+        display: block;
+        overflow-x: auto;
+    }
+    @media (min-width: 640px) {
+        .cbt-rich-content table {
+            display: table;
+        }
+    }
+    .cbt-rich-content th,
+    .cbt-rich-content td {
+        border: 1px solid #cbd5e1;
+        padding: 0.45rem 0.65rem;
+        text-align: left;
+        vertical-align: top;
+    }
+    .cbt-rich-content th {
+        background-color: #f1f5f9;
+        font-weight: 700;
+    }
+    .cbt-rich-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        margin: 0.35rem 0;
+    }
+    .cbt-rich-content blockquote {
+        border-left: 3px solid #94a3b8;
+        padding-left: 0.75rem;
+        color: #475569;
+        margin: 0.5rem 0;
+    }
+    .cbt-rich-content sup {
+        font-size: 0.75em;
+        vertical-align: super;
+    }
+    .cbt-rich-content sub {
+        font-size: 0.75em;
+        vertical-align: sub;
+    }
+</style>
 <div id="cbtApp" class="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-6 select-none relative min-h-[85vh] flex flex-col justify-between">
     
     <!-- Top Bar: Mapel, Timer, & Tombol Daftar Soal -->
@@ -77,7 +143,7 @@
 
             <!-- Teks Pertanyaan & Gambar -->
             <div class="prose max-w-none text-slate-800 text-sm sm:text-base leading-relaxed mb-6">
-                <div id="questionText" class="font-medium">Memuat soal...</div>
+                <div id="questionText" class="font-medium cbt-rich-content">Memuat soal...</div>
                 <div id="questionImageContainer" class="mt-3 hidden">
                     <img id="questionImage" src="" alt="Gambar Soal" class="max-h-64 rounded-xl border border-slate-200 shadow-sm mx-auto">
                 </div>
@@ -462,7 +528,7 @@
                 }">
                     ${optLetter}
                 </div>
-                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug flex-grow">
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug flex-grow cbt-rich-content">
                     ${opt.text}
                     ${opt.image ? `<img src="${opt.image}" class="mt-2 max-h-40 rounded-lg">` : ''}
                 </div>

@@ -10,6 +10,7 @@ use App\Models\CbtStudent;
 use App\Models\CbtStudentAnswer;
 use App\Models\CbtStudentAttempt;
 use App\Models\CbtViolationLog;
+use App\Support\RichTextSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -221,13 +222,17 @@ class CbtController extends Controller
             return redirect()->route('cbt.result', $exam->id);
         }
 
-        // Ambil bank soal yang sudah terisi (abaikan slot draft kosong)
+        // Ambil bank soal yang sudah terisi bermakna (abaikan slot draft kosong termasuk <p><br></p>)
         $questions = CbtQuestion::with('options')
             ->where('question_bank_id', $exam->question_bank_id)
-            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
-            ->get();
+            ->get()
+            ->filter(fn (CbtQuestion $q): bool => (
+                RichTextSanitizer::hasMeaningfulContent($q->question_text)
+                || trim((string) $q->question_image) !== ''
+            ))
+            ->values();
 
         // Acak soal secara deterministik per siswa jika diatur randomize
         if ($exam->randomize_questions) {
@@ -253,14 +258,14 @@ class CbtController extends Controller
             return [
                 'number' => $index + 1,
                 'id' => $q->id,
-                'text' => $q->question_text,
+                'text' => RichTextSanitizer::clean($q->question_text),
                 'image' => $q->question_image ? asset('storage/' . $q->question_image) : null,
                 'type' => $q->type,
                 'options' => $options->values()->map(function ($opt) {
                     return [
                         'id' => $opt->id,
                         'label' => $opt->option_label,
-                        'text' => $opt->option_text,
+                        'text' => RichTextSanitizer::clean($opt->option_text),
                         'image' => $opt->option_image ? asset('storage/' . $opt->option_image) : null,
                     ];
                 }),
@@ -496,7 +501,11 @@ class CbtController extends Controller
             ->firstOrFail();
 
         $totalQuestions = CbtQuestion::where('question_bank_id', $exam->question_bank_id)
-            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
+            ->get(['id', 'question_text', 'question_image'])
+            ->filter(fn (CbtQuestion $q): bool => (
+                RichTextSanitizer::hasMeaningfulContent($q->question_text)
+                || trim((string) $q->question_image) !== ''
+            ))
             ->count();
         $answeredQuestions = CbtStudentAnswer::where('attempt_id', $attempt->id)
             ->whereNotNull('selected_option_id')
@@ -545,7 +554,11 @@ class CbtController extends Controller
     {
         $exam = $attempt->exam;
         $totalWeight = (float) CbtQuestion::where('question_bank_id', $exam->question_bank_id)
-            ->whereRaw("TRIM(COALESCE(question_text, '')) != ''")
+            ->get(['id', 'question_text', 'question_image', 'score_weight'])
+            ->filter(fn (CbtQuestion $q): bool => (
+                RichTextSanitizer::hasMeaningfulContent($q->question_text)
+                || trim((string) $q->question_image) !== ''
+            ))
             ->sum('score_weight');
         $earnedScore = (float) CbtStudentAnswer::where('attempt_id', $attempt->id)->sum('score');
 

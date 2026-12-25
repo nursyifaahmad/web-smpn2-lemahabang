@@ -115,7 +115,7 @@ class AcademicController extends Controller
     public function uploadEditorImage(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:10240',
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
         ]);
 
         if ($request->hasFile('file')) {
