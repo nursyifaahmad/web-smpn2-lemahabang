@@ -120,16 +120,16 @@
                                     <i class="fas fa-chart-line text-success me-1"></i> Total diunduh: <strong>{{ $material->download_count }} kali</strong>
                                 </div>
                             </div>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
                                 @if($material->pdf_file)
-                                    <a href="{{ route('akademik.view-pdf', $material->id) }}" target="_blank" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-bold text-nowrap">
-                                        <i class="fas fa-eye me-2"></i> Lihat PDF
+                                    <a href="{{ route('akademik.view-pdf', $material->id) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold text-nowrap d-inline-flex align-items-center gap-1">
+                                        <i class="fas fa-eye"></i> <span>Lihat PDF</span>
                                     </a>
-                                    <a href="{{ route('akademik.download', $material->id) }}" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow-sm text-nowrap">
-                                        <i class="fas fa-download me-2"></i> Unduh PDF
+                                    <a href="{{ route('akademik.download', $material->id) }}" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold shadow-sm text-nowrap d-inline-flex align-items-center gap-1">
+                                        <i class="fas fa-download"></i> <span>Unduh PDF</span>
                                     </a>
                                 @else
-                                    <button class="btn btn-secondary rounded-pill px-4" disabled>
+                                    <button class="btn btn-secondary btn-sm rounded-pill px-3 py-2" disabled>
                                         <i class="fas fa-clock me-1"></i> Berkas Belum Diunggah
                                     </button>
                                 @endif

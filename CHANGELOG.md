@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.2.2] — 2026-12-25
+
+Pembaruan *patch* penyesuaian ukuran UI pada halaman Detail Materi Portal Akademik:
+
+### Perubahan
+- **Ukuran Tombol PDF Lebih Proporsional (`resources/views/pages/akademik/show.blade.php`)**: Memperkecil tombol **Lihat PDF** dan **Unduh PDF** dari `btn-lg` menjadi `btn-sm` (`px-3 py-2`) dengan `flex-shrink-0` agar tampil lebih ramping, sejajar rapi dalam 1 baris di desktop, dan tetap responsif di layar HP.
+
+---
+
 ## [v1.2.1] — 2026-12-25
 
 Pembaruan *patch* penguatan proteksi akun SSO (*Read-Only* penuh pada Panel Admin Website Utama):

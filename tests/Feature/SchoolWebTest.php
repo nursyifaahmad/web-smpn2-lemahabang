@@ -90,7 +90,8 @@ class SchoolWebTest extends TestCase
                 ->assertStatus(200)
                 ->assertSee($material->title)
                 ->assertSee('Lihat PDF')
-                ->assertSee('Unduh PDF');
+                ->assertSee('Unduh PDF')
+                ->assertDontSee('btn-lg rounded-pill px-4 fw-bold text-nowrap');
         }
     }
 
