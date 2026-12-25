@@ -192,6 +192,16 @@ class SsoClientTest extends TestCase
                     && ($decoded['sso_user_id'] ?? null) === 7711
                     && $signatures->verify($request->body(), $ts, $sig, $this->secret, 60);
             });
+
+            // 4. Tautan SSO Web Administrasi Guru tampil di dropdown Menu Profil (bukan sidebar Integrasi)
+            $guruPanel = Filament::getPanel('guru');
+            $this->assertEmpty($guruPanel->getNavigationItems());
+
+            $guruDashboard = $this->actingAs($guru)->get('/guru');
+            $guruDashboard->assertStatus(200);
+            $guruDashboard->assertSee('Web Administrasi Guru (SSO)');
+            $guruDashboard->assertSee(route('sso.to-idp'), false);
+            $guruDashboard->assertDontSee('Integrasi');
         } finally {
             DB::rollBack();
         }

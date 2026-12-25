@@ -12,6 +12,16 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.5.2] — 2026-12-25
+
+Pembaruan *patch* penyesuaian letak tautan SSO **Web Administrasi Guru** di Portal Guru agar seragam dengan JurnalGuru:
+
+### Perubahan
+- **Pindah Tautan SSO ke Menu Profil (`app/Providers/Filament/GuruPanelProvider.php`)**: Memindahkan tautan `Web Administrasi Guru (SSO)` dari kelompok sidebar kiri (`Integrasi`) ke dalam dropdown **Menu Profil** pojok kanan atas (`userMenuItems`), tepat di atas tombol `Keluar`, seragam dengan pola dropdown profil di Website Administrasi Guru (JurnalGuru).
+- **Sinkronisasi Panduan Guru (`docs/GUIDEBOOK_PORTAL_GURU.md`, `docs/GUIDEBOOK_PORTAL_GURU.html`)**: Memperbarui petunjuk navigasi pindah portal 1 klik agar merujuk ke **Menu Profil → Web Administrasi Guru (SSO)**.
+
+---
+
 ## [v1.5.1] — 2026-12-25
 
 Pembaruan *patch* perbaikan rasio favicon tab browser agar tidak gepeng (*stretched*) serta pengisian `favicon.ico`:

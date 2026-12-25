@@ -31,7 +31,7 @@
 3. **Susun Bank Soal** → Menu **`Bank & Butir Soal`** → buat paket soal Pilihan Ganda / Esai milik Anda sendiri.
 4. **Jadwalkan Ujian CBT** → Menu **`Jadwal & Sesi Ujian`** → atur waktu, durasi, acak soal, **Token Ujian**, & **PIN Pengawas**.
 5. **Awasi Live & Cek Nilai** → Menu **`Monitoring & Nilai Siswa`** → pantau real-time tiap 5 detik, gunakan **`Buka Kunci`** bila siswa ter-lock, & lihat nilai otomatis.
-6. **Pindah ke JurnalGuru 1 Klik** → Klik menu sidebar **`Web Administrasi Guru`** untuk langsung masuk ke JurnalGuru tanpa login ulang.
+6. **Pindah ke JurnalGuru 1 Klik** → Klik **Menu Profil** di pojok kanan atas → klik **`Web Administrasi Guru (SSO)`** untuk langsung masuk ke JurnalGuru tanpa login ulang.
 
 ---
 
@@ -42,7 +42,7 @@ Sekolah menyediakan **2 portal khusus Guru** yang saling terhubung dengan **1 ak
 | Portal | Alamat | Fungsi Utama bagi Bapak/Ibu Guru |
 | :--- | :--- | :--- |
 | **Portal Guru Website Utama** *(Buku ini)* | `[URL Website]/guru` | Publikasi **Materi & Modul Ajar (PDF)** ke siswa di `/akademik`, penyusunan **Bank & Butir Soal**, penjadwalan **Ujian CBT**, serta **Monitoring & Nilai CBT**. |
-| **Web Administrasi Guru (JurnalGuru)** | Terhubung 1 klik lewat sidebar **`Web Administrasi Guru`** | Pengisian **Jurnal Harian KBM**, **Absensi Siswa**, **Buku Nilai & Rumus NA**, **Sharing Nilai Murid**, unggah **Modul Ajar Supervisi**, dan cetak bundel PDF/Excel. |
+| **Web Administrasi Guru (JurnalGuru)** | Terhubung 1 klik lewat **Menu Profil** (pojok kanan atas) → **`Web Administrasi Guru (SSO)`** | Pengisian **Jurnal Harian KBM**, **Absensi Siswa**, **Buku Nilai & Rumus NA**, **Sharing Nilai Murid**, unggah **Modul Ajar Supervisi**, dan cetak bundel PDF/Excel. |
 
 ---
 
@@ -58,7 +58,7 @@ Sekolah menyediakan **2 portal khusus Guru** yang saling terhubung dengan **1 ak
 - Jika Bapak/Ibu sudah sedang login di **JurnalGuru**, cukup klik **Menu Akun** di pojok kanan atas → klik **`Portal Guru Web Sekolah (SSO)`** → otomatis masuk ke `/guru` tanpa mengetik ulang kata sandi.
 
 ### 3. Pindah 1 Klik dari Website Utama ke JurnalGuru
-- Di sidebar kiri Portal Guru (`/guru`) kelompok **`Integrasi`**, klik menu **`Web Administrasi Guru`** — tab baru akan terbuka dan langsung masuk ke dashboard JurnalGuru tanpa login ulang.
+- Klik **Menu Profil** (avatar akun) di pojok kanan atas Portal Guru (`/guru`) → klik **`Web Administrasi Guru (SSO)`** — tab baru akan terbuka dan langsung masuk ke dashboard JurnalGuru tanpa login ulang.
 
 ### 4. Keluar & Mengganti Kata Sandi
 - **Keluar:** Klik menu profil di pojok kanan atas → **`Keluar`**. Jika sesi JurnalGuru juga dibuka dari tab yang sama, sistem otomatis mengamankan keluar terpadu (*Single Logout*).
@@ -136,7 +136,7 @@ Selama ujian berlangsung, Bapak/Ibu dapat memantau seluruh peserta secara langsu
 
 ### 1. Login & Pindah Portal (1 Akun SSO Guru)
 - Klik **`Portal Guru`** di beranda → **`Login Portal Web Utama`** → ketik **Email atau NIP** + **kata sandi JurnalGuru**.
-- Pindah ke JurnalGuru tanpa login ulang: klik sidebar **`Web Administrasi Guru`** (kelompok *Integrasi*).
+- Pindah ke JurnalGuru tanpa login ulang: klik **Menu Profil** di pojok kanan atas → **`Web Administrasi Guru (SSO)`**.
 
 ### 2. Publikasi Materi Ajar & PDF (`/akademik`)
 - Menu **`Materi & Modul Ajar (PDF)`** → **`Buat Materi Ajar`** → isi judul, mapel, kelas → ketik materi di **TinyMCE** → unggah **PDF** (maks. 30 MB) → pastikan **`Publikasikan`** ON → **`Buat`**.
@@ -157,4 +157,4 @@ Selama ujian berlangsung, Bapak/Ibu dapat memantau seluruh peserta secara langsu
 | **Mengapa Bank Soal rekan guru lain tidak muncul di akun saya?** | Demi keamanan soal ujian, sistem memisahkan Bank Soal per guru sehingga setiap guru hanya melihat dan mengedit paket soal miliknya sendiri. |
 | **Siswa melapor layarnya terkunci merah saat ujian CBT.** | Buka menu **`Monitoring & Nilai Siswa`** → cari nama siswa berstatus **`TERKUNCI`** → klik **`Buka Kunci`** (atau masukkan **PIN Buka Kunci Pengawas** langsung pada layar HP/laptop siswa). Jawaban yang sudah dipilih sebelumnya tetap tersimpan aman. |
 | **Saya sudah mengunggah materi tetapi belum muncul di `/akademik`.** | Edit materi tersebut lalu pastikan sakelar **`Publikasikan ke Website Sekarang`** sudah menyala (**ON**) dan klik **Simpan**. |
-| **Bisakah saya mengakses Jurnal Harian & Absensi dari sini?** | Ya! Klik menu sidebar **`Web Administrasi Guru`** pada kelompok *Integrasi* — tab baru akan langsung membuka **JurnalGuru** tanpa perlu mengetik ulang kata sandi. |
+| **Bisakah saya mengakses Jurnal Harian & Absensi dari sini?** | Ya! Klik **Menu Profil** di pojok kanan atas → **`Web Administrasi Guru (SSO)`** — tab baru akan langsung membuka **JurnalGuru** tanpa perlu mengetik ulang kata sandi. |
