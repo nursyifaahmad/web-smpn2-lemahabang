@@ -33,7 +33,6 @@ class GuruPanelProvider extends PanelProvider
             ->path('guru')
             ->login(GuruSsoLogin::class)
             ->passwordReset()
-            ->profile()
             ->spa()
             ->brandName('Portal Guru SMPN 2 Lemahabang')
             ->brandLogo(asset('assets/img/logo-xpendala.png'))
@@ -41,6 +40,7 @@ class GuruPanelProvider extends PanelProvider
             ->favicon(asset('favicon-32x32.png') . '?v=2')
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
+            ->themeSwitcher(false)
             ->colors([
                 'primary' => Color::Emerald,
             ])
@@ -49,8 +49,9 @@ class GuruPanelProvider extends PanelProvider
                 fn (): string => '<script src="' . asset('vendor/tinymce/tinymce.min.js') . '"></script>'
             )
             ->userMenuItems([
+                'profile' => fn (Action $action): Action => $action->hidden(),
                 Action::make('sso_administrasi_guru')
-                    ->label('Web Administrasi Guru (SSO)')
+                    ->label('Administrasi Guru (SSO)')
                     ->url(fn (): string => route('sso.to-idp'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('primary')

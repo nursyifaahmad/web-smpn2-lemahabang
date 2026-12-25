@@ -193,15 +193,18 @@ class SsoClientTest extends TestCase
                     && $signatures->verify($request->body(), $ts, $sig, $this->secret, 60);
             });
 
-            // 4. Tautan SSO Web Administrasi Guru tampil di dropdown Menu Profil (bukan sidebar Integrasi)
+            // 4. Dropdown Menu Profil Portal Guru hanya berisi SSO Administrasi Guru & Keluar (tanpa Profil/theme-switcher/sidebar Integrasi)
             $guruPanel = Filament::getPanel('guru');
             $this->assertEmpty($guruPanel->getNavigationItems());
+            $this->assertFalse($guruPanel->hasThemeSwitcher());
 
             $guruDashboard = $this->actingAs($guru)->get('/guru');
             $guruDashboard->assertStatus(200);
-            $guruDashboard->assertSee('Web Administrasi Guru (SSO)');
+            $guruDashboard->assertSee('Administrasi Guru (SSO)');
             $guruDashboard->assertSee(route('sso.to-idp'), false);
             $guruDashboard->assertDontSee('Integrasi');
+            $guruDashboard->assertDontSee('fi-theme-switcher');
+            $guruDashboard->assertDontSee('/guru/profile', false);
         } finally {
             DB::rollBack();
         }

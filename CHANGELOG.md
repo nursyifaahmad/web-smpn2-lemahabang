@@ -12,6 +12,16 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.5.4] — 2026-12-25
+
+Pembaruan *patch* penyederhanaan dropdown **Menu Profil** pada Portal Guru & penghapusan duplikasi pengalih tema di dropdown:
+
+### Perubahan
+- **Dropdown Profil Portal Guru Ringkas (`app/Providers/Filament/GuruPanelProvider.php`)**: Menonaktifkan halaman `Profil` lokal, menyembunyikan header `profile`, dan mematikan `themeSwitcher(false)` di dropdown sehingga saat avatar profil diklik di `/guru` hanya menampilkan **`Administrasi Guru (SSO)`** (label ringkas tanpa terpotong `...`) dan **`Keluar`**.
+- **Hapus Duplikasi Theme Switcher di Dropdown Admin (`app/Providers/Filament/AdminPanelProvider.php`)**: Menambahkan `themeSwitcher(false)` agar pengalih tema cukup tampil 1 kali melalui tombol cepat **Terang / Gelap** di bilah atas (*topbar*).
+
+---
+
 ## [v1.5.3] — 2026-12-25
 
 Pembaruan *patch* perbaikan tampilan tombol pengalih tema **Terang / Gelap** di bilah atas (*topbar*) Portal Admin & Portal Guru:

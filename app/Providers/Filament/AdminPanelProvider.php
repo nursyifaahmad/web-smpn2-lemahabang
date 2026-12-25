@@ -39,6 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon-32x32.png') . '?v=2')
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
+            ->themeSwitcher(false)
             ->colors([
                 'primary' => Color::hex('#0e7490'),
             ])
