@@ -12,6 +12,18 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.4] — 2026-12-26
+
+Penyempurnaan tabel & pengurutan (*patch*): **Urutan Alfabet Otomatis & Kolom Nomor pada Data Dewan Guru & Staf TU**.
+
+### Perubahan
+- **Tabel & Form Dewan Guru & Staf TU (`TeacherStaffTable`, `TeacherStaffForm`, `TeacherStaff`)**:
+  - Menghapus kolom **`Urutan`** (`sort_order`) pada tabel serta input `Urutan Tampilan` pada form, dan mengganti pengurutan default di Portal Admin maupun halaman publik (`/`, `/profil/guru`, `/profil/staf-tu`) menjadi **otomatis berdasarkan alfabet (`name` A–Z)**.
+  - Menambahkan kolom **`No`** (nomor urut otomatis berkesinambungan antar halaman via `rowIndex()`) tepat di antara kolom checkbox dan kolom **Foto**.
+  - Memperbaiki tampilan avatar kolom **Foto** menggunakan `photo_url` agar foto bawaan (`assets/img/avatar-2.png`) maupun unggahan storage tidak tampil sebagai ikon gambar rusak.
+
+---
+
 ## [v1.10.3] — 2026-12-25
 
 Perbaikan bug (*patch*): **Favicon Logo SMP Negeri 2 Lemahabang pada Tab Browser & Logo Brand Portal Admin/Guru Kini Tampil Konsisten di HTTPS (Reverse Proxy)**.

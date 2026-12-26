@@ -51,10 +51,6 @@ class TeacherStaffForm
                     ->label('Akun Facebook'),
                 TextInput::make('tiktok')
                     ->label('Akun TikTok'),
-                TextInput::make('sort_order')
-                    ->label('Urutan Tampilan')
-                    ->numeric()
-                    ->default(0),
             ]);
     }
 }

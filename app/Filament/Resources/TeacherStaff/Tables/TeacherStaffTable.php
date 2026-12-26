@@ -15,11 +15,17 @@ class TeacherStaffTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('name', 'asc')
             ->columns([
-                ImageColumn::make('photo')
+                TextColumn::make('row_number')
+                    ->label('No')
+                    ->rowIndex()
+                    ->alignCenter()
+                    ->width('1%'),
+                ImageColumn::make('photo_url')
                     ->label('Foto')
                     ->circular()
-                    ->disk('public'),
+                    ->defaultImageUrl('/assets/img/avatar-2.png'),
                 TextColumn::make('name')
                     ->label('Nama Pegawai')
                     ->searchable()
@@ -40,9 +46,6 @@ class TeacherStaffTable
                     ->label('Mapel')
                     ->searchable()
                     ->toggleable(),
-                TextColumn::make('sort_order')
-                    ->label('Urutan')
-                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('type')

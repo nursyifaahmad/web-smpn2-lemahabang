@@ -24,12 +24,12 @@ class TeacherStaff extends Model
 
     public function scopeGuru($query)
     {
-        return $query->where('type', 'guru')->orderBy('sort_order', 'asc');
+        return $query->where('type', 'guru')->orderBy('name', 'asc');
     }
 
     public function scopeStafTu($query)
     {
-        return $query->where('type', 'staf_tu')->orderBy('sort_order', 'asc');
+        return $query->where('type', 'staf_tu')->orderBy('name', 'asc');
     }
 
     public function getPhotoUrlAttribute(): string

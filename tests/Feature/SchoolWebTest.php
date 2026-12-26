@@ -429,4 +429,46 @@ class SchoolWebTest extends TestCase
                 ->assertDontSee('href="http://', false);
         }
     }
+
+    public function test_teacher_staff_table_uses_alphabetical_order_and_row_number_column(): void
+    {
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            \App\Models\TeacherStaff::create([
+                'name' => 'Zzz Test Guru',
+                'type' => 'guru',
+                'role_title' => 'Guru Uji',
+                'sort_order' => 1,
+            ]);
+            \App\Models\TeacherStaff::create([
+                'name' => 'Aaa Test Guru',
+                'type' => 'guru',
+                'role_title' => 'Guru Uji',
+                'sort_order' => 99,
+            ]);
+
+            $orderedNames = \App\Models\TeacherStaff::guru()
+                ->whereIn('name', ['Zzz Test Guru', 'Aaa Test Guru'])
+                ->pluck('name')
+                ->all();
+            $this->assertSame(['Aaa Test Guru', 'Zzz Test Guru'], $orderedNames);
+
+            $admin = User::where('role', 'admin')->first();
+            \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+            $this->actingAs($admin);
+
+            $component = \Livewire\Livewire::test(\App\Filament\Resources\TeacherStaff\Pages\ListTeacherStaff::class);
+            $component
+                ->assertTableColumnExists('row_number')
+                ->assertTableColumnExists('photo_url')
+                ->assertTableColumnDoesNotExist('sort_order')
+                ->assertSee('Aaa Test Guru');
+
+            $columnNames = array_keys($component->instance()->getTable()->getColumns());
+            $this->assertSame('row_number', $columnNames[0]);
+            $this->assertSame('photo_url', $columnNames[1]);
+        } finally {
+            \Illuminate\Support\Facades\DB::rollBack();
+        }
+    }
 }
