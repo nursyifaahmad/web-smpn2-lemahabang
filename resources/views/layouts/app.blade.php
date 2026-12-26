@@ -426,6 +426,11 @@
             padding: 0.6rem;
             animation: dropdownFade 0.2s ease forwards;
         }
+        .navbar .nav-item .dropdown-menu.show {
+            transform: rotateX(0deg);
+            visibility: visible;
+            opacity: 1;
+        }
         @keyframes dropdownFade {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }

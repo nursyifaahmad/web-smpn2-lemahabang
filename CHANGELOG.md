@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.11.1] — 2026-12-26
+
+Penyesuaian UI ringan (*patch*): **Menyeragamkan Gaya Menu Dropdown `Portal` di Navbar Seperti `Profil` dan `Kesiswaan`**.
+
+### Perubahan UI
+- **Dropdown `Portal` Polos (`resources/views/partials/navbar.blade.php`, `resources/views/layouts/app.blade.php`)**: Mengubah menu **`Portal`** dari tombol berwarna hijau menjadi tautan dropdown navbar polos (`nav-item dropdown` / `nav-link dropdown-toggle`) yang seragam dengan **`Profil`** dan **`Kesiswaan`**, serta mendukung buka-tutup mulus lewat klik maupun hover (`.dropdown-menu.show`) sambil tetap menyisakan 2 tombol CTA ringkas **`PINTAR`** dan **`CBT`** di sisi kanan.
+
+---
+
 ## [v1.11.0] — 2026-12-26
 
 Pembaruan fitur minor (*backward-compatible*): **Pembaruan Navbar Publik dengan Dropdown `Portal` (`Guru` & `Admin (Web Utama)`), Rebranding `PINTAR`, serta Tombol Langsung `CBT`**.

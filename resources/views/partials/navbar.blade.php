@@ -80,32 +80,25 @@
                         Kontak
                     </a>
 
+                    <!-- Dropdown Portal (Guru & Admin Web Utama) -->
+                    <div class="nav-item dropdown">
+                        <a href="#" id="portalDropdownBtn" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Portal</a>
+                        <div class="dropdown-menu dropdown-menu-end m-0" aria-labelledby="portalDropdownBtn" style="min-width: 215px;">
+                            <button type="button"
+                                    class="dropdown-item"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#portalGuruModal">
+                                <i class="fas fa-chalkboard-teacher fa-fw me-2 text-success small"></i>Guru
+                            </button>
+                            <a href="{{ (auth()->check() && auth()->user()?->isAdmin()) ? url('/admin') : url('/admin/login') }}"
+                               class="dropdown-item">
+                                <i class="fas fa-user-shield fa-fw me-2 text-primary small"></i>Admin (Web Utama)
+                            </a>
+                        </div>
+                    </div>
+
                     <!-- Direct Action CTA Buttons -->
                     <div class="ms-lg-2 mt-3 mt-lg-0 d-flex flex-wrap align-items-center gap-2">
-                        <!-- Dropdown Portal (Guru & Admin Web Utama) -->
-                        <div class="dropdown">
-                            <button type="button"
-                                    id="portalDropdownBtn"
-                                    class="btn btn-sm btn-teacher-admin dropdown-toggle rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center shadow-sm text-nowrap"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false">
-                                <i class="fas fa-th-large me-1"></i>
-                                <span>Portal</span>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end mt-2" aria-labelledby="portalDropdownBtn" style="min-width: 215px;">
-                                <button type="button"
-                                        class="dropdown-item"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#portalGuruModal">
-                                    <i class="fas fa-chalkboard-teacher fa-fw me-2 text-success small"></i>Guru
-                                </button>
-                                <a href="{{ (auth()->check() && auth()->user()?->isAdmin()) ? url('/admin') : url('/admin/login') }}"
-                                   class="dropdown-item">
-                                    <i class="fas fa-user-shield fa-fw me-2 text-primary small"></i>Admin (Web Utama)
-                                </a>
-                            </div>
-                        </div>
-
                         <!-- PINTAR (Pusat Informasi Tugas dan Materi Ajar) -->
                         <a href="{{ route('akademik.index') }}"
                            title="PINTAR — Pusat Informasi Tugas dan Materi Ajar"
