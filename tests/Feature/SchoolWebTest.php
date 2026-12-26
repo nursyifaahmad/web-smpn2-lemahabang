@@ -228,6 +228,8 @@ class SchoolWebTest extends TestCase
 
             $customHome = $this->get('/');
             $customHome->assertStatus(200);
+            $customHome->assertSee('>Akreditasi A Unggul<', false);
+            $customHome->assertDontSee('>Akreditasi A<', false);
             $customHome->assertSee('Terakreditasi A+');
             $customHome->assertSee('BAN-PDM Terbaru');
             $customHome->assertSee($totalStaff . ' Pendidik & TU');

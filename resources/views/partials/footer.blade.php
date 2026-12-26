@@ -9,7 +9,7 @@
                     <div>
                         <h5 class="text-white m-0 fw-bold" style="letter-spacing: -0.02em;">SMPN 2 LEMAHABANG</h5>
                         <div class="d-flex align-items-center mt-1">
-                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-2 py-1" style="font-size: 11px;">Akreditasi A</span>
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-2 py-1" style="font-size: 11px;">Akreditasi {{ trim((string) ($profile->accreditation ?? '')) !== '' ? trim((string) $profile->accreditation) : 'A' }}</span>
                             <span class="text-white-50 ms-2 small">NPSN: {{ $profile->npsn ?? '20214811' }}</span>
                         </div>
                     </div>

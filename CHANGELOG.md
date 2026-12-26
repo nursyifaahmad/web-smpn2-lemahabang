@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.10.5] — 2026-12-26
+
+Perbaikan bug (*patch*): **Sinkronisasi Otomatis Badge Akreditasi pada Footer Website dengan Data Profil Sekolah di Portal Admin**.
+
+### Perbaikan Bug
+- **Badge Akreditasi Dinamis di Footer (`resources/views/partials/footer.blade.php`)**: Mengganti teks statis `Akreditasi A` pada bagian footer website publik agar membaca kolom `accreditation` dari `SchoolProfile` secara dinamis (`Akreditasi {{ $profile->accreditation }}`), sehingga perubahan nilai Akreditasi di Portal Admin (mis. `B` atau `A`) langsung tampil seragam di seluruh halaman pengunjung website.
+
+---
+
 ## [v1.10.4] — 2026-12-26
 
 Penyempurnaan tabel & pengurutan (*patch*): **Urutan Alfabet Otomatis & Kolom Nomor pada Data Dewan Guru & Staf TU**.
