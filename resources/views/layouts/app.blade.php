@@ -298,6 +298,18 @@
             transform: translateY(-2px);
             color: #ffffff !important;
         }
+        .btn-cbt {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+            border: none !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.28);
+        }
+        .btn-cbt:hover, .btn-cbt:focus, .btn-cbt:active {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+            transform: translateY(-2px);
+            color: #ffffff !important;
+        }
         /* Portal Guru Choice Modal Cards */
         .portal-choice-card {
             display: block;

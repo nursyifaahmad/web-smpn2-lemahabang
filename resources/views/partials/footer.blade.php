@@ -46,7 +46,8 @@
             <div class="col-lg-2 col-md-6 col-6">
                 <h6 class="text-white fw-bold mb-3" style="letter-spacing: 0.05em; font-size: 0.85rem; text-transform: uppercase;">Layanan & Siswa</h6>
                 <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                    <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('akademik.index') }}">Materi Ajar (PDF)</a></li>
+                    <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('akademik.index') }}">PINTAR (Materi Ajar)</a></li>
+                    <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('cbt.login') }}">Ujian CBT Siswa</a></li>
                     <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('spmb') }}">Informasi SPMB</a></li>
                     <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('berita.index') }}">Berita Sekolah</a></li>
                     <li><a class="text-white-50 text-decoration-none hover-white" href="{{ route('prestasi') }}">Prestasi Siswa</a></li>

@@ -24,13 +24,15 @@ class SchoolWebTest extends TestCase
         $response->assertDontSee('hero-highlight-card');
         $response->assertDontSee('bottom-0 start-0 translate-middle-y');
         $response->assertSee('Arsip Berita Lengkap');
-        $response->assertSee('Portal Guru');
-        $response->assertSee('Portal Akademik');
+        $response->assertSee('>Portal<', false);
+        $response->assertSee('Admin (Web Utama)');
+        $response->assertSee('>PINTAR<', false);
+        $response->assertSee('>CBT<', false);
+        $response->assertDontSee('Portal Akademik');
         $response->assertSee('portalGuruModal');
         $response->assertSee('Login Portal Web Utama');
         $response->assertSee('href="' . url('/guru/login') . '"', false);
         $response->assertSee('Login Portal Web Administrasi');
-        $response->assertDontSee('Ujian CBT');
     }
 
     public function test_profile_subpages_render_successfully(): void
@@ -84,7 +86,8 @@ class SchoolWebTest extends TestCase
     {
         $response = $this->get('/akademik');
         $response->assertStatus(200);
-        $response->assertSee('Portal Akademik');
+        $response->assertSee('PINTAR');
+        $response->assertSee('Pusat Informasi Tugas dan Materi Ajar');
 
         $material = AcademicMaterial::published()->first();
         if ($material) {
@@ -335,31 +338,46 @@ class SchoolWebTest extends TestCase
 
             $response = $this->get('/');
             $response->assertStatus(200);
-            $response->assertSee('Portal Guru');
+            $response->assertSee('id="portalDropdownBtn"', false);
+            $response->assertSee('>Portal<', false);
+            $response->assertSee('Admin (Web Utama)');
             $response->assertSee('data-bs-target="#portalGuruModal"', false);
             $response->assertSee('Login Portal Web Utama');
             $response->assertSee('Login Portal Web Administrasi');
             $response->assertSee($externalUrl, false);
             $response->assertSee('target="_blank"', false);
-            $response->assertDontSee('Ujian CBT');
+            $response->assertSee('>PINTAR<', false);
+            $response->assertSee('Pusat Informasi Tugas dan Materi Ajar');
+            $response->assertSee('>CBT<', false);
+            $response->assertDontSee('Portal Akademik');
         } finally {
             \Illuminate\Support\Facades\DB::rollBack();
         }
 
-        // Direct /cbt login route remains accessible
+        // Direct /cbt and /akademik (PINTAR) routes remain accessible
         $this->get('/cbt')->assertStatus(200);
+        $this->get('/akademik')
+            ->assertStatus(200)
+            ->assertSee('PINTAR')
+            ->assertSee('Pusat Informasi Tugas dan Materi Ajar');
     }
 
-    public function test_public_pages_hide_login_links(): void
+    public function test_public_navbar_exposes_portal_dropdown_pintar_and_cbt(): void
     {
         $home = $this->get('/');
-        $home->assertDontSee('/admin/login');
+        $home->assertStatus(200);
+        $home->assertSee('id="portalDropdownBtn"', false);
+        $home->assertSee('/admin/login', false);
+        $home->assertSee('Admin (Web Utama)');
+        $home->assertSee(route('akademik.index'), false);
+        $home->assertSee(route('cbt.login'), false);
         $home->assertDontSee('Portal Guru & TU');
 
         $material = \App\Models\AcademicMaterial::published()->first();
         if ($material) {
             $show = $this->get('/akademik/' . $material->slug);
-            $show->assertDontSee('/admin');
+            $show->assertStatus(200);
+            $show->assertSee('PINTAR');
             $show->assertDontSee('Masuk Portal Guru');
         }
     }

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Portal Akademik - Materi & Modul Ajar PDF SMPN 2 Lemahabang')
+@section('title', 'PINTAR - Pusat Informasi Tugas dan Materi Ajar SMPN 2 Lemahabang')
 
 @section('content')
-@include('partials.breadcrumb', ['title' => 'Portal Akademik Siswa & Guru', 'subtitle' => 'Materi & Modul PDF'])
+@include('partials.breadcrumb', ['title' => 'PINTAR', 'subtitle' => 'Pusat Informasi Tugas dan Materi Ajar'])
 
 <div class="container-xxl py-5">
     <div class="container">

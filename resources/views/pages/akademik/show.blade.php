@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $material->title . ' - Portal Akademik SMPN 2 Lemahabang')
+@section('title', $material->title . ' - PINTAR SMPN 2 Lemahabang')
 
 @push('styles')
 <style>

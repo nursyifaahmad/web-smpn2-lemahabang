@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.11.0] — 2026-12-26
+
+Pembaruan fitur minor (*backward-compatible*): **Pembaruan Navbar Publik dengan Dropdown `Portal` (`Guru` & `Admin (Web Utama)`), Rebranding `PINTAR`, serta Tombol Langsung `CBT`**.
+
+### Fitur Baru & Perubahan UI
+- **Dropdown Menu `Portal` (`resources/views/partials/navbar.blade.php`)**: Menggabungkan akses login ke dalam satu tombol dropdown **`Portal`** yang saat diklik menampilkan pilihan **`Guru`** (membuka modal pilihan *Login Portal Web Utama* & *Login Portal Web Administrasi* SSO) serta **`Admin (Web Utama)`** (mengarah ke `/admin/login`).
+- **Rebranding `Portal Akademik` menjadi `PINTAR` (`navbar.blade.php`, `pages/akademik/index.blade.php`, `pages/akademik/show.blade.php`, `footer.blade.php`)**: Mengubah label tombol dan judul halaman `/akademik` menjadi **PINTAR** (*Pusat Informasi Tugas dan Materi Ajar*) dengan tetap mempertahankan kompatibilitas penuh rute `/akademik`.
+- **Tombol Langsung `CBT` (`navbar.blade.php`, `layouts/app.blade.php`, `footer.blade.php`)**: Menambahkan tombol **`CBT`** (aksen biru `.btn-cbt`) di navbar dan tautan footer yang mengarah langsung ke portal ujian siswa `/cbt`.
+
+---
+
 ## [v1.10.5] — 2026-12-26
 
 Perbaikan bug (*patch*): **Sinkronisasi Otomatis Badge Akreditasi pada Footer Website dengan Data Profil Sekolah di Portal Admin**.
