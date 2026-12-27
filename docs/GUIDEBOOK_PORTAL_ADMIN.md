@@ -17,8 +17,8 @@
 - [Bab 1: Kepegawaian & Profil Sekolah](#bab-1-kepegawaian--profil-sekolah)
 - [Bab 2: Publikasi & Informasi (`Berita & Pengumuman`, `Galeri Foto & Video`)](#bab-2-publikasi--informasi-berita--pengumuman-galeri-foto--video)
 - [Bab 3: Sarana, Kesiswaan, & SPMB](#bab-3-sarana-kesiswaan--spmb)
-- [Bab 4: Akademik & Pembelajaran (`Materi & Modul Ajar (PDF)`)](#bab-4-akademik--pembelajaran-materi--modul-ajar-pdf)
-- [Bab 5: CBT & Evaluasi Siswa (`/cbt`)](#bab-5-cbt--evaluasi-siswa-cbt)
+- [Bab 4: PINTAR — Materi & Modul Ajar (Dikelola Khusus oleh Guru di `/guru`)](#bab-4-pintar--materi--modul-ajar-dikelola-khusus-oleh-guru-di-guru)
+- [Bab 5: CBT Harian Mandiri (Dikelola Khusus oleh Guru di `/guru`)](#bab-5-cbt-harian-mandiri-dikelola-khusus-oleh-guru-di-guru)
 - [Bab 6: Manajemen Akun Pengguna & Kebijakan SSO (`Pengaturan Sistem`)](#bab-6-manajemen-akun-pengguna--kebijakan-sso-pengaturan-sistem)
 - [Bab 7: Backup & Restore Sistem (`Pengaturan Sistem`)](#bab-7-backup--restore-sistem-pengaturan-sistem)
 - [Lampiran A: Checklist Setup & Pemeliharaan Admin (1 Halaman)](#lampiran-a-checklist-setup--pemeliharaan-admin-1-halaman)
@@ -31,7 +31,7 @@
 1. **Identitas & Hero Beranda** → Menu `Profil & Pengaturan Sekolah` (NPSN, Foto Hero, 2 Kartu Highlight, URL Web Administrasi Guru, Kontak & Medsos).
 2. **Kepemimpinan & PTK** → Menu `Kepala Sekolah (Masa ke Masa)` (aktifkan Pejabat Saat Ini) & `Dewan Guru & Staf TU`.
 3. **Konten Publik Utama** → Menu `Berita & Pengumuman`, `Fasilitas & Sarana`, `Ekstrakurikuler`, `Prestasi Siswa & Sekolah`, `Galeri Foto & Video`, dan `Informasi SPMB / PPDB`.
-4. **Materi & CBT** → Menu `Materi & Modul Ajar (PDF)` serta urutan persiapan CBT (`Mata Pelajaran CBT` → `Data Siswa CBT` → `Bank & Butir Soal` → `Jadwal & Sesi Ujian`).
+4. **Materi PINTAR & CBT** → Dikelola mandiri oleh masing-masing Guru melalui **Portal Guru (`/guru`)** — Admin cukup memantau ringkasannya di Dasbor.
 5. **Tata Kelola Akun** → Menu `Manajemen Akun Pengguna` (maksimal **3 akun Admin Utama Website**; akun Guru dikelola terpusat di Portal Administrasi Guru / JurnalGuru).
 6. **Cadangan Rutin** → Menu `Backup & Restore` (buat dan unduh cadangan `.sql` / `.zip` secara berkala).
 
@@ -53,8 +53,6 @@
 | **Publikasi & Informasi** | `Berita & Pengumuman`, `Galeri Foto & Video` | Artikel berita kegiatan, pengumuman, dan dokumentasi visual |
 | **Sarana & Kesiswaan** | `Fasilitas & Sarana`, `Ekstrakurikuler`, `Prestasi Siswa & Sekolah` | Sarana prasarana, ekskul, dan catatan prestasi |
 | **Kesiswaan & SPMB** | `Informasi SPMB / PPDB` | Alur, syarat, dan jadwal pendaftaran peserta didik baru |
-| **Akademik & Pembelajaran** | `Materi & Modul Ajar (PDF)` | Moderasi & publikasi materi belajar publik (`/akademik`) |
-| **CBT & Evaluasi Siswa** | `Jadwal & Sesi Ujian`, `Monitoring & Nilai Siswa`, `Bank & Butir Soal`, `Data Siswa CBT`, `Mata Pelajaran CBT` | Pengelolaan penuh ujian berbasis komputer (`/cbt`) |
 | **Pengaturan Sistem** | `Manajemen Akun Pengguna`, `Backup & Restore` | Kelola akun Admin (maks. 3), pantau status SSO, dan cadangkan sistem |
 | **Bantuan & Panduan** | `Panduan Admin` | Buku panduan interaktif Portal Admin & Portal Guru + cetak PDF |
 
@@ -104,14 +102,11 @@ Menu ini mengendalikan informasi utama yang tampil di seluruh halaman publik (Na
 
 ---
 
-## Bab 4: Akademik & Pembelajaran (`Materi & Modul Ajar (PDF)`)
+## Bab 4: PINTAR — Materi & Modul Ajar (Dikelola Khusus oleh Guru di `/guru`)
 
-Admin dapat memantau, menambah, menyunting, maupun menonaktifkan publikasi materi dari seluruh guru:
-1. Buka menu **`Materi & Modul Ajar (PDF)`** lalu klik **`Buat Materi Ajar`** (atau **`Ubah`** pada materi eksisting).
-2. Pilih **Guru Pengampu**, isi **Judul Materi / Modul Ajar**, **Mata Pelajaran**, dan **Tingkat / Kelas** (`Semua Tingkat`, `VII`, `VIII`, `IX`).
-3. Tulis isi materi menggunakan **TinyMCE Editor** (editor lengkap layaknya MS Word — mendukung tabel, format teks, serta sisipkan gambar langsung).
-4. *(Opsional)* Unggah berkas **PDF Modul Ajar** (maksimal **30 MB**) agar siswa dapat membuka **`Lihat PDF`** langsung di browser maupun **`Unduh PDF`** di halaman `/akademik`.
-5. Aktifkan sakelar **`Publikasikan ke Website Sekarang`** lalu simpan.
+Mulai **`v1.12.0`**, kelompok menu **`Akademik & Pembelajaran`** (`Materi & Modul Ajar (PDF)`) dihapus dari **Portal Admin (`/admin`)** agar pengelolaan konten pembelajaran **PINTAR** (*Pusat Informasi Tugas dan Materi Ajar* — `/akademik`) menjadi wewenang mandiri masing-masing Bapak/Ibu Guru di **Portal Guru (`/guru`)**:
+- Guru membuat, mengedit, dan menerbitkan materi TinyMCE maupun berkas **PDF Modul Ajar** (maks. 30 MB) langsung dari akun masing-masing di `/guru`.
+- Admin Website Utama tetap dapat memantau ringkasan jumlah materi terbit serta total unduhan siswa pada kartu statistik di halaman **Dasbor** Portal Admin.
 
 ---
 

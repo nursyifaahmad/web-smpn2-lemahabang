@@ -48,7 +48,6 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => '<script src="/vendor/tinymce/tinymce.min.js"></script>'
             )
             ->resources([
-                \App\Filament\Resources\AcademicMaterials\AcademicMaterialResource::class,
                 \App\Filament\Resources\Achievements\AchievementResource::class,
                 \App\Filament\Resources\Extracurriculars\ExtracurricularResource::class,
                 \App\Filament\Resources\Facilities\FacilityResource::class,

@@ -9,6 +9,7 @@ use App\Filament\Resources\AcademicMaterials\Schemas\AcademicMaterialForm;
 use App\Filament\Resources\AcademicMaterials\Tables\AcademicMaterialsTable;
 use App\Models\AcademicMaterial;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -30,6 +31,12 @@ class AcademicMaterialResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentArrowDown;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isGuru()
+            && Filament::getCurrentPanel()?->getId() === 'guru';
+    }
 
     public static function form(Schema $schema): Schema
     {

@@ -12,6 +12,18 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.12.0] — 2026-12-27
+
+Pembaruan struktur panel (*minor*, *backward-compatible*): **Penghapusan Menu `Akademik & Pembelajaran` dari Portal Admin (Dikelola Khusus oleh Guru di Portal Guru)**.
+
+### Perubahan & Isolasi Akses
+- **Hapus Menu `Akademik & Pembelajaran` dari Portal Admin (`AdminPanelProvider`, `AcademicMaterialResource`)**:
+  - Menghapus `AcademicMaterialResource` (`Materi & Modul Ajar (PDF)`) dari daftar resource `AdminPanelProvider`, sehingga kelompok menu dropdown **`Akademik & Pembelajaran`** hilang dari sidebar `/admin` dan rute `/admin/academic-materials*` tidak lagi tersedia (`404 Not Found`).
+  - Menambahkan penguncian `AcademicMaterialResource::canAccess()` khusus `role = guru` pada panel `guru`, sehingga pengelolaan materi ajar **PINTAR** (`/akademik`) sepenuhnya menjadi wewenang mandiri masing-masing Guru di **Portal Guru (`/guru`)** (selaras dengan pemisahan CBT pada `v1.6.0`).
+- **Sinkronisasi Buku Panduan Admin (`docs/GUIDEBOOK_PORTAL_ADMIN.*`)**: Memperbarui peta menu sidebar dan Bab 4 agar menjelaskan bahwa pengelolaan **PINTAR (`Materi & Modul Ajar (PDF)`)** dilakukan oleh Guru melalui `/guru`.
+
+---
+
 ## [v1.11.1] — 2026-12-26
 
 Penyesuaian UI ringan (*patch*): **Menyeragamkan Gaya Menu Dropdown `Portal` di Navbar Seperti `Profil` dan `Kesiswaan`**.

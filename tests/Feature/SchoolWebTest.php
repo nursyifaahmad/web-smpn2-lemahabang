@@ -158,10 +158,26 @@ class SchoolWebTest extends TestCase
 
     public function test_academic_material_create_page_renders_tinyeditor(): void
     {
+        // Portal Admin tidak lagi memiliki menu Akademik & Pembelajaran maupun rute /admin/academic-materials*
         $admin = User::where('role', 'admin')->first();
         $this->actingAs($admin);
 
-        $response = $this->get('/admin/academic-materials/create');
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertDontSee('Akademik &amp; Pembelajaran', false)
+            ->assertDontSee('Akademik & Pembelajaran')
+            ->assertDontSee('Materi &amp; Modul Ajar (PDF)', false);
+
+        $this->get('/admin/academic-materials')->assertStatus(404);
+        $this->get('/admin/academic-materials/create')->assertStatus(404);
+
+        // Pengelolaan Materi & Modul Ajar (PINTAR) tetap berjalan penuh di Portal Guru (/guru)
+        $this->flushSession();
+        $guru = User::where('role', 'guru')->first();
+        $this->actingAs($guru);
+
+        $this->get('/guru/academic-materials')->assertStatus(200);
+        $response = $this->get('/guru/academic-materials/create');
         $response->assertStatus(200);
         $response->assertSee('tinymce.min.js');
         $response->assertSee('tinyeditor');

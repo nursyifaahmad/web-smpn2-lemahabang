@@ -442,8 +442,8 @@
                     <a class="toc-link" href="#bab-1"><span class="toc-num">Bab 1</span><span class="toc-text">Kepegawaian &amp; Profil Sekolah (Hero Banner, Kepala Sekolah, Guru/TU)</span></a>
                     <a class="toc-link" href="#bab-2"><span class="toc-num">Bab 2</span><span class="toc-text">Publikasi &amp; Informasi (Berita, Lencana BARU, &amp; Galeri)</span></a>
                     <a class="toc-link" href="#bab-3"><span class="toc-num">Bab 3</span><span class="toc-text">Sarana, Kesiswaan, &amp; Informasi SPMB / PPDB</span></a>
-                    <a class="toc-link" href="#bab-4"><span class="toc-num">Bab 4</span><span class="toc-text">Akademik &amp; Pembelajaran (Materi TinyMCE &amp; Modul PDF)</span></a>
-                    <a class="toc-link" href="#bab-5"><span class="toc-num">Bab 5</span><span class="toc-text">CBT &amp; Evaluasi Siswa (Mapel, Peserta, Bank Soal, Token, Live Monitoring)</span></a>
+                    <a class="toc-link" href="#bab-4"><span class="toc-num">Bab 4</span><span class="toc-text">PINTAR — Materi &amp; Modul Ajar (Khusus Portal Guru)</span></a>
+                    <a class="toc-link" href="#bab-5"><span class="toc-num">Bab 5</span><span class="toc-text">CBT Harian Mandiri (Khusus Portal Guru)</span></a>
                     <a class="toc-link" href="#bab-6"><span class="toc-num">Bab 6</span><span class="toc-text">Manajemen Akun Pengguna (Maks. 3 Admin &amp; Proteksi Akun Tertaut SSO)</span></a>
                     <a class="toc-link" href="#bab-7"><span class="toc-num">Bab 7</span><span class="toc-text">Pemeliharaan Sistem — Backup &amp; Restore (.SQL &amp; .ZIP)</span></a>
                     <a class="toc-link" href="#lampiran-a"><span class="toc-num">Lampiran A</span><span class="toc-text">Checklist Setup &amp; Rutinitas Admin Website (1 Halaman)</span></a>
@@ -456,7 +456,7 @@
                         <div class="flow-step"><b>1. Profil &amp; Hero</b>Atur identitas sekolah, foto Hero, 2 kartu highlight, &amp; URL JurnalGuru.</div>
                         <div class="flow-step"><b>2. PTK &amp; Kepsek</b>Aktifkan Kepala Sekolah menjabat &amp; lengkapi direktori Guru/TU.</div>
                         <div class="flow-step"><b>3. Konten Publik</b>Terbitkan Berita, Galeri, Fasilitas, Ekskul, Prestasi, &amp; SPMB.</div>
-                        <div class="flow-step"><b>4. Akademik &amp; CBT</b>Pantau Materi PDF serta siapkan Mapel, Siswa, Bank Soal, &amp; Sesi CBT.</div>
+                        <div class="flow-step"><b>4. PINTAR &amp; CBT (Guru)</b>Materi ajar &amp; ujian harian dikelola mandiri oleh masing-masing Guru di <code>/guru</code>.</div>
                         <div class="flow-step"><b>5. Tata Kelola Akun</b>Atur maks. 3 Admin Website; akun Guru terpusat di JurnalGuru.</div>
                         <div class="flow-step"><b>6. Backup Berkala</b>Buat &amp; unduh cadangan database `.sql` / penuh `.zip` rutin.</div>
                     </div>
@@ -483,8 +483,6 @@
                         <tr><td><strong>Publikasi &amp; Informasi</strong></td><td><code>Berita &amp; Pengumuman</code>, <code>Galeri Foto &amp; Video</code></td><td>Publikasi berita (otomatis badge <strong>BARU</strong>) &amp; galeri dokumentasi</td></tr>
                         <tr><td><strong>Sarana &amp; Kesiswaan</strong></td><td><code>Fasilitas &amp; Sarana</code>, <code>Ekstrakurikuler</code>, <code>Prestasi Siswa &amp; Sekolah</code></td><td>Katalog fasilitas kampus, ekskul, &amp; prestasi siswa/sekolah</td></tr>
                         <tr><td><strong>Kesiswaan &amp; SPMB</strong></td><td><code>Informasi SPMB / PPDB</code></td><td>Pengumuman jadwal, kuota, dan persyaratan SPMB/PPDB</td></tr>
-                        <tr><td><strong>Akademik &amp; Pembelajaran</strong></td><td><code>Materi &amp; Modul Ajar (PDF)</code></td><td>Moderasi &amp; publikasi materi ajar TinyMCE + PDF (`/akademik`)</td></tr>
-                        <tr><td><strong>CBT &amp; Evaluasi Siswa</strong></td><td><code>Jadwal &amp; Sesi Ujian</code>, <code>Monitoring &amp; Nilai Siswa</code>, <code>Bank &amp; Butir Soal</code>, <code>Data Siswa CBT</code>, <code>Mata Pelajaran CBT</code></td><td>Pengelolaan penuh sistem ujian komputer (`/cbt`) &amp; pengawasan live</td></tr>
                         <tr><td><strong>Pengaturan Sistem</strong></td><td><code>Manajemen Akun Pengguna</code>, <code>Backup &amp; Restore</code></td><td>Atur maks. 3 akun Admin, pantau status SSO, &amp; cadangan sistem</td></tr>
                         <tr><td><strong>Bantuan &amp; Panduan</strong></td><td><code>Panduan Admin</code></td><td>Buku panduan interaktif Portal Admin &amp; Portal Guru + cetak PDF</td></tr>
                     </tbody>
@@ -543,15 +541,12 @@
             <section class="chapter" id="bab-4">
                 <div class="chapter-head">
                     <span class="chapter-pill">Bab 4</span>
-                    <h2>Akademik &amp; Pembelajaran (Materi &amp; Modul Ajar PDF)</h2>
+                    <h2>PINTAR — Materi &amp; Modul Ajar (Khusus Portal Guru <code>/guru</code>)</h2>
                 </div>
-                <ol>
-                    <li>Buka menu <span class="ui-btn">Materi &amp; Modul Ajar (PDF)</span> → klik <span class="ui-btn ui-btn-cyan">Buat Materi Ajar</span> (atau <span class="ui-btn">Ubah</span> untuk moderasi materi guru).</li>
-                    <li>Pilih <strong>Guru Pengampu</strong>, isi <strong>Judul</strong>, <strong>Mata Pelajaran</strong>, dan <strong>Tingkat / Kelas</strong> (<code>Semua Tingkat</code> / <code>VII</code> / <code>VIII</code> / <code>IX</code>).</li>
-                    <li>Tulis isi materi dengan <strong>TinyMCE Editor</strong> (mendukung tabel, format lengkap, dan sisip gambar langsung).</li>
-                    <li><em>(Opsional)</em> Unggah berkas <strong>PDF Modul Ajar</strong> (maksimal <code>30 MB</code>) agar siswa dapat langsung <strong>Lihat PDF</strong> maupun <strong>Unduh PDF</strong> di <code>/akademik</code>.</li>
-                    <li>Aktifkan sakelar <span class="ui-btn ui-btn-emerald">Publikasikan ke Website Sekarang</span> lalu simpan.</li>
-                </ol>
+                <div class="callout callout-info">
+                    <div class="callout-title">📚 Pemisahan Menu Akademik &amp; Pembelajaran ke Portal Guru (Mulai v1.12.0)</div>
+                    Kelompok menu <strong>Akademik &amp; Pembelajaran</strong> (<code>Materi &amp; Modul Ajar (PDF)</code>) telah dihapus dari Portal Admin (<code>/admin</code>). Pengelolaan konten <strong>PINTAR</strong> (<em>Pusat Informasi Tugas dan Materi Ajar</em> — <code>/akademik</code>) dilakukan mandiri oleh masing-masing Guru di Portal Guru (<code>/guru</code>), sementara Admin tetap dapat memantau ringkasan statistiknya di halaman <strong>Dasbor</strong>.
+                </div>
             </section>
 
             <!-- BAB 5 -->
