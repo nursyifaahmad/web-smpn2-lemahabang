@@ -105,7 +105,8 @@ class SchoolWebTest extends TestCase
     {
         $this->get('/spmb')
             ->assertStatus(200)
-            ->assertSee('SPMB');
+            ->assertSee('SPMB')
+            ->assertSee('<span class="text-nowrap">(SPMB/PPDB)</span>', false);
     }
 
     public function test_berita_and_post_detail(): void

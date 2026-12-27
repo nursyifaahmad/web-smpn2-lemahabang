@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.12.1] — 2026-12-27
+
+Penyesuaian UI responsif ringan (*patch*): **Merapikan Judul Header Halaman `Penerimaan Murid Baru (SPMB/PPDB)` Agar Tampil Satu Baris Utuh**.
+
+### Perubahan UI
+- **Header Breadcrumb & Halaman SPMB (`resources/views/partials/breadcrumb.blade.php`, `resources/views/pages/spmb.blade.php`)**: Memperlebar wadah header halaman (`max-width: 1140px`), menerapkan ukuran tipografi adaptif `clamp(1.45rem, 3vw, 2.45rem)`, dan membungkus `(SPMB/PPDB)` dengan `text-nowrap` sehingga judul tampil utuh dalam satu baris di layar desktop serta `(SPMB/PPDB)` tidak pernah terpotong menjadi dua baris di layar HP.
+
+---
+
 ## [v1.12.0] — 2026-12-27
 
 Pembaruan struktur panel (*minor*, *backward-compatible*): **Penghapusan Menu `Akademik & Pembelajaran` dari Portal Admin (Dikelola Khusus oleh Guru di Portal Guru)**.

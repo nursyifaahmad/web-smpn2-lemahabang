@@ -1,9 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Informasi SPMB / PPDB - SMPN 2 Lemahabang')
+@section('title', 'Informasi SPMB/PPDB - SMPN 2 Lemahabang')
 
 @section('content')
-@include('partials.breadcrumb', ['title' => 'Penerimaan Murid Baru (SPMB / PPDB)', 'subtitle' => 'SPMB'])
+@include('partials.breadcrumb', [
+    'title' => 'Penerimaan Murid Baru (SPMB/PPDB)',
+    'titleHtml' => 'Penerimaan Murid Baru <span class="text-nowrap">(SPMB/PPDB)</span>',
+    'subtitle' => 'SPMB',
+])
 
 <div class="container-xxl py-5">
     <div class="container">
