@@ -129,7 +129,11 @@ class SchoolWebTest extends TestCase
         $this->get('/ekstrakurikuler')->assertStatus(200)->assertSee('Ekstrakurikuler');
         $this->get('/prestasi')->assertStatus(200)->assertSee('Prestasi');
         $this->get('/galeri')->assertStatus(200)->assertSee('Galeri');
-        $this->get('/kontak')->assertStatus(200)->assertSee('Kontak & Lokasi');
+        $this->get('/kontak')
+            ->assertStatus(200)
+            ->assertSee('Kontak & Lokasi')
+            ->assertSee('info@smpn2lemahabang.sch.id')
+            ->assertDontSee('smpn02la@gmail.com');
     }
 
     public function test_filament_admin_login_is_accessible(): void

@@ -44,7 +44,7 @@
                                 <i class="fas fa-envelope fa-2x"></i>
                             </div>
                             <h5 class="fw-bold text-dark mb-2">Email Resmi</h5>
-                            <p class="text-muted small mb-0">{{ $profile->email ?? 'smpn02la@gmail.com' }}</p>
+                            <p class="text-muted small mb-0">{{ $profile->email ?: 'info@smpn2lemahabang.sch.id' }}</p>
                         </div>
                     </div>
 

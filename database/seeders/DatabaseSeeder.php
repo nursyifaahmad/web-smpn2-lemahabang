@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
                 'vision' => 'Terwujudnya Siswa/i SMP Negeri 2 Lemahabang Yang Gotong Royong, Inovatif, Aktif, Taqwa (GIAT), dan Berwawasan Lingkungan.',
                 'mission' => "1. Meningkatkan keimanan dan ketaqwaan kepada Tuhan YME melalui penanaman budi pekerti dan program kegiatan keagamaan.\n2. Melaksanakan pembelajaran aktif, inovatif, kreatif, efektif, dan menyenangkan (PAIKEM).\n3. Mengembangkan budaya kompetitif bagi siswa dalam upaya meningkatkan prestasi di segala bidang.\n4. Mengembangkan bakat, minat, kemampuan serta kreatifitas siswa agar tumbuh dan berkembang secara optimal.\n5. Menumbuhkan kesadaran dan kepedulian warga sekolah terhadap kelestarian lingkungan hidup.\n6. Mewujudkan lingkungan sekolah yang bersih, asri, nyaman, dan ramah anak.",
                 'phone' => '(0231) 8639355',
-                'email' => 'smpn02la@gmail.com',
+                'email' => 'info@smpn2lemahabang.sch.id',
                 'address' => 'Jalan KH. Hasyim Asyari Sindanglaut, Cipeujeuh Kulon, Kec. Lemahabang, Kab. Cirebon, Jawa Barat 45183',
                 'maps_embed' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.459875434383!2d108.60447497475619!3d-6.835335693162699!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f1b2df965f223%3A0xf590dbc715e8a3a7!2sSMP%20Negeri%202%20Lemahabang!5e0!3m2!1sid!2sid!4v1739331614667!5m2!1sid!2sid',
                 'facebook_url' => 'https://facebook.com',

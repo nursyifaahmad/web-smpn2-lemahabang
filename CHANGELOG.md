@@ -12,6 +12,15 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.12.2] — 2026-12-27
+
+Pembaruan data & tampilan (*patch*): **Pembaruan Email Resmi Sekolah menjadi `info@smpn2lemahabang.sch.id`**.
+
+### Perubahan
+- **Email Resmi Sekolah (`database/migrations/2026_12_27_142500_update_official_email_in_school_profiles.php`, `DatabaseSeeder`, `pages/kontak.blade.php`, `partials/footer.blade.php`)**: Memperbarui email resmi sekolah dari `smpn02la@gmail.com` menjadi **`info@smpn2lemahabang.sch.id`** pada database `school_profiles` (otomatis diterapkan melalui migrasi saat deploy), seeder bawaan, halaman Kontak (`/kontak`), dan Footer website.
+
+---
+
 ## [v1.12.1] — 2026-12-27
 
 Penyesuaian UI responsif ringan (*patch*): **Merapikan Judul Header Halaman `Penerimaan Murid Baru (SPMB/PPDB)` Agar Tampil Satu Baris Utuh**.

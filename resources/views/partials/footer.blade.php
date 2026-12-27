@@ -69,7 +69,7 @@
                     </div>
                     <div class="d-flex align-items-center">
                         <i class="fa fa-envelope text-primary me-3 fs-6"></i>
-                        <span>{{ $profile->email ?? 'smpn02la@gmail.com' }}</span>
+                        <span>{{ $profile->email ?: 'info@smpn2lemahabang.sch.id' }}</span>
                     </div>
                     <div class="d-flex align-items-center">
                         <i class="fa fa-globe text-primary me-3 fs-6"></i>
