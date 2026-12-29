@@ -64,8 +64,8 @@ class SchoolProfileForm
                             ->helperText('Background banner header pada semua sub-halaman (Berita, Profil, Fasilitas, Galeri, SPMB, dll.). Gunakan editor potong gambar (crop) rasio lebar agar proporsional. Jika kosong, otomatis memakai gambar bawaan.'),
                     ]),
 
-                Section::make('Kartu Statistik Beranda (3 Kartu Highlight)')
-                    ->description('Atur judul dan subjudul untuk ketiga kartu statistik yang tampil di bawah teks utama Beranda.')
+                Section::make('Kartu Statistik Beranda (4 Kartu Highlight)')
+                    ->description('Atur judul dan subjudul untuk keempat kartu statistik yang tampil di bawah teks utama Beranda. Jumlah Guru dan Staf TU ditampilkan terpisah.')
                     ->columnSpanFull()
                     ->columns(2)
                     ->schema([
@@ -81,23 +81,34 @@ class SchoolProfileForm
                             ->placeholder('Contoh: BAN-S/M Unggul'),
 
                         TextInput::make('stat_2_title')
-                            ->label('Kartu 2 — Judul (Guru & Staf)')
+                            ->label('Kartu 2 — Judul (Dewan Guru)')
                             ->maxLength(100)
-                            ->placeholder('Kosongkan untuk hitung otomatis, atau mis. {total} Pendidik & Staf')
-                            ->helperText('Kosongkan agar jumlah otomatis dihitung dari data Guru & Staf. Bisa menyisipkan {total} untuk angka otomatis atau tulis teks bebas.'),
+                            ->placeholder('Kosongkan untuk hitung otomatis, atau mis. {guru} Guru')
+                            ->helperText('Kosongkan agar jumlah otomatis dihitung dari data Guru. Bisa menyisipkan {guru} untuk angka otomatis atau tulis teks bebas.'),
                         TextInput::make('stat_2_subtitle')
                             ->label('Kartu 2 — Subjudul')
                             ->maxLength(120)
-                            ->default('Pendidik & Staf Ahli')
-                            ->placeholder('Contoh: Pendidik & Staf Ahli'),
+                            ->default('Tenaga Pendidik')
+                            ->placeholder('Contoh: Tenaga Pendidik'),
+
+                        TextInput::make('stat_4_title')
+                            ->label('Kartu 3 — Judul (Staf TU)')
+                            ->maxLength(100)
+                            ->placeholder('Kosongkan untuk hitung otomatis, atau mis. {staf} Staf TU')
+                            ->helperText('Kosongkan agar jumlah otomatis dihitung dari data Staf TU. Bisa menyisipkan {staf} untuk angka otomatis atau tulis teks bebas.'),
+                        TextInput::make('stat_4_subtitle')
+                            ->label('Kartu 3 — Subjudul')
+                            ->maxLength(120)
+                            ->default('Tenaga Kependidikan')
+                            ->placeholder('Contoh: Tenaga Kependidikan'),
 
                         TextInput::make('stat_3_title')
-                            ->label('Kartu 3 — Judul (Highlight Ketiga)')
+                            ->label('Kartu 4 — Judul (Highlight Keempat)')
                             ->maxLength(100)
                             ->default('Adiwiyata')
                             ->placeholder('Contoh: Adiwiyata'),
                         TextInput::make('stat_3_subtitle')
-                            ->label('Kartu 3 — Subjudul')
+                            ->label('Kartu 4 — Subjudul')
                             ->maxLength(120)
                             ->default('Sekolah Asri & Hijau')
                             ->placeholder('Contoh: Sekolah Asri & Hijau'),

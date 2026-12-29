@@ -22,6 +22,8 @@ class SchoolProfile extends Model
         'stat_2_subtitle',
         'stat_3_title',
         'stat_3_subtitle',
+        'stat_4_title',
+        'stat_4_subtitle',
         'welcome_title',
         'welcome_message',
         'headmaster_name',
@@ -113,21 +115,21 @@ class SchoolProfile extends Model
         return $custom !== '' ? $custom : 'BAN-S/M Unggul';
     }
 
-    public function resolveStat2Title(int $totalGuruAndStaff): string
+    public function resolveStat2Title(int $guruCount): string
     {
         $custom = trim((string) $this->stat_2_title);
         if ($custom === '') {
-            return $totalGuruAndStaff . ' Guru & Staf';
+            return $guruCount . ' Guru';
         }
 
-        return str_replace('{total}', (string) $totalGuruAndStaff, $custom);
+        return str_replace(['{guru}', '{total}'], (string) $guruCount, $custom);
     }
 
     public function resolveStat2Subtitle(): string
     {
         $custom = trim((string) $this->stat_2_subtitle);
 
-        return $custom !== '' ? $custom : 'Pendidik & Staf Ahli';
+        return $custom !== '' ? $custom : 'Tenaga Pendidik';
     }
 
     public function resolveStat3Title(): string
@@ -142,5 +144,22 @@ class SchoolProfile extends Model
         $custom = trim((string) $this->stat_3_subtitle);
 
         return $custom !== '' ? $custom : 'Sekolah Asri & Hijau';
+    }
+
+    public function resolveStat4Title(int $staffCount): string
+    {
+        $custom = trim((string) $this->stat_4_title);
+        if ($custom === '') {
+            return $staffCount . ' Staf TU';
+        }
+
+        return str_replace(['{staf}', '{staff}', '{total}'], (string) $staffCount, $custom);
+    }
+
+    public function resolveStat4Subtitle(): string
+    {
+        $custom = trim((string) $this->stat_4_subtitle);
+
+        return $custom !== '' ? $custom : 'Tenaga Kependidikan';
     }
 }

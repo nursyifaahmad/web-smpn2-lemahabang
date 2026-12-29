@@ -31,7 +31,7 @@
 
                 <!-- Floating Stats Strip -->
                 <div class="row g-2 g-md-3">
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-sm-6">
                         <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
                                 <div class="stat-icon-wrapper badge-soft-warm p-2 rounded-circle me-2 me-md-3">
@@ -44,20 +44,33 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-sm-6">
                         <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
                                 <div class="stat-icon-wrapper badge-soft-primary p-2 rounded-circle me-2 me-md-3">
                                     <i class="fas fa-chalkboard-teacher text-primary"></i>
                                 </div>
                                 <div>
-                                    <div class="stat-title text-dark">{{ $profile->resolveStat2Title($guruCount + $staffCount) }}</div>
+                                    <div class="stat-title text-dark">{{ $profile->resolveStat2Title($guruCount) }}</div>
                                     <div class="stat-subtitle text-muted">{{ $profile->resolveStat2Subtitle() }}</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-sm-6">
+                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
+                            <div class="d-flex align-items-center">
+                                <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #eef2ff; color: #4f46e5;">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-title text-dark">{{ $profile->resolveStat4Title($staffCount) }}</div>
+                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat4Subtitle() }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
                         <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
                             <div class="d-flex align-items-center">
                                 <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #ecfdf5; color: #059669;">

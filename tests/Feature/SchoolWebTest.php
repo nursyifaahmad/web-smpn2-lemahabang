@@ -200,10 +200,11 @@ class SchoolWebTest extends TestCase
             $response->assertSee('Identitas Utama Sekolah');
             $response->assertSee('Foto Utama Beranda (Hero Banner)');
             $response->assertSee('Foto Background Header Halaman (Banner)');
-            $response->assertSee('Kartu Statistik Beranda (3 Kartu Highlight)');
+            $response->assertSee('Kartu Statistik Beranda (4 Kartu Highlight)');
             $response->assertSee('Kartu 1 — Judul (Akreditasi)');
-            $response->assertSee('Kartu 2 — Judul (Guru & Staf)');
-            $response->assertSee('Kartu 3 — Judul (Highlight Ketiga)');
+            $response->assertSee('Kartu 2 — Judul (Dewan Guru)');
+            $response->assertSee('Kartu 3 — Judul (Staf TU)');
+            $response->assertSee('Kartu 4 — Judul (Highlight Keempat)');
             $response->assertDontSee('Judul Kartu Highlight 1 (Kiri)');
             $response->assertDontSee('Judul Kartu Highlight 2 (Kanan)');
             $response->assertSee('Tombol Administrasi Guru (Menu Atas)');
@@ -218,7 +219,7 @@ class SchoolWebTest extends TestCase
             $profile = \App\Models\SchoolProfile::first();
             $this->assertNotNull($profile);
 
-            // 1. Default / smart fallback behavior
+            // 1. Default / smart fallback behavior (Guru dan Staf TU terpisah)
             $profile->update([
                 'accreditation' => 'A',
                 'stat_1_title' => null,
@@ -227,25 +228,36 @@ class SchoolWebTest extends TestCase
                 'stat_2_subtitle' => null,
                 'stat_3_title' => null,
                 'stat_3_subtitle' => null,
+                'stat_4_title' => null,
+                'stat_4_subtitle' => null,
             ]);
 
-            $totalStaff = \App\Models\TeacherStaff::guru()->count() + \App\Models\TeacherStaff::stafTu()->count();
+            $guruCount = \App\Models\TeacherStaff::guru()->count();
+            $staffCount = \App\Models\TeacherStaff::stafTu()->count();
+            $combinedTotal = $guruCount + $staffCount;
+
             $defaultHome = $this->get('/');
             $defaultHome->assertStatus(200);
             $defaultHome->assertSee('Akreditasi A');
             $defaultHome->assertSee('BAN-S/M Unggul');
-            $defaultHome->assertSee($totalStaff . ' Guru & Staf');
-            $defaultHome->assertSee('Pendidik & Staf Ahli');
+            $defaultHome->assertSee($guruCount . ' Guru');
+            $defaultHome->assertSee('Tenaga Pendidik');
+            $defaultHome->assertSee($staffCount . ' Staf TU');
+            $defaultHome->assertSee('Tenaga Kependidikan');
+            $defaultHome->assertDontSee($combinedTotal . ' Guru &amp; Staf', false);
+            $defaultHome->assertDontSee($combinedTotal . ' Guru & Staf');
             $defaultHome->assertSee('Adiwiyata');
             $defaultHome->assertSee('Sekolah Asri & Hijau');
 
-            // 2. Custom admin configuration (including {total} placeholder on Card 2)
+            // 2. Custom admin configuration (including {guru} & {staf} placeholders)
             $profile->update([
                 'accreditation' => 'A Unggul',
                 'stat_1_title' => 'Terakreditasi A+',
                 'stat_1_subtitle' => 'BAN-PDM Terbaru',
-                'stat_2_title' => '{total} Pendidik & TU',
+                'stat_2_title' => '{guru} Pendidik Hebat',
                 'stat_2_subtitle' => 'Berpengalaman & Profesional',
+                'stat_4_title' => '{staf} Tenaga TU',
+                'stat_4_subtitle' => 'Pelayanan Prima',
                 'stat_3_title' => 'Sekolah Ramah Anak',
                 'stat_3_subtitle' => 'Adiwiyata Nasional',
             ]);
@@ -256,8 +268,10 @@ class SchoolWebTest extends TestCase
             $customHome->assertDontSee('>Akreditasi A<', false);
             $customHome->assertSee('Terakreditasi A+');
             $customHome->assertSee('BAN-PDM Terbaru');
-            $customHome->assertSee($totalStaff . ' Pendidik & TU');
+            $customHome->assertSee($guruCount . ' Pendidik Hebat');
             $customHome->assertSee('Berpengalaman & Profesional');
+            $customHome->assertSee($staffCount . ' Tenaga TU');
+            $customHome->assertSee('Pelayanan Prima');
             $customHome->assertSee('Sekolah Ramah Anak');
             $customHome->assertSee('Adiwiyata Nasional');
         } finally {

@@ -12,6 +12,17 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.13.0] — 2026-12-29
+
+Peningkatan tampilan & konfigurasi (*minor*, *backward-compatible*): **Pemisahan Kartu Statistik Jumlah Guru dan Staf TU pada Beranda & Portal Admin**.
+
+### Perubahan
+- **Kartu Statistik Beranda (`resources/views/pages/home.blade.php`)**: Memisahkan kartu statistik `Guru & Staf` yang sebelumnya digabung menjadi dua kartu terpisah — **Dewan Guru** (`{guru} Guru` / `Tenaga Pendidik`) dan **Staf TU** (`{staf} Staf TU` / `Tenaga Kependidikan`) — dalam tata letak 4 kartu simetris (grid 2×2 pada tablet/desktop dan 1 kolom lega pada layar HP kecil) berdampingan dengan kartu **Akreditasi** dan **Adiwiyata**.
+- **Model & Migrasi (`app/Models/SchoolProfile.php`, `database/migrations/2026_12_29_131000_add_stat_staff_card_to_school_profiles_table.php`)**: Menambahkan kolom `stat_4_title` dan `stat_4_subtitle` pada tabel `school_profiles` untuk pengaturan kartu Staf TU (dengan fallback otomatis jumlah Staf TU dan subjudul `Tenaga Kependidikan`), memperbarui subjudul bawaan kartu Guru menjadi `Tenaga Pendidik`, serta menambahkan dukungan placeholder `{guru}` (dan `{total}` untuk kompatibilitas mundur) serta `{staf}`/`{staff}`.
+- **Portal Admin (`app/Filament/Resources/SchoolProfiles/Schemas/SchoolProfileForm.php`)**: Memperbarui bagian **Kartu Statistik Beranda (4 Kartu Highlight)** di menu *Profil & Pengaturan Sekolah* sehingga Admin dapat mengatur judul dan subjudul keempat kartu (Akreditasi, Dewan Guru, Staf TU, dan Highlight Keempat) secara terpisah dan fleksibel.
+
+---
+
 ## [v1.12.2] — 2026-12-27
 
 Pembaruan data & tampilan (*patch*): **Pembaruan Email Resmi Sekolah menjadi `info@smpn2lemahabang.sch.id`**.
