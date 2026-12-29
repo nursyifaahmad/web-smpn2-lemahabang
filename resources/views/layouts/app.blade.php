@@ -543,7 +543,7 @@
             background: radial-gradient(1200px circle at 10% 20%, rgba(14, 116, 144, 0.08) 0%, transparent 60%),
                         radial-gradient(1000px circle at 90% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 50%),
                         #f8fafc;
-            padding: 4.5rem 0 3.5rem 0;
+            padding: 3.25rem 0 3rem 0;
             overflow: hidden;
         }
         .hero-headline {
@@ -573,8 +573,21 @@
             padding: 1rem 1.4rem;
         }
         .hero-featured-img {
-            height: 365px;
+            display: block;
+            height: 320px;
             object-fit: cover;
+        }
+        @media (min-width: 992px) {
+            .hero-photo-card {
+                min-height: 350px;
+            }
+            .hero-photo-card .hero-featured-img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+            }
         }
 
         /* Hero Stat Strip Cards */
@@ -600,10 +613,29 @@
             font-size: 1.05rem;
             line-height: 1.25;
             letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
         }
         .stat-subtitle {
             font-size: 0.78rem;
-            line-height: 1.2;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            .stat-strip-card {
+                padding: 0.85rem !important;
+            }
+            .stat-icon-wrapper {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                font-size: 1.1rem;
+            }
+            .stat-title {
+                font-size: 0.96rem;
+            }
+            .stat-subtitle {
+                font-size: 0.74rem;
+            }
         }
 
         @php

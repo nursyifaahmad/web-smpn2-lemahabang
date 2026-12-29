@@ -12,6 +12,18 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.13.1] — 2026-12-29
+
+Penyesuaian tata letak & keseimbangan visual (*patch*): **Penyeimbangan Hero Beranda — Foto Utama Sejajar Teks hingga Tombol CTA & 4 Kartu Highlight dalam 1 Baris Penuh**.
+
+### Perubahan UI
+- **Tata Letak Hero Beranda (`resources/views/pages/home.blade.php`, `resources/views/layouts/app.blade.php`)**:
+  - Mengeluarkan strip 4 kartu statistik (*Akreditasi*, *Guru*, *Staf TU*, *Adiwiyata*) dari kolom kiri menjadi baris selebar kontainer utama (`col-12 col-sm-6 col-lg-3`) sehingga tampil rapi dalam **1 baris penuh** di desktop (`>= 992px`), 2×2 di tablet, dan 1 kolom lega di HP.
+  - Menerapkan penyelarasan vertikal `align-items-lg-stretch` dan `.hero-photo-card` pada baris atas Hero agar tepi atas foto gedung sekolah sejajar dengan badge *Portal Resmi SMP Negeri 2 Lemahabang* dan tepi bawahnya sejajar dengan tombol *Info Pendaftaran Murid Baru*.
+  - Menyesuaikan padding Hero dan tipografi kartu statistik pada layar desktop menengah (`992px–1199px`) agar teks/nomor SK panjang tidak terpotong.
+
+---
+
 ## [v1.13.0] — 2026-12-29
 
 Peningkatan tampilan & konfigurasi (*minor*, *backward-compatible*): **Pemisahan Kartu Statistik Jumlah Guru dan Staf TU pada Beranda & Portal Admin**.

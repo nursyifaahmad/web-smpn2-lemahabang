@@ -238,6 +238,9 @@ class SchoolWebTest extends TestCase
 
             $defaultHome = $this->get('/');
             $defaultHome->assertStatus(200);
+            $defaultHome->assertSee('align-items-lg-stretch', false);
+            $defaultHome->assertSee('hero-photo-card', false);
+            $defaultHome->assertSee('col-12 col-sm-6 col-lg-3', false);
             $defaultHome->assertSee('Akreditasi A');
             $defaultHome->assertSee('BAN-S/M Unggul');
             $defaultHome->assertSee($guruCount . ' Guru');

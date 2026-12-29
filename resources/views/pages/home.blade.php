@@ -6,100 +6,103 @@
 <!-- Hero Section Start -->
 <section class="hero-banner">
     <div class="container-xl">
-        <div class="row align-items-center g-5">
+        <!-- Top Row: Headline + CTA sejajar vertikal dengan Foto Utama -->
+        <div class="row align-items-lg-stretch g-4 g-lg-5">
             <!-- Left Headline & CTA -->
-            <div class="col-lg-7">
-                <div class="d-inline-flex align-items-center badge-soft-primary mb-3">
-                    <i class="fas fa-sparkles text-primary me-2"></i>
-                    <span>Portal Resmi SMP Negeri 2 Lemahabang</span>
+            <div class="col-lg-7 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-inline-flex align-items-center badge-soft-primary mb-3">
+                        <i class="fas fa-sparkles text-primary me-2"></i>
+                        <span>Portal Resmi SMP Negeri 2 Lemahabang</span>
+                    </div>
+                    <h1 class="hero-headline mb-3">
+                        Mewujudkan Generasi Unggul, <span class="gradient-text">Berkarakter GIAT</span> & Berwawasan Lingkungan.
+                    </h1>
+                    <p class="hero-subtitle mb-4">
+                        Sekolah Menengah Pertama Negeri favorit di Cirebon Timur dengan Akreditasi {{ $profile->accreditation ?: 'A' }}. Mengembangkan potensi peserta didik melalui Kurikulum Merdeka yang inovatif, kultur gotong royong, dan lingkungan belajar yang asri.
+                    </p>
                 </div>
-                <h1 class="hero-headline mb-3">
-                    Mewujudkan Generasi Unggul, <span class="gradient-text">Berkarakter GIAT</span> & Berwawasan Lingkungan.
-                </h1>
-                <p class="hero-subtitle mb-4">
-                    Sekolah Menengah Pertama Negeri favorit di Cirebon Timur dengan Akreditasi {{ $profile->accreditation ?: 'A' }}. Mengembangkan potensi peserta didik melalui Kurikulum Merdeka yang inovatif, kultur gotong royong, dan lingkungan belajar yang asri.
-                </p>
 
                 <!-- Actions -->
-                <div class="d-flex flex-wrap gap-3 mb-4 mb-md-5">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="{{ route('spmb') }}" class="btn btn-primary rounded-pill px-4 py-3 d-inline-flex align-items-center">
                         <i class="fas fa-graduation-cap me-2"></i>
                         <span>Info Pendaftaran Murid Baru</span>
                         <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>
-
-                <!-- Floating Stats Strip -->
-                <div class="row g-2 g-md-3">
-                    <div class="col-12 col-sm-6">
-                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
-                            <div class="d-flex align-items-center">
-                                <div class="stat-icon-wrapper badge-soft-warm p-2 rounded-circle me-2 me-md-3">
-                                    <i class="fas fa-award text-warning"></i>
-                                </div>
-                                <div>
-                                    <div class="stat-title text-dark">{{ $profile->resolveStat1Title() }}</div>
-                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat1Subtitle() }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
-                            <div class="d-flex align-items-center">
-                                <div class="stat-icon-wrapper badge-soft-primary p-2 rounded-circle me-2 me-md-3">
-                                    <i class="fas fa-chalkboard-teacher text-primary"></i>
-                                </div>
-                                <div>
-                                    <div class="stat-title text-dark">{{ $profile->resolveStat2Title($guruCount) }}</div>
-                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat2Subtitle() }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
-                            <div class="d-flex align-items-center">
-                                <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #eef2ff; color: #4f46e5;">
-                                    <i class="fas fa-user-tie"></i>
-                                </div>
-                                <div>
-                                    <div class="stat-title text-dark">{{ $profile->resolveStat4Title($staffCount) }}</div>
-                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat4Subtitle() }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
-                            <div class="d-flex align-items-center">
-                                <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #ecfdf5; color: #059669;">
-                                    <i class="fas fa-leaf"></i>
-                                </div>
-                                <div>
-                                    <div class="stat-title text-dark">{{ $profile->resolveStat3Title() }}</div>
-                                    <div class="stat-subtitle text-muted">{{ $profile->resolveStat3Subtitle() }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Right Interactive Visual Collage -->
             <div class="col-lg-5">
-                <div class="ps-lg-3">
+                <div class="ps-lg-3 h-100">
                     <!-- Main Featured Photo with Modern Radius -->
-                    <div class="card-modern rounded-5 overflow-hidden shadow-lg border-0 position-relative">
+                    <div class="card-modern hero-photo-card rounded-5 overflow-hidden shadow-lg border-0 position-relative h-100">
                         <img src="{{ $profile->hero_image_url }}"
                              alt="Gedung SMPN 2 Lemahabang"
-                             class="img-fluid w-100 hero-featured-img"
+                             class="w-100 hero-featured-img"
                              onerror="this.onerror=null; this.src='{{ asset('assets/img/carousel-1.jpg') }}';">
                         <div class="position-absolute bottom-0 start-0 end-0 px-4 pb-4 pt-5"
-                             style="background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.58) 45%, rgba(15, 23, 42, 0.92) 100%);">
+                             style="z-index: 2; background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.58) 45%, rgba(15, 23, 42, 0.92) 100%);">
                             <span class="badge bg-warning text-dark fw-bold rounded-pill mb-2">Xpendala</span>
                             <h5 class="text-white fw-bold mb-1">{{ $profile->school_name ?? 'SMP Negeri 2 Lemahabang' }}</h5>
                             <small class="text-white-50 d-block">Cipeujeuh Kulon, Lemahabang, Cirebon</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: 4 Kartu Highlight dalam 1 Baris Penuh -->
+        <div class="row g-2 g-md-3 mt-4 mt-lg-5">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper badge-soft-warm p-2 rounded-circle me-2 me-md-3">
+                            <i class="fas fa-award text-warning"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="stat-title text-dark">{{ $profile->resolveStat1Title() }}</div>
+                            <div class="stat-subtitle text-muted">{{ $profile->resolveStat1Subtitle() }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper badge-soft-primary p-2 rounded-circle me-2 me-md-3">
+                            <i class="fas fa-chalkboard-teacher text-primary"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="stat-title text-dark">{{ $profile->resolveStat2Title($guruCount) }}</div>
+                            <div class="stat-subtitle text-muted">{{ $profile->resolveStat2Subtitle() }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #eef2ff; color: #4f46e5;">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="stat-title text-dark">{{ $profile->resolveStat4Title($staffCount) }}</div>
+                            <div class="stat-subtitle text-muted">{{ $profile->resolveStat4Subtitle() }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="stat-strip-card p-2 p-md-3 bg-white rounded-3 rounded-md-4 border shadow-sm h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-wrapper p-2 rounded-circle me-2 me-md-3" style="background-color: #ecfdf5; color: #059669;">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="stat-title text-dark">{{ $profile->resolveStat3Title() }}</div>
+                            <div class="stat-subtitle text-muted">{{ $profile->resolveStat3Subtitle() }}</div>
                         </div>
                     </div>
                 </div>
