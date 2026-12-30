@@ -483,7 +483,7 @@
                         <tr><td><strong>Publikasi &amp; Informasi</strong></td><td><code>Berita &amp; Pengumuman</code>, <code>Galeri Foto &amp; Video</code></td><td>Publikasi berita (otomatis badge <strong>BARU</strong>) &amp; galeri dokumentasi</td></tr>
                         <tr><td><strong>Sarana &amp; Kesiswaan</strong></td><td><code>Fasilitas &amp; Sarana</code>, <code>Ekstrakurikuler</code>, <code>Prestasi Siswa &amp; Sekolah</code></td><td>Katalog fasilitas kampus, ekskul, &amp; prestasi siswa/sekolah</td></tr>
                         <tr><td><strong>Kesiswaan &amp; SPMB</strong></td><td><code>Informasi SPMB / PPDB</code></td><td>Pengumuman jadwal, kuota, dan persyaratan SPMB/PPDB</td></tr>
-                        <tr><td><strong>Pengaturan Sistem</strong></td><td><code>Manajemen Akun Pengguna</code>, <code>Backup &amp; Restore</code></td><td>Atur maks. 3 akun Admin, pantau status SSO, &amp; cadangan sistem</td></tr>
+                        <tr><td><strong>Pengaturan Sistem</strong></td><td><code>Manajemen Akun Pengguna</code>, <code>Pengaturan AI (CBT)</code>, <code>Backup &amp; Restore</code></td><td>Atur maks. 3 akun Admin, konfigurasi API Key AI terenkripsi &amp; kuota guru, &amp; cadangan sistem</td></tr>
                         <tr><td><strong>Bantuan &amp; Panduan</strong></td><td><code>Panduan Admin</code></td><td>Buku panduan interaktif Portal Admin &amp; Portal Guru + cetak PDF</td></tr>
                     </tbody>
                 </table>
@@ -593,8 +593,15 @@
             <section class="chapter" id="bab-7">
                 <div class="chapter-head">
                     <span class="chapter-pill">Bab 7</span>
-                    <h2>Pemeliharaan Sistem — Backup &amp; Restore</h2>
+                    <h2>Pemeliharaan Sistem — Pengaturan AI (CBT) &amp; Backup Restore</h2>
                 </div>
+                <h3>A. Pengaturan AI Generator Soal CBT (<code>/admin/ai-settings</code>)</h3>
+                <ol>
+                    <li>Buka menu <span class="ui-btn">Pengaturan AI (CBT)</span> di kelompok <em>Pengaturan Sistem</em> (khusus Admin Utama; tidak dapat diakses oleh Guru).</li>
+                    <li>Pilih penyedia AI — direkomendasikan <strong>Google Gemini API</strong> (<code>gemini-2.5-flash</code>, tersedia kuota gratis Google AI Studio &amp; mendukung pembacaan langsung file <strong>PDF Modul PINTAR / Upload PDF</strong>) atau penyedia <strong>OpenAI / OpenAI-Compatible (Groq, OpenRouter)</strong>.</li>
+                    <li>Masukkan <strong>API Key Rahasia</strong> (disimpan terenkripsi di database), aktifkan toggle layanan, atur <strong>Kuota Harian per Guru</strong> (default <code>15</code>/hari), klik <span class="ui-btn">Uji Koneksi AI</span>, lalu klik <span class="ui-btn ui-btn-cyan">Simpan Pengaturan AI</span>.</li>
+                </ol>
+                <h3>B. Backup &amp; Restore Sistem</h3>
                 <ol>
                     <li>Buka menu <span class="ui-btn">Backup &amp; Restore</span> di kelompok <em>Pengaturan Sistem</em>.</li>
                     <li>Pilih <span class="ui-btn ui-btn-cyan">Backup Database (.sql)</span> untuk mencadangkan seluruh data tabel, atau <span class="ui-btn ui-btn-emerald">Backup Lengkap (.zip)</span> untuk mencadangkan database beserta seluruh foto &amp; file PDF unggahan.</li>

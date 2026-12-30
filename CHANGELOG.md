@@ -12,6 +12,24 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.14.0] — 2026-12-30
+
+Penambahan fitur baru (*minor*, *backward-compatible*): **Generator Soal CBT Otomatis Berbasis AI di Portal Guru & Pengaturan AI Terpusat di Portal Admin**.
+
+### Fitur Baru
+- **Mesin AI Generator Soal Multi-Provider (`app/Services/CbtAiQuestionGeneratorService.php`, `config/ai.php`, `app/Models/AiSetting.php`, `app/Models/CbtAiGenerationLog.php`)**:
+  - Mendukung **Google Gemini API** (default `gemini-2.5-flash` dengan Structured JSON Output dan pembacaan file **PDF secara native**) serta arsitektur *driver-based* yang siap beralih kapan saja ke **OpenAI (ChatGPT)** maupun layanan **OpenAI-Compatible** (**Groq**, **OpenRouter**, **DeepSeek**, dll.) tanpa dependensi Composer tambahan.
+  - Dilengkapi **auto-batching** otomatis (maks. 15 soal per panggilan dengan konteks anti-duplikasi), **sanitasi HTML anti-XSS** (`RichTextSanitizer`), validasi ketat tepat 1 kunci jawaban benar pada Pilihan Ganda (4 atau 5 opsi), serta pencatatan log & **kuota harian per guru**.
+- **Pengaturan AI Terpusat & Terenkripsi di Portal Admin (`app/Filament/Pages/AiSettings.php`, `resources/views/filament/pages/ai-settings.blade.php`)**:
+  - Menu baru **`Pengaturan AI (CBT)`** di bawah kelompok *Pengaturan Sistem* (terisolasi khusus `role = admin`).
+  - API Key disimpan **terenkripsi** di database (dengan fallback `.env` & tampilan termasking), dilengkapi tombol **`Uji Koneksi AI`**, pengatur **Kuota Harian per Guru**, panduan singkat Google AI Studio, serta statistik & tabel riwayat pemakaian AI.
+- **Integrasi Penuh di Wizard Bank & Butir Soal Portal Guru (`InteractsWithQuestionBankWizard.php`, `cbt-question-bank-wizard.blade.php`)**:
+  - **Langkah 2**: Tombol **`✨ Generate Soal Otomatis (AI)`** dengan pilihan 3 sumber bahan (**Topik/Kisi-kisi Teks**, **Modul Ajar PDF PINTAR**, atau **Unggah PDF/TXT** maks. 10 MB), level kognitif (*Campuran / Mudah / Sedang / HOTS*), dan pilihan 4 atau 5 opsi PG.
+  - **Langkah 3**: Tombol **`✨ Isi Slot Kosong (AI)`** pada Peta Nomor (melengkapi nomor kosong tanpa menimpa soal buatan guru) dan **`✨ Buat Ulang No. X (AI)`** pada soal aktif dengan auto-remount editor TinyMCE.
+- **Database & Panduan**: Migrasi `2026_12_30_093000_create_ai_settings_and_generation_logs_tables.php`, pembaruan `.env.example`, serta pembaruan Buku Panduan Portal Admin & Portal Guru (`docs/GUIDEBOOK_PORTAL_*`).
+
+---
+
 ## [v1.13.1] — 2026-12-29
 
 Penyesuaian tata letak & keseimbangan visual (*patch*): **Penyeimbangan Hero Beranda — Foto Utama Sejajar Teks hingga Tombol CTA & 4 Kartu Highlight dalam 1 Baris Penuh**.

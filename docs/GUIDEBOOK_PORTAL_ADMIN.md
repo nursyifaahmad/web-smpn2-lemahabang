@@ -143,8 +143,17 @@ Menu **`Manajemen Akun Pengguna`** (`/admin/users`) menerapkan aturan keamanan k
 
 ---
 
-## Bab 7: Backup & Restore Sistem (`Pengaturan Sistem`)
+## Bab 7: Pengaturan AI Generator Soal CBT & Backup Sistem (`Pengaturan Sistem`)
 
+### 1. Pengaturan AI Generator Soal CBT (`/admin/ai-settings`)
+Mulai **`v1.14.0`**, Admin mengelola konfigurasi **AI Generator Soal** secara terpusat agar seluruh Guru dapat menyusun draf soal CBT otomatis tanpa harus mengurus API Key masing-masing:
+1. Buka menu **`Pengaturan AI (CBT)`** pada kelompok *Pengaturan Sistem*.
+2. Pilih **Penyedia AI** (direkomendasikan **Google Gemini API** dengan model `gemini-2.5-flash` — menyediakan kuota gratis di Google AI Studio serta mampu membaca isi file **PDF Modul PINTAR** maupun unggahan PDF secara langsung; atau beralih ke **OpenAI / Groq / OpenRouter**).
+3. Tempel **API Key Rahasia** (otomatis disimpan **terenkripsi** di database dan tidak pernah terlihat oleh Guru), aktifkan sakelar **`Aktifkan Fitur Generate Soal AI`**, serta tentukan **Kuota Harian per Guru** (default `15` kali/hari) dan **Maksimal Soal per Request** (default `40` soal).
+4. Klik **`🔌 Uji Koneksi AI`** untuk memverifikasi keabsahan API Key, lalu klik **`💾 Simpan Pengaturan AI`**.
+5. Pantau statistik pemakaian harian serta tabel **Riwayat Penggunaan Generate Soal AI** pada bagian bawah halaman.
+
+### 2. Backup & Restore Sistem
 Buka menu **`Backup & Restore`** untuk menjaga keamanan data website:
 1. **Buat Cadangan Berkala:**
    - **Backup Database (`.sql`):** Mencadangkan seluruh isi tabel database (profil, berita, materi, CBT, pengguna).

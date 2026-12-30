@@ -6,6 +6,9 @@
         $completedCount = $this->getCompletedQuestionsCount();
         $totalSlots = count($this->questionMap);
         $currentTotalWeight = $this->getCurrentBankTotalWeight();
+        $aiQuota = $this->getAiQuotaStatus();
+        $emptySlotCount = $this->getEmptySlotCount();
+        $pintarMaterials = $showAiModal ? $this->getAvailablePintarMaterials() : collect();
     @endphp
 
     <style>
@@ -633,6 +636,121 @@
             border-color: #27272a;
             color: #a1a1aa;
         }
+
+        /* AI Generator Buttons & Modal */
+        .qb-btn-ai {
+            background: linear-gradient(135deg, #4f46e5 0%, #0e7490 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+        }
+        .qb-btn-ai:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .qb-btn-ai-soft {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            color: #3730a3;
+            padding: 0.38rem 0.72rem;
+            font-size: 0.75rem;
+        }
+        .dark .qb-btn-ai-soft {
+            background: rgba(99, 102, 241, 0.16);
+            border-color: rgba(99, 102, 241, 0.38);
+            color: #c7d2fe;
+        }
+        .qb-ai-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1.05rem;
+            border-radius: 0.85rem;
+            background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%);
+            border: 1px solid #c7d2fe;
+            margin-top: 0.85rem;
+        }
+        .dark .qb-ai-banner {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.14) 0%, rgba(14, 116, 144, 0.14) 100%);
+            border-color: rgba(99, 102, 241, 0.35);
+        }
+        .qb-ai-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        .qb-ai-modal {
+            width: 100%;
+            max-width: 46rem;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.15rem;
+            padding: 1.35rem;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+        }
+        .dark .qb-ai-modal {
+            background: #18181b;
+            border-color: #27272a;
+        }
+        .qb-ai-source-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 640px) {
+            .qb-ai-source-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .qb-ai-source-btn {
+            text-align: left;
+            padding: 0.72rem 0.82rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .dark .qb-ai-source-btn {
+            border-color: #3f3f46;
+            background: #09090b;
+        }
+        .qb-ai-source-btn.is-active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.14);
+        }
+        .dark .qb-ai-source-btn.is-active {
+            border-color: #818cf8;
+            background: rgba(99, 102, 241, 0.18);
+        }
+        .qb-ai-loading-box {
+            padding: 0.9rem 1rem;
+            border-radius: 0.8rem;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #312e81;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+        }
+        .dark .qb-ai-loading-box {
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(129, 140, 248, 0.35);
+            color: #e0e7ff;
+        }
     </style>
 
     {{-- Helper JS Terpadu untuk TinyMCE Bergaya MS Word + Sinkronisasi Instan Livewire --}}
@@ -1044,12 +1162,38 @@
                     </button>
                 </div>
 
+                <div class="qb-ai-banner">
+                    <div style="flex: 1; min-width: 14rem;">
+                        <div style="font-size: 0.85rem; font-weight: 800; color: #312e81;">
+                            ✨ Ingin Lebih Cepat? Buat Draf Soal Otomatis dengan AI
+                        </div>
+                        <div class="qb-help" style="margin-top: 0.18rem;">
+                            @if($aiQuota['ready'])
+                                AI akan menyusun soal &amp; kunci jawaban dari topik, Modul Ajar PINTAR, atau PDF Anda.
+                                Kuota hari ini: <strong>{{ $aiQuota['remaining_today'] }} / {{ $aiQuota['daily_limit'] }}</strong> tersisa.
+                            @else
+                                Fitur AI belum diaktifkan oleh Admin Sekolah. Anda tetap dapat menyusun soal secara manual seperti biasa.
+                            @endif
+                        </div>
+                    </div>
+
+                    @if($aiQuota['ready'])
+                        <button type="button"
+                                wire:click="openAiModal('generate_bank')"
+                                wire:loading.attr="disabled"
+                                @disabled($aiQuota['remaining_today'] <= 0)
+                                class="qb-btn qb-btn-ai">
+                            ✨ Generate Soal Otomatis (AI)
+                        </button>
+                    @endif
+                </div>
+
                 <div class="qb-actions-bar">
                     <button type="button" wire:click="goToStep(1)" class="qb-btn qb-btn-secondary">
                         &larr; Kembali ke Langkah 1
                     </button>
                     <button type="button" wire:click="initializeQuestionsAndGoToStep3" wire:loading.attr="disabled" class="qb-btn qb-btn-primary">
-                        <span wire:loading.remove wire:target="initializeQuestionsAndGoToStep3">Mulai Buat Soal (Langkah 3) &rarr;</span>
+                        <span wire:loading.remove wire:target="initializeQuestionsAndGoToStep3">Mulai Buat Soal Manual (Langkah 3) &rarr;</span>
                         <span wire:loading wire:target="initializeQuestionsAndGoToStep3">Menyiapkan Nomor Soal...</span>
                     </button>
                 </div>
@@ -1076,15 +1220,26 @@
                             </p>
                         </div>
 
-                        @if($totalSlots > 1)
-                            <button type="button"
-                                    x-on:click="window.CbtTiny?.flush($wire)"
-                                    wire:click="deleteCurrentQuestion"
-                                    wire:confirm="Hapus Soal Nomor {{ $activeQuestionIndex + 1 }}? Urutan nomor soal berikutnya akan otomatis dirapikan."
-                                    class="qb-btn qb-btn-danger-soft">
-                                🗑️ Hapus No. {{ $activeQuestionIndex + 1 }}
-                            </button>
-                        @endif
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                            @if($aiQuota['ready'] && $aiQuota['remaining_today'] > 0)
+                                <button type="button"
+                                        x-on:click="window.CbtTiny?.flush($wire); $wire.openAiModal('regenerate_single')"
+                                        class="qb-btn qb-btn-ai-soft"
+                                        title="Buat ulang pertanyaan &amp; opsi nomor ini menggunakan AI">
+                                    ✨ Buat Ulang No. {{ $activeQuestionIndex + 1 }} (AI)
+                                </button>
+                            @endif
+
+                            @if($totalSlots > 1)
+                                <button type="button"
+                                        x-on:click="window.CbtTiny?.flush($wire)"
+                                        wire:click="deleteCurrentQuestion"
+                                        wire:confirm="Hapus Soal Nomor {{ $activeQuestionIndex + 1 }}? Urutan nomor soal berikutnya akan otomatis dirapikan."
+                                        class="qb-btn qb-btn-danger-soft">
+                                    🗑️ Hapus No. {{ $activeQuestionIndex + 1 }}
+                                </button>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="qb-grid-2">
@@ -1115,12 +1270,12 @@
 
                     {{-- EDITOR PERTANYAAN SOAL (TINYMCE BERGAYA MS WORD) --}}
                     @php
-                        $qEditorId = 'cbt-tiny-q-' . ($activeQuestionId ?? 'new');
+                        $qEditorId = 'cbt-tiny-q-' . ($activeQuestionId ?? 'new') . '-r' . $editorRevision;
                     @endphp
                     <div class="qb-field">
                         <label for="{{ $qEditorId }}" class="qb-label">Teks Pertanyaan Soal <span class="qb-req">*</span></label>
                         <div class="qb-tiny-wrap"
-                             wire:key="tiny-wrap-q-{{ $activeQuestionId }}"
+                             wire:key="tiny-wrap-q-{{ $activeQuestionId }}-{{ $editorRevision }}"
                              wire:ignore
                              x-data="{
                                  elId: @js($qEditorId),
@@ -1176,9 +1331,9 @@
                             <div class="qb-opt-list">
                                 @foreach($activeOptions as $optIdx => $opt)
                                     @php
-                                        $optEditorId = 'cbt-tiny-opt-' . ($activeQuestionId ?? 'new') . '-' . $optIdx;
+                                        $optEditorId = 'cbt-tiny-opt-' . ($activeQuestionId ?? 'new') . '-' . $optIdx . '-r' . $editorRevision;
                                     @endphp
-                                    <div class="qb-opt-card {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}" wire:key="opt-card-{{ $activeQuestionId }}-{{ $optIdx }}">
+                                    <div class="qb-opt-card {{ !empty($opt['is_correct']) ? 'is-correct' : '' }}" wire:key="opt-card-{{ $activeQuestionId }}-{{ $optIdx }}-{{ $editorRevision }}">
                                         <div class="qb-opt-header">
                                             <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
                                                 <span class="qb-opt-letter">{{ $opt['label'] }}</span>
@@ -1206,7 +1361,7 @@
                                         </div>
 
                                         <div class="qb-tiny-wrap"
-                                             wire:key="tiny-wrap-opt-{{ $activeQuestionId }}-{{ $optIdx }}"
+                                             wire:key="tiny-wrap-opt-{{ $activeQuestionId }}-{{ $optIdx }}-{{ $editorRevision }}"
                                              wire:ignore
                                              x-data="{
                                                  elId: @js($optEditorId),
@@ -1310,6 +1465,15 @@
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.85rem;">
+                        @if($aiQuota['ready'] && $emptySlotCount > 0)
+                            <button type="button"
+                                    x-on:click="window.CbtTiny?.flush($wire); $wire.openAiModal('fill_empty')"
+                                    @disabled($aiQuota['remaining_today'] <= 0)
+                                    class="qb-btn qb-btn-ai"
+                                    style="width: 100%; padding: 0.52rem 0.75rem; font-size: 0.78rem;">
+                                ✨ Isi {{ $emptySlotCount }} Slot Kosong (AI)
+                            </button>
+                        @endif
                         <button type="button"
                                 x-on:click="window.CbtTiny?.flush($wire); $wire.addQuestionSlot()"
                                 class="qb-btn qb-btn-secondary"
@@ -1347,6 +1511,192 @@
                     </div>
                 </div>
             @endif
+        @endif
+
+        {{-- ================= MODAL GENERATOR SOAL OTOMATIS DENGAN AI ================= --}}
+        @if($showAiModal)
+            @php
+                $modalTitle = match ($aiActionMode) {
+                    'fill_empty' => "✨ Isi {$emptySlotCount} Slot Soal Kosong dengan AI",
+                    'regenerate_single' => '✨ Buat Ulang Soal Nomor ' . ($activeQuestionIndex + 1) . ' dengan AI',
+                    default => '✨ Generate Paket Soal Otomatis dengan AI',
+                };
+                $modalTargetSummary = match ($aiActionMode) {
+                    'fill_empty' => "AI akan melengkapi hingga {$emptySlotCount} nomor soal yang masih kosong tanpa mengubah soal yang sudah Anda tulis.",
+                    'regenerate_single' => 'AI akan membuat 1 soal baru bertipe ' . ($activeQuestionType === 'uraian' ? 'Esai/Uraian' : 'Pilihan Ganda') . ' untuk menggantikan Soal Nomor ' . ($activeQuestionIndex + 1) . '.',
+                    default => "AI akan menyusun soal sesuai struktur Langkah 2 ({$plannedTotalQuestions} butir untuk {$bankTitle}, Kelas {$grade}) lalu membawa Anda ke Langkah 3 untuk ditinjau.",
+                };
+                $showOptionCountField = match ($aiActionMode) {
+                    'regenerate_single' => $activeQuestionType === 'pilihan_ganda',
+                    default => in_array($questionMode, ['pilihan_ganda', 'kombinasi'], true),
+                };
+            @endphp
+
+            <div class="qb-ai-backdrop" role="dialog" aria-modal="true" aria-labelledby="qb-ai-modal-title">
+                <div class="qb-ai-modal">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.85rem; margin-bottom: 1rem;">
+                        <div>
+                            <h3 id="qb-ai-modal-title" class="qb-card-title" style="font-size: 1.05rem;">{{ $modalTitle }}</h3>
+                            <p class="qb-card-desc" style="margin-top: 0.25rem;">{{ $modalTargetSummary }}</p>
+                        </div>
+                        <button type="button" wire:click="closeAiModal" class="qb-btn qb-btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" aria-label="Tutup">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; padding: 0.6rem 0.85rem; border-radius: 0.7rem; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.76rem; color: #475569;">
+                        <span>Mesin AI: <strong>{{ $aiQuota['provider_label'] }}</strong> (<code>{{ $aiQuota['model'] }}</code>)</span>
+                        <span>Sisa Kuota Hari Ini: <strong style="color: #059669;">{{ $aiQuota['remaining_today'] }} / {{ $aiQuota['daily_limit'] }}</strong></span>
+                    </div>
+
+                    {{-- PILIH SUMBER BAHAN SOAL --}}
+                    <div class="qb-label" style="margin-bottom: 0.45rem;">1. Pilih Sumber Bahan Materi</div>
+                    <div class="qb-ai-source-grid">
+                        <button type="button"
+                                wire:click="setAiSourceType('topic')"
+                                class="qb-ai-source-btn {{ $aiSourceType === 'topic' ? 'is-active' : '' }}">
+                            <div style="font-size: 0.82rem; font-weight: 800; color: inherit;">📝 Topik / Teks Materi</div>
+                            <div class="qb-help">Ketik topik, CP/TP, kisi-kisi, atau tempel ringkasan bab.</div>
+                        </button>
+
+                        <button type="button"
+                                wire:click="setAiSourceType('pintar_material')"
+                                class="qb-ai-source-btn {{ $aiSourceType === 'pintar_material' ? 'is-active' : '' }}">
+                            <div style="font-size: 0.82rem; font-weight: 800; color: inherit;">📚 Modul Ajar PINTAR</div>
+                            <div class="qb-help">Ambil langsung dari materi &amp; PDF yang ada di PINTAR.</div>
+                        </button>
+
+                        <button type="button"
+                                wire:click="setAiSourceType('uploaded_file')"
+                                class="qb-ai-source-btn {{ $aiSourceType === 'uploaded_file' ? 'is-active' : '' }}">
+                            <div style="font-size: 0.82rem; font-weight: 800; color: inherit;">📄 Unggah PDF / TXT</div>
+                            <div class="qb-help">Unggah berkas modul/ringkasan (maks. 10 MB).</div>
+                        </button>
+                    </div>
+
+                    @if($aiSourceType === 'topic')
+                        <div class="qb-field">
+                            <label for="ai-topic-prompt" class="qb-label">Topik, Kisi-Kisi, atau Ringkasan Materi <span class="qb-req">*</span></label>
+                            <textarea id="ai-topic-prompt"
+                                      wire:model="aiTopicPrompt"
+                                      rows="4"
+                                      class="qb-textarea"
+                                      placeholder="Contoh: Bab 2 Sistem Pencernaan Manusia kelas VIII — organ pencernaan, enzim lambung & usus halus, serta gangguan pencernaan..."></textarea>
+                            @error('aiTopicPrompt') <span class="qb-error">{{ $message }}</span> @enderror
+                        </div>
+                    @elseif($aiSourceType === 'pintar_material')
+                        <div class="qb-field">
+                            <label for="ai-pintar-id" class="qb-label">Pilih Modul Ajar dari PINTAR <span class="qb-req">*</span></label>
+                            <select id="ai-pintar-id" wire:model="aiPintarMaterialId" class="qb-select">
+                                <option value="">-- Pilih Modul Ajar PINTAR --</option>
+                                @foreach($pintarMaterials as $mat)
+                                    <option value="{{ $mat->id }}">
+                                        {{ $mat->title }} ({{ $mat->subject }} - Kelas {{ $mat->grade }}){{ $mat->pdf_file ? ' [Ada PDF]' : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="qb-help">
+                                @if($aiQuota['supports_pdf'])
+                                    AI akan membaca deskripsi sekaligus isi berkas PDF modul yang dipilih secara langsung.
+                                @else
+                                    Provider aktif hanya membaca ringkasan teks modul (aktifkan Google Gemini untuk membaca isi PDF penuh).
+                                @endif
+                            </span>
+                            @error('aiPintarMaterialId') <span class="qb-error">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="qb-field">
+                            <label for="ai-pintar-focus" class="qb-label">Fokus Bagian Materi (Opsional)</label>
+                            <input id="ai-pintar-focus"
+                                   type="text"
+                                   wire:model="aiTopicPrompt"
+                                   class="qb-input"
+                                   placeholder="Contoh: Fokus pada Sub-bab B dan latihan studi kasus...">
+                        </div>
+                    @else
+                        <div class="qb-field">
+                            <label for="ai-upload-file" class="qb-label">Unggah File Materi (.PDF atau .TXT, maks. 10 MB) <span class="qb-req">*</span></label>
+                            <input id="ai-upload-file"
+                                   type="file"
+                                   wire:model="aiUploadedFile"
+                                   accept=".pdf,.txt"
+                                   class="qb-input">
+                            <span class="qb-help">
+                                @if($aiQuota['supports_pdf'])
+                                    Mendukung file PDF buku/modul ajar dan file teks (.txt). File hanya dipakai sementara saat generate.
+                                @else
+                                    Provider saat ini mendukung file .TXT (untuk membaca PDF langsung, minta Admin memakai Google Gemini).
+                                @endif
+                            </span>
+                            <div wire:loading wire:target="aiUploadedFile" class="qb-help" style="color: #4f46e5; font-weight: 700;">
+                                Mengunggah file sementara...
+                            </div>
+                            @error('aiUploadedFile') <span class="qb-error">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="qb-field">
+                            <label for="ai-upload-focus" class="qb-label">Catatan Fokus dari Dokumen (Opsional)</label>
+                            <input id="ai-upload-focus"
+                                   type="text"
+                                   wire:model="aiTopicPrompt"
+                                   class="qb-input"
+                                   placeholder="Contoh: Buat soal dari halaman materi utama saja, hindari daftar pustaka...">
+                        </div>
+                    @endif
+
+                    {{-- PENGATURAN KUALITAS & LEVEL KOGNITIF --}}
+                    <div class="qb-grid-2">
+                        <div class="qb-field">
+                            <label for="ai-difficulty" class="qb-label">2. Tingkat Kesulitan / Level Kognitif</label>
+                            <select id="ai-difficulty" wire:model="aiDifficulty" class="qb-select">
+                                <option value="campuran">Campuran Proporsional (Disarankan)</option>
+                                <option value="mudah">Mudah (C1–C2 / Pemahaman Dasar)</option>
+                                <option value="sedang">Sedang (C3 / Penerapan)</option>
+                                <option value="sulit_hots">Sulit / HOTS (C4–C6 / Penalaran &amp; Analisis)</option>
+                            </select>
+                        </div>
+
+                        @if($showOptionCountField)
+                            <div class="qb-field">
+                                <label for="ai-opt-count" class="qb-label">Jumlah Pilihan Jawaban PG</label>
+                                <select id="ai-opt-count" wire:model="aiOptionCount" class="qb-select">
+                                    <option value="4">4 Pilihan (A, B, C, D) — Standar SMP</option>
+                                    <option value="5">5 Pilihan (A, B, C, D, E)</option>
+                                </select>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="qb-field">
+                        <label for="ai-extra" class="qb-label">Arahan Tambahan (Opsional)</label>
+                        <input id="ai-extra"
+                               type="text"
+                               wire:model="aiExtraInstruction"
+                               class="qb-input"
+                               placeholder="Contoh: Gunakan soal cerita kontekstual sehari-hari, atau buat kalimat singkat &amp; mudah dipahami...">
+                    </div>
+
+                    @if($aiErrorMessage)
+                        <div style="padding: 0.8rem 0.95rem; border-radius: 0.75rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.8rem; line-height: 1.5; margin-bottom: 0.75rem;">
+                            <strong>Generate Gagal:</strong> {{ $aiErrorMessage }}
+                        </div>
+                    @endif
+
+                    <div wire:loading wire:target="runAiGeneration" class="qb-ai-loading-box">
+                        ⏳ AI sedang menyusun soal &amp; kunci jawaban secara terstruktur... Mohon tunggu sekitar 10–40 detik dan jangan tutup halaman ini.
+                    </div>
+
+                    <div class="qb-actions-bar" style="margin-top: 1rem;">
+                        <button type="button" wire:click="closeAiModal" wire:loading.attr="disabled" wire:target="runAiGeneration" class="qb-btn qb-btn-secondary">
+                            Batal
+                        </button>
+                        <button type="button" wire:click="runAiGeneration" wire:loading.attr="disabled" wire:target="runAiGeneration,aiUploadedFile" class="qb-btn qb-btn-ai">
+                            <span wire:loading.remove wire:target="runAiGeneration">✨ Mulai Generate Soal dengan AI</span>
+                            <span wire:loading wire:target="runAiGeneration">Sedang Menyusun Soal...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         @endif
     </div>
 </x-filament-panels::page>

@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\CbtQuestionBanks\Pages\Concerns;
 
 use App\Filament\Resources\CbtQuestionBanks\CbtQuestionBankResource;
+use App\Models\AcademicMaterial;
+use App\Models\CbtAiGenerationLog;
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtQuestionOption;
 use App\Models\CbtSubject;
 use App\Models\CbtTeacherClassroom;
+use App\Services\CbtAiQuestionGeneratorService;
 use App\Support\RichTextSanitizer;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -75,6 +78,30 @@ trait InteractsWithQuestionBankWizard
      * @var array<int, int>
      */
     public array $incompleteNumbers = [];
+
+    // Counter revisi editor TinyMCE agar otomatis remount setelah regenerate 1 soal dengan AI
+    public int $editorRevision = 0;
+
+    // State Modal Generator Soal Otomatis dengan AI
+    public bool $showAiModal = false;
+
+    public string $aiActionMode = CbtAiGenerationLog::MODE_GENERATE_BANK;
+
+    public string $aiSourceType = CbtAiGenerationLog::SOURCE_TOPIC;
+
+    public string $aiTopicPrompt = '';
+
+    public ?int $aiPintarMaterialId = null;
+
+    public mixed $aiUploadedFile = null;
+
+    public string $aiDifficulty = 'campuran';
+
+    public int $aiOptionCount = 4;
+
+    public string $aiExtraInstruction = '';
+
+    public ?string $aiErrorMessage = null;
 
     protected function initWizardForNewBank(): void
     {
@@ -313,14 +340,38 @@ trait InteractsWithQuestionBankWizard
 
     public function initializeQuestionsAndGoToStep3(): void
     {
+        [$bank, $preservedFilledCount] = $this->ensureBankAndSlotsInitialized();
+
+        $this->refreshQuestionMap();
+        $this->currentStep = 3;
+
+        $targetIndex = min($this->activeQuestionIndex, max(0, count($this->questionMap) - 1));
+        $this->loadQuestionAtIndex($targetIndex);
+
+        $message = "Siap menyusun {$bank->total_questions} butir soal. Klik tombol angka soal atau tekan Simpan & Lanjut untuk berpindah nomor.";
+        if ($preservedFilledCount > 0) {
+            $message .= " ({$preservedFilledCount} soal terakhir yang sudah berisi tetap dipertahankan agar tidak hilang.)";
+        }
+
+        Notification::make()
+            ->title('Struktur Bank Soal Siap')
+            ->body($message)
+            ->success()
+            ->send();
+    }
+
+    /**
+     * @return array{0: CbtQuestionBank, 1: int}
+     */
+    protected function ensureBankAndSlotsInitialized(): array
+    {
         $this->validateStep1();
         $this->validateStep2();
 
         $desiredSlots = $this->buildDesiredSlots();
-        $trimmedCount = 0;
         $preservedFilledCount = 0;
 
-        $bank = DB::transaction(function () use ($desiredSlots, &$trimmedCount, &$preservedFilledCount): CbtQuestionBank {
+        $bank = DB::transaction(function () use ($desiredSlots, &$preservedFilledCount): CbtQuestionBank {
             if ($this->bankId) {
                 $bank = $this->resolveOwnedBank();
                 abort_unless($bank !== null, 403);
@@ -365,7 +416,6 @@ trait InteractsWithQuestionBankWizard
                     $candidate = $existing[$i];
                     if ($candidate->completionStatus() === 'empty') {
                         $candidate->delete();
-                        $trimmedCount++;
                     } else {
                         $preservedFilledCount++;
                     }
@@ -377,20 +427,352 @@ trait InteractsWithQuestionBankWizard
             return $bank;
         });
 
+        return [$bank, $preservedFilledCount];
+    }
+
+    /**
+     * @return array{
+     *   enabled: bool,
+     *   ready: bool,
+     *   provider: string,
+     *   provider_label: string,
+     *   model: string,
+     *   supports_pdf: bool,
+     *   daily_limit: int,
+     *   used_today: int,
+     *   remaining_today: int,
+     *   max_questions_per_request: int
+     * }
+     */
+    public function getAiQuotaStatus(): array
+    {
+        return app(CbtAiQuestionGeneratorService::class)->getTeacherQuotaStatus(auth()->user());
+    }
+
+    public function getEmptySlotCount(): int
+    {
+        return collect($this->questionMap)
+            ->where('status', 'empty')
+            ->count();
+    }
+
+    /**
+     * Daftar Modul Ajar PINTAR yang bisa dipilih sebagai sumber bahan soal AI.
+     *
+     * @return Collection<int, AcademicMaterial>
+     */
+    public function getAvailablePintarMaterials(): Collection
+    {
+        $userId = (int) auth()->id();
+
+        return AcademicMaterial::query()
+            ->where(function ($query) use ($userId): void {
+                $query->where('user_id', $userId)
+                    ->orWhere('is_published', true);
+            })
+            ->orderByRaw('CASE WHEN user_id = ? THEN 0 ELSE 1 END', [$userId])
+            ->latest('id')
+            ->limit(50)
+            ->get(['id', 'user_id', 'title', 'subject', 'grade', 'pdf_file']);
+    }
+
+    public function openAiModal(string $mode = CbtAiGenerationLog::MODE_GENERATE_BANK): void
+    {
+        if (! in_array($mode, [
+            CbtAiGenerationLog::MODE_GENERATE_BANK,
+            CbtAiGenerationLog::MODE_FILL_EMPTY,
+            CbtAiGenerationLog::MODE_REGENERATE_SINGLE,
+        ], true)) {
+            $mode = CbtAiGenerationLog::MODE_GENERATE_BANK;
+        }
+
+        if ($this->currentStep === 3 && $this->activeQuestionId) {
+            $this->persistActiveQuestion(silent: true);
+        }
+
+        if ($mode === CbtAiGenerationLog::MODE_GENERATE_BANK) {
+            $this->validateStep1();
+            $this->validateStep2();
+        }
+
+        $quota = $this->getAiQuotaStatus();
+        if (! $quota['ready']) {
+            Notification::make()
+                ->title('Fitur AI Belum Diaktifkan')
+                ->body('Admin Sekolah belum mengaktifkan atau mengisi API Key AI. Hubungi Admin untuk mengaturnya di menu Pengaturan Sistem → Pengaturan AI (CBT).')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        if ($quota['remaining_today'] <= 0) {
+            Notification::make()
+                ->title('Kuota Harian AI Tercapai')
+                ->body("Kuota generate AI Anda hari ini sudah terpakai penuh ({$quota['used_today']}/{$quota['daily_limit']}). Anda tetap dapat menyusun soal secara manual atau coba lagi besok.")
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        if ($mode === CbtAiGenerationLog::MODE_FILL_EMPTY && $this->getEmptySlotCount() === 0) {
+            Notification::make()
+                ->title('Semua Nomor Soal Sudah Terisi')
+                ->body('Tidak ada slot nomor soal kosong. Anda bisa menambah nomor baru atau gunakan tombol "Buat Ulang No. Ini" pada nomor tertentu.')
+                ->info()
+                ->send();
+
+            return;
+        }
+
+        if ($mode === CbtAiGenerationLog::MODE_REGENERATE_SINGLE && ! $this->activeQuestionId) {
+            return;
+        }
+
+        $this->aiActionMode = $mode;
+        $this->aiErrorMessage = null;
+        $this->aiUploadedFile = null;
+
+        if (trim($this->aiTopicPrompt) === '') {
+            $prefill = [];
+            if (trim($this->bankTitle) !== '') {
+                $prefill[] = trim($this->bankTitle);
+            }
+            if (trim($this->description) !== '') {
+                $prefill[] = trim($this->description);
+            }
+            $this->aiTopicPrompt = implode("\n", $prefill);
+        }
+
+        $this->showAiModal = true;
+    }
+
+    public function closeAiModal(): void
+    {
+        $this->showAiModal = false;
+        $this->aiErrorMessage = null;
+        $this->aiUploadedFile = null;
+        $this->resetErrorBag([
+            'aiSourceType',
+            'aiTopicPrompt',
+            'aiPintarMaterialId',
+            'aiUploadedFile',
+            'aiDifficulty',
+            'aiOptionCount',
+            'aiExtraInstruction',
+        ]);
+    }
+
+    public function setAiSourceType(string $sourceType): void
+    {
+        if (! in_array($sourceType, [
+            CbtAiGenerationLog::SOURCE_TOPIC,
+            CbtAiGenerationLog::SOURCE_PINTAR,
+            CbtAiGenerationLog::SOURCE_UPLOAD,
+        ], true)) {
+            return;
+        }
+
+        $this->aiSourceType = $sourceType;
+        $this->aiErrorMessage = null;
+    }
+
+    public function runAiGeneration(): void
+    {
+        $this->aiErrorMessage = null;
+
+        $rules = [
+            'aiSourceType' => ['required', 'in:topic,pintar_material,uploaded_file'],
+            'aiDifficulty' => ['required', 'in:campuran,mudah,sedang,sulit_hots'],
+            'aiOptionCount' => ['required', 'integer', 'in:4,5'],
+            'aiExtraInstruction' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($this->aiSourceType === CbtAiGenerationLog::SOURCE_TOPIC) {
+            $rules['aiTopicPrompt'] = ['required', 'string', 'min:5', 'max:40000'];
+        } elseif ($this->aiSourceType === CbtAiGenerationLog::SOURCE_PINTAR) {
+            $rules['aiPintarMaterialId'] = ['required', 'integer', 'exists:academic_materials,id'];
+            $rules['aiTopicPrompt'] = ['nullable', 'string', 'max:5000'];
+        } else {
+            $rules['aiUploadedFile'] = ['required', 'file', 'mimes:pdf,txt', 'max:10240'];
+            $rules['aiTopicPrompt'] = ['nullable', 'string', 'max:5000'];
+        }
+
+        $this->validate($rules, [
+            'aiTopicPrompt.required' => 'Tuliskan topik, kisi-kisi, atau ringkasan materi terlebih dahulu.',
+            'aiTopicPrompt.min' => 'Tuliskan topik/materi minimal 5 karakter agar AI memahami konteks soal.',
+            'aiPintarMaterialId.required' => 'Pilih salah satu Modul Ajar dari PINTAR terlebih dahulu.',
+            'aiUploadedFile.required' => 'Unggah berkas materi berformat PDF atau TXT terlebih dahulu.',
+            'aiUploadedFile.mimes' => 'Berkas materi harus berformat .PDF atau .TXT.',
+            'aiUploadedFile.max' => 'Ukuran berkas materi maksimal 10 MB.',
+        ]);
+
+        if ($this->aiActionMode === CbtAiGenerationLog::MODE_GENERATE_BANK) {
+            [$bank] = $this->ensureBankAndSlotsInitialized();
+            $this->refreshQuestionMap();
+        } else {
+            $bank = $this->resolveOwnedBank();
+            abort_unless($bank !== null, 403);
+        }
+
+        $allQuestions = $bank->questions()->with('options')->get()->values();
+        $quota = $this->getAiQuotaStatus();
+        $maxPerRequest = (int) $quota['max_questions_per_request'];
+
+        /** @var Collection<int, CbtQuestion> $targetQuestions */
+        $targetQuestions = collect();
+        $remainingEmptyAfterBatch = 0;
+
+        if ($this->aiActionMode === CbtAiGenerationLog::MODE_REGENERATE_SINGLE) {
+            $activeQ = $allQuestions->firstWhere('id', $this->activeQuestionId);
+            if (! $activeQ) {
+                $this->aiErrorMessage = 'Soal aktif yang akan dibuat ulang tidak ditemukan.';
+
+                return;
+            }
+            $desiredType = in_array($this->activeQuestionType, ['pilihan_ganda', 'uraian'], true)
+                ? $this->activeQuestionType
+                : (string) $activeQ->type;
+            $activeQ->type = $desiredType;
+            $targetQuestions = collect([$activeQ]);
+        } else {
+            $emptyQuestions = $allQuestions
+                ->filter(fn (CbtQuestion $q): bool => $q->completionStatus() === 'empty')
+                ->values();
+
+            if ($emptyQuestions->isEmpty()) {
+                $this->aiErrorMessage = 'Semua slot nomor soal pada paket ini sudah berisi. Gunakan tombol "Buat Ulang No. X" di Langkah 3 jika ingin mengganti soal tertentu, atau tambah slot nomor baru.';
+
+                return;
+            }
+
+            if ($emptyQuestions->count() > $maxPerRequest) {
+                $remainingEmptyAfterBatch = $emptyQuestions->count() - $maxPerRequest;
+                $targetQuestions = $emptyQuestions->take($maxPerRequest)->values();
+            } else {
+                $targetQuestions = $emptyQuestions;
+            }
+        }
+
+        $targetIds = $targetQuestions->pluck('id')->all();
+        $existingQuestions = $allQuestions
+            ->reject(fn (CbtQuestion $q): bool => in_array($q->id, $targetIds, true))
+            ->filter(fn (CbtQuestion $q): bool => RichTextSanitizer::hasMeaningfulContent($q->question_text))
+            ->pluck('question_text')
+            ->values()
+            ->all();
+
+        $slots = $targetQuestions
+            ->map(fn (CbtQuestion $q): array => ['type' => $q->type === 'uraian' ? 'uraian' : 'pilihan_ganda'])
+            ->values()
+            ->all();
+
+        $subjectName = CbtSubject::query()->where('id', $bank->subject_id)->value('name') ?? 'Umum';
+
+        try {
+            /** @var CbtAiQuestionGeneratorService $service */
+            $service = app(CbtAiQuestionGeneratorService::class);
+            $result = $service->generateQuestions(auth()->user(), [
+                'question_bank_id' => $bank->id,
+                'mode' => $this->aiActionMode,
+                'bank_title' => $bank->title,
+                'subject_name' => (string) $subjectName,
+                'grade' => (string) ($bank->grade ?: 'VII'),
+                'description' => (string) ($bank->description ?? ''),
+                'source_type' => $this->aiSourceType,
+                'topic_prompt' => $this->aiTopicPrompt,
+                'pintar_material_id' => $this->aiPintarMaterialId,
+                'uploaded_file' => $this->aiUploadedFile,
+                'difficulty' => $this->aiDifficulty,
+                'option_count' => $this->aiOptionCount,
+                'extra_instruction' => $this->aiExtraInstruction,
+                'slots' => $slots,
+                'existing_questions' => $existingQuestions,
+            ]);
+        } catch (\Throwable $e) {
+            $this->aiErrorMessage = $e->getMessage();
+
+            Notification::make()
+                ->title('Generate Soal AI Gagal')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $generatedList = $result['questions'];
+        $filledCount = 0;
+        $firstFilledQuestionId = null;
+
+        DB::transaction(function () use ($targetQuestions, $generatedList, $bank, &$filledCount, &$firstFilledQuestionId): void {
+            foreach ($targetQuestions as $idx => $questionModel) {
+                if (! isset($generatedList[$idx])) {
+                    break;
+                }
+
+                $item = $generatedList[$idx];
+                $type = $item['type'] === 'uraian' ? 'uraian' : 'pilihan_ganda';
+
+                $questionModel->update([
+                    'type' => $type,
+                    'question_text' => $item['question_text'],
+                ]);
+
+                $questionModel->options()->delete();
+
+                if ($type === 'pilihan_ganda') {
+                    foreach ($item['options'] as $opt) {
+                        CbtQuestionOption::query()->create([
+                            'question_id' => $questionModel->id,
+                            'option_label' => $opt['label'],
+                            'option_text' => $opt['text'],
+                            'is_correct' => (bool) $opt['is_correct'],
+                        ]);
+                    }
+                }
+
+                if ($firstFilledQuestionId === null) {
+                    $firstFilledQuestionId = (int) $questionModel->id;
+                }
+                $filledCount++;
+            }
+
+            $this->renumberBankQuestions($bank);
+        });
+
+        $this->aiUploadedFile = null;
+        $this->showAiModal = false;
+        $this->aiErrorMessage = null;
+        $this->editorRevision++;
         $this->refreshQuestionMap();
         $this->currentStep = 3;
 
-        $targetIndex = min($this->activeQuestionIndex, max(0, count($this->questionMap) - 1));
-        $this->loadQuestionAtIndex($targetIndex);
+        if ($this->aiActionMode === CbtAiGenerationLog::MODE_REGENERATE_SINGLE) {
+            $this->loadQuestionAtIndex(min($this->activeQuestionIndex, max(0, count($this->questionMap) - 1)));
+        } else {
+            $targetIdx = 0;
+            if ($firstFilledQuestionId !== null) {
+                $found = collect($this->questionMap)->search(fn (array $row): bool => (int) $row['id'] === $firstFilledQuestionId);
+                if ($found !== false) {
+                    $targetIdx = (int) $found;
+                }
+            }
+            $this->loadQuestionAtIndex($targetIdx);
+        }
 
-        $message = "Siap menyusun {$bank->total_questions} butir soal. Klik tombol angka soal atau tekan Simpan & Lanjut untuk berpindah nomor.";
-        if ($preservedFilledCount > 0) {
-            $message .= " ({$preservedFilledCount} soal terakhir yang sudah berisi tetap dipertahankan agar tidak hilang.)";
+        $body = "Berhasil menyusun {$filledCount} butir soal dengan AI. Harap tinjau kembali redaksi pertanyaan dan kunci jawaban setiap nomor sebelum digunakan ujian.";
+        if ($remainingEmptyAfterBatch > 0) {
+            $body .= " Masih tersisa {$remainingEmptyAfterBatch} slot kosong — klik tombol 'Isi Slot Kosong (AI)' di Peta Nomor untuk melanjutkan.";
+        }
+        if (! empty($result['warnings'])) {
+            $body .= ' Catatan: ' . implode(' ', $result['warnings']);
         }
 
         Notification::make()
-            ->title('Struktur Bank Soal Siap')
-            ->body($message)
+            ->title("✨ {$filledCount} Soal Berhasil Dibuat oleh AI")
+            ->body($body)
             ->success()
             ->send();
     }
