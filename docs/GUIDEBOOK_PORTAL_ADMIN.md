@@ -153,7 +153,16 @@ Mulai **`v1.14.0`**, Admin mengelola konfigurasi **AI Generator Soal** secara te
 4. Klik **`🔌 Uji Koneksi AI`** untuk memverifikasi keabsahan API Key, lalu klik **`💾 Simpan Pengaturan AI`**.
 5. Pantau statistik pemakaian harian serta tabel **Riwayat Penggunaan Generate Soal AI** pada bagian bawah halaman.
 
-### 2. Backup & Restore Sistem
+### 2. Pengaduan Guru & Pengaturan Bot Telegram (`/admin/pengaduan-guru`)
+- Menu **`Pengaduan & Bot Telegram`** di kelompok *Pengaturan Sistem* menampilkan seluruh laporan bug & saran fitur dari Guru (dilengkapi badge jumlah tiket `Baru`).
+- Admin dapat meninjau screenshot lampiran, mengubah status (`Baru` → `Diproses` → `Selesai` / `Ditolak`), dan menulis **Tanggapan Admin** yang langsung tampil di akun Guru pelapor.
+- Pada tab **Pengaturan Bot Telegram**, Admin memasukkan **Bot Token** dari `@BotFather` (disimpan terenkripsi di database) dan **Chat ID** pribadi/grup, lalu menekan **`Uji Kirim Pesan Telegram`**. Notifikasi laporan bug/saran (teks + foto screenshot) serta perubahan status maintenance akan otomatis masuk ke Telegram Anda.
+
+### 3. Mode Maintenance Website (`/admin/maintenance-mode`)
+- Gunakan menu **`Mode Maintenance`** di kelompok *Pengaturan Sistem* saat melakukan pembaruan atau perawatan sistem.
+- Pilih cakupan penguncian (**Seluruh Website** atau **Khusus Portal Guru, CBT & PINTAR**), sesuaikan judul/pesan & estimasi waktu selesai (WIB), lalu aktifkan. Akses murid & guru otomatis terkunci (HTTP 503), sedangkan **Portal Admin (`/admin`) selalu tetap dapat diakses** dan menampilkan banner merah pengingat selama maintenance menyala.
+
+### 4. Backup & Restore Sistem
 Buka menu **`Backup & Restore`** untuk menjaga keamanan data website:
 1. **Buat Cadangan Berkala:**
    - **Backup Database (`.sql`):** Mencadangkan seluruh isi tabel database (profil, berita, materi, CBT, pengguna).

@@ -61,6 +61,8 @@ class GuruPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 \App\Filament\Pages\GuidebookGuru::class,
+                \App\Filament\Pages\UpdateLogs::class,
+                \App\Filament\Pages\TeacherFeedback::class,
             ])
             ->resources([
                 AcademicMaterialResource::class,
@@ -84,6 +86,7 @@ class GuruPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                \App\Http\Middleware\CheckMaintenanceMode::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

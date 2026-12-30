@@ -12,6 +12,24 @@ Proyek ini mengikuti aturan **[Semantic Versioning (SemVer)](https://semver.org/
 
 ---
 
+## [v1.15.0] — 2026-12-30
+
+Penambahan fitur baru (*minor*, *backward-compatible*): **Menu Log Update, Menu Pengaduan & Saran Guru (+ Notifikasi Bot Telegram), serta Fitur Mode Maintenance Web di Portal Admin**.
+
+### Fitur Baru
+- **Menu `Log Update` Otomatis (`ChangelogService`, `UpdateLogs`, `/guru/log-update` & `/admin/log-update`)**:
+  - Membaca dan mem-parse `CHANGELOG.md` secara otomatis menjadi linimasa rilis modern di bawah grup *Bantuan & Panduan* lengkap dengan badge versi aktif, lencana jenis kenaikan SemVer (`Rilis Besar`, `Fitur Baru`, `Perbaikan / Patch`), badge `TERBARU`, filter kategori, dan pencarian cepat.
+- **Menu `Pengaduan & Saran` Guru + Notifikasi Bot Telegram Real-Time (`TeacherFeedback`, `ManageTeacherFeedback`, `TelegramNotificationService`, `FeedbackReport`, `TelegramSetting`)**:
+  - **Portal Guru (`/guru/pengaduan`)**: Formulir pelaporan bug dan usulan fitur lengkap dengan pilihan kategori, urgensi, menu/area terkait, unggahan screenshot bukti (maks. 4 MB), kode tiket otomatis (`WU-YYYYMMDD-XXX`), serta riwayat status dan balasan resmi Admin.
+  - **Portal Admin (`/admin/pengaduan-guru`)**: Halaman terpadu di grup *Pengaturan Sistem* (eksklusif Admin + badge jumlah laporan `Baru`) untuk meninjau laporan, melihat screenshot, mengubah status (`Baru`/`Diproses`/`Selesai`/`Ditolak`), menulis balasan Admin, mengirim ulang ke Telegram, serta mengelola **Bot Token terenkripsi**, **Chat ID**, **Topic/Thread ID**, dan tombol **`Uji Kirim Pesan Telegram`**.
+  - **Notifikasi Bot Telegram**: Mengirim pesan HTML terformat berlabel **`[PORTAL WEB UTAMA]`** sekaligus foto screenshot (`sendPhoto`) bila ada lampiran; mendukung 1 Bot yang sama dengan Web Administrasi Guru.
+- **Fitur `Mode Maintenance Web` Anti-Lockout Admin (`MaintenanceMode`, `MaintenanceSetting`, `CheckMaintenanceMode`, `maintenance.blade.php`)**:
+  - Menu baru **`Mode Maintenance`** (`/admin/maintenance-mode`, eksklusif Admin + badge merah `AKTIF` dan banner pengingat di puncak Portal Admin) dengan pilihan cakupan (`Kunci Seluruh Website` atau `Khusus Portal Guru, CBT & PINTAR`), judul/pesan kustom, perkiraan waktu selesai (WIB), pratinjau langsung, dan opsi notifikasi status ke Bot Telegram.
+  - Saat aktif, akses murid (`/cbt`, `/akademik`), guru (`/guru`), dan pengunjung (sesuai cakupan) menampilkan layar pemeliharaan resmi **HTTP 503** (atau JSON 503 untuk AJAX), sementara `/admin/*` dan akun `Admin Utama` selalu lolos agar tidak pernah terkunci.
+- **Database, Konfigurasi & Panduan**: Migrasi `2026_12_30_113000_create_feedback_telegram_and_maintenance_tables.php`, `config/telegram.php`, `.env.example`, serta pembaruan Buku Panduan Admin & Guru (`docs/GUIDEBOOK_PORTAL_*`).
+
+---
+
 ## [v1.14.0] — 2026-12-30
 
 Penambahan fitur baru (*minor*, *backward-compatible*): **Generator Soal CBT Otomatis Berbasis AI di Portal Guru & Pengaturan AI Terpusat di Portal Admin**.

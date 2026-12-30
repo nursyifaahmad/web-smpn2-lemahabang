@@ -154,9 +154,13 @@ Selama ujian berlangsung, Bapak/Ibu dapat memantau seluruh peserta secara langsu
 - Menu **`Materi & Modul Ajar (PDF)`** → **`Buat Materi Ajar`** → isi judul, mapel, kelas → ketik materi di **TinyMCE** → unggah **PDF** (maks. 30 MB) → pastikan **`Publikasikan`** ON → **`Buat`**.
 
 ### 3. Persiapan & Pelaksanaan Ujian CBT (`/cbt`)
-1. **`Bank & Butir Soal`** → buat paket → tambah butir soal PilGan (centang 1 **`Kunci Benar?`** + bobot poin) / Esai → simpan.
+1. **`Bank & Butir Soal`** → buat paket → tambah butir soal PilGan (centang 1 **`Kunci Benar?`** + bobot poin) / Esai (atau pakai **`✨ Generate Soal Otomatis (AI)`**) → simpan.
 2. **`Jadwal & Sesi Ujian`** → pilih Bank Soal → atur waktu, durasi, batas pelanggaran (`3x`), acak soal/opsi → catat **Token Ujian** & **PIN Pengawas** → simpan.
 3. **`Monitoring & Nilai Siswa`** → pantau live (refresh 5 detik) → klik **`Buka Kunci`** bila ada siswa berstatus **`TERKUNCI`** → cek **Nilai Akhir** otomatis saat **`Selesai`** → unduh rekap lewat **`Export Excel`** / **`Export PDF`**.
+
+### 4. Log Update & Pengaduan / Saran Fitur (`Bantuan & Panduan`)
+- **`Log Update` (`/guru/log-update`)**: Cek daftar pembaruan fitur baru & perbaikan patch website terbaru secara otomatis beserta filter & pencarian.
+- **`Pengaduan & Saran` (`/guru/pengaduan`)**: Laporkan bug/kendala atau ajukan saran fitur baru lengkap dengan unggahan screenshot bukti. Laporan langsung tercatat dengan nomor tiket, diteruskan ke **Bot Telegram Pengelola**, dan balasan Admin dapat dipantau langsung pada halaman yang sama.
 
 ---
 
